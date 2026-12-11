@@ -26,12 +26,15 @@ import { useInterfaceStore } from "@/shared/store/useInterfaceStore"
 export type ResumeStore = ResumeData & {
     hasHydrated: boolean
     hasAcknowledgedPrivacy: boolean
+    pollinationsApiKey: string
+    hasUnmovedApiKey: boolean
     setHasHydrated: () => void
     setPrivacy: () => void
     updatePage: (value: ActivePage) => void
     updateDetails: <K extends keyof PersonalDetails>(field: K, value: PersonalDetails[K]) => void
     updateSkills: (value: string[]) => void
     updateConfig: <K extends keyof Configuration>(key: K, value: Configuration[K]) => void
+    updateApiKey: (value: string) => void
     updateTemplate: <K extends keyof TemplateConfig, T extends keyof TemplateConfig[K]>(
         section: K,
         key: T,
@@ -50,15 +53,17 @@ export type ResumeStore = ResumeData & {
 }
 
 type PersistedResumeState = ResumeImportData & {
+    configuration: { pollinationsApiKey?: string }
     hasAcknowledgedPrivacy: boolean
 }
 
-const INITIAL_STATE: ResumeData & {
-    hasHydrated: boolean
-    hasAcknowledgedPrivacy: boolean
-} = {
+const API_KEY_ENTRY = "pollinationsApiKey"
+
+const INITIAL_STATE: ResumeData & Pick<ResumeStore, "hasHydrated" | "hasAcknowledgedPrivacy" | "pollinationsApiKey" | "hasUnmovedApiKey"> = {
     hasHydrated: false,
     hasAcknowledgedPrivacy: false,
+    pollinationsApiKey: "",
+    hasUnmovedApiKey: false,
     activePage: "",
     personalDetails: {
         fullName: "",
@@ -85,7 +90,6 @@ const INITIAL_STATE: ResumeData & {
         fontStyle: "Lora",
         fontSize: 12,
         pageSize: "A4",
-        pollinationsApiKey: "",
     },
     enableInRender: {
         summary: true,
@@ -186,6 +190,18 @@ const keepUnreadableRecord = () => {
     )
 }
 
+const loadApiKey = async (savedKeyRead: Promise<unknown>) => {
+    const { pollinationsApiKey, hasUnmovedApiKey } = useResumeStore.getState()
+    const savedKey = await savedKeyRead
+
+    if (typeof savedKey === "string") {
+        useResumeStore.setState({ pollinationsApiKey: savedKey, hasUnmovedApiKey: false })
+    } else if (hasUnmovedApiKey) {
+        const moved = await localforage.setItem(API_KEY_ENTRY, pollinationsApiKey).then(() => true, () => false)
+        useResumeStore.setState({ hasUnmovedApiKey: !moved })
+    }
+}
+
 export const useResumeStore = create<ResumeStore>()(
     persist(
         (set) => ({
@@ -196,6 +212,10 @@ export const useResumeStore = create<ResumeStore>()(
             updateDetails: (field, value) => set(state => ({ personalDetails: { ...state.personalDetails, [field]: value, }, })),
             updateSkills: (value) => set({ softSkills: value }),
             updateConfig: (key, value) => set(state => ({ configuration: { ...state.configuration, [key]: value }, })),
+            updateApiKey: (value) => {
+                set({ pollinationsApiKey: value })
+                void localforage.setItem(API_KEY_ENTRY, value)
+            },
             updateTemplate: (section, key, value) => set(state => ({ template: { ...state.template, [section]: { ...state.template[section], [key]: value, } } })),
             updateItemOrder: (section, items) =>
                 set(() => ({ [section]: items }) as Partial<ResumeStore>),
@@ -218,6 +238,7 @@ export const useResumeStore = create<ResumeStore>()(
                 void localforage.removeItem(BACKUP_NAME)
                 useInterfaceStore.getState().setHydrateNotice(null)
                 set(() => ({ ...INITIAL_STATE, activePage: "data", hasHydrated: true, hasAcknowledgedPrivacy: true, }))
+                void localforage.removeItem(API_KEY_ENTRY)
             },
         }),
         {
@@ -234,7 +255,9 @@ export const useResumeStore = create<ResumeStore>()(
                 personalProjects: state.personalProjects,
                 certificates: state.certificates,
                 achievements: state.achievements,
-                configuration: state.configuration,
+                configuration: state.hasUnmovedApiKey
+                    ? { ...state.configuration, pollinationsApiKey: state.pollinationsApiKey }
+                    : state.configuration,
                 enableInRender: state.enableInRender,
                 template: state.template,
                 hasAcknowledgedPrivacy: state.hasAcknowledgedPrivacy,
@@ -265,9 +288,6 @@ export const useResumeStore = create<ResumeStore>()(
                         configuration: {
                             ...currentState.configuration,
                             ...configuration,
-                            pollinationsApiKey: typeof configuration.pollinationsApiKey === "string"
-                                ? configuration.pollinationsApiKey
-                                : currentState.configuration.pollinationsApiKey,
                         },
                         enableInRender: {
                             ...currentState.enableInRender,
@@ -306,9 +326,13 @@ export const useResumeStore = create<ResumeStore>()(
                             ? state.activePage
                             : currentState.activePage
 
+                    const legacyApiKey = typeof configuration.pollinationsApiKey === "string" ? configuration.pollinationsApiKey : ""
+
                     return {
                         ...currentState,
                         ...sanitizedData,
+                        pollinationsApiKey: legacyApiKey,
+                        hasUnmovedApiKey: legacyApiKey !== "",
                         activePage: nextActivePage,
                         hasAcknowledgedPrivacy: isBoolean(state.hasAcknowledgedPrivacy)
                             ? state.hasAcknowledgedPrivacy
@@ -319,8 +343,11 @@ export const useResumeStore = create<ResumeStore>()(
                     return currentState
                 }
             },
-            onRehydrateStorage: () => (state) => {
-                state?.setHasHydrated?.()
+            onRehydrateStorage: () => {
+                const savedKeyRead = localforage.getItem<unknown>(API_KEY_ENTRY).catch(() => null)
+                return (state) => {
+                    if (state) void loadApiKey(savedKeyRead).then(state.setHasHydrated)
+                }
             },
         }
     )

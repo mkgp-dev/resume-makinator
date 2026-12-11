@@ -48,10 +48,12 @@ describe("validateImportData", () => {
     describe("a file that carries an API key", () => {
         const [, fixture] = fixtures[0]
 
-        it("accepts the file and keeps the key in configuration", () => {
+        it("accepts the file and drops the key", () => {
             const key = "sk-test-0123456789abcdef" // pragma: allowlist secret
+            const result = validateImportData(withApiKey(fixture, key))
 
-            expect(validateImportData(withApiKey(fixture, key))?.configuration.pollinationsApiKey).toBe(key)
+            expect(result).not.toBeNull()
+            expect(result?.configuration).not.toHaveProperty("pollinationsApiKey")
         })
 
         it("rejects the file when the key is not a string", () => {

@@ -11,8 +11,8 @@ const initialState = useResumeStore.getState()
 
 const savedRecord = (state: unknown) => JSON.stringify({ state, version: 0 })
 
-const loadFrom = async (record: string | null) => {
-    vi.mocked(localforage.getItem).mockResolvedValueOnce(record)
+const loadFrom = async (record: string | null, savedApiKey: string | null = null) => {
+    vi.mocked(localforage.getItem).mockImplementation(async (name) => (name === "resumeData" ? record : savedApiKey))
     await useResumeStore.persist.rehydrate()
     await vi.waitFor(() => expect(useResumeStore.getState().hasHydrated).toBe(true))
 }
@@ -36,12 +36,18 @@ const lastSaved = () => {
     return { name, record: JSON.parse(value as string) }
 }
 
+const lastSavedResume = () => {
+    const calls = vi.mocked(localforage.setItem).mock.calls.filter(([name]) => name === "resumeData")
+    return JSON.parse(calls[calls.length - 1][1] as string)
+}
+
 const resumeData = () => createResumeImportData(useResumeStore.getState())
 
 beforeEach(() => {
-    useResumeStore.setState(initialState, true)
+    useResumeStore.setState({ ...initialState, hasHydrated: false }, true)
     useInterfaceStore.getState().setHydrateNotice(null)
     vi.clearAllMocks()
+    vi.mocked(localforage.getItem).mockImplementation(async () => null)
 })
 
 describe("useResumeStore", () => {
@@ -83,10 +89,10 @@ describe("useResumeStore", () => {
         })
 
         it("keeps a saved API key", async () => {
-            const key = "sk-test-0123456789abcdef" // pragma: allowlist secret
-            await loadFrom(savedRecord({ ...fixture, configuration: { ...fixture.configuration, pollinationsApiKey: key } }))
+            await loadFrom(savedRecord(fixture), KEY)
 
-            expect(useResumeStore.getState().configuration.pollinationsApiKey).toBe(key)
+            expect(localforage.getItem).toHaveBeenCalledWith("pollinationsApiKey")
+            expect(useResumeStore.getState().pollinationsApiKey).toBe(KEY)
         })
     })
 
@@ -212,6 +218,14 @@ describe("useResumeStore", () => {
             expect(await sentAuthorization()).toBe(`Bearer ${KEY}`)
         })
 
+        it("is saved to its own entry, not to resumeData, when typed in Configuration", () => {
+            useResumeStore.getState().updateApiKey(KEY)
+
+            expect(localforage.setItem).toHaveBeenCalledWith("pollinationsApiKey", KEY)
+            expect(JSON.stringify(lastSavedResume())).not.toContain(KEY)
+            expect(JSON.stringify(resumeData())).not.toContain(KEY)
+        })
+
         it("is not set by importing a file that carries one", async () => {
             await loadFrom(savedRecord(withApiKey(KEY)))
             const data = validateImportData(withApiKey(FILE_KEY))
@@ -235,15 +249,25 @@ describe("useResumeStore", () => {
         })
 
         it("stays in resumeData when the move fails", async () => {
-            vi.mocked(localforage.setItem).mockImplementation(async (name) => {
-                if (name === "pollinationsApiKey") throw new Error("QuotaExceededError")
-                return undefined
-            })
+            vi.mocked(localforage.setItem).mockRejectedValueOnce(new Error("QuotaExceededError"))
 
             await loadFrom(savedRecord(withApiKey(KEY)))
             useResumeStore.getState().updateDetails("fullName", "Ada Lovelace")
 
-            expect(lastSaved().record.state.configuration.pollinationsApiKey).toBe(KEY)
+            expect(localforage.setItem).toHaveBeenNthCalledWith(1, "pollinationsApiKey", KEY)
+            expect(lastSavedResume().state.configuration.pollinationsApiKey).toBe(KEY)
+            expect(await sentAuthorization()).toBe(`Bearer ${KEY}`)
+        })
+
+        it("does not block loading when its entry cannot be read", async () => {
+            vi.mocked(localforage.getItem).mockImplementation(async (name) => {
+                if (name === "pollinationsApiKey") throw new Error("read failed")
+                return savedRecord(withApiKey(KEY))
+            })
+
+            await useResumeStore.persist.rehydrate()
+
+            await vi.waitFor(() => expect(useResumeStore.getState().hasHydrated).toBe(true))
             expect(await sentAuthorization()).toBe(`Bearer ${KEY}`)
         })
 

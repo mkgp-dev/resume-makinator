@@ -9,7 +9,6 @@ exports[`validateImportData > /test/fixtures/resume-import-classic.json > accept
     "fontSize": 12,
     "fontStyle": "Lora",
     "pageSize": "A4",
-    "pollinationsApiKey": "",
     "template": "classic",
   },
   "coreSkills": [
@@ -154,7 +153,6 @@ exports[`validateImportData > /test/fixtures/resume-import-modern.json > accepts
     "fontSize": 12,
     "fontStyle": "Lora",
     "pageSize": "A4",
-    "pollinationsApiKey": "",
     "template": "modern",
   },
   "coreSkills": [
@@ -331,7 +329,6 @@ exports[`validateImportData > /test/fixtures/resume-import-modern-alt.json > acc
     "fontSize": 12,
     "fontStyle": "Lora",
     "pageSize": "A4",
-    "pollinationsApiKey": "",
     "template": "modern-alt",
   },
   "coreSkills": [
@@ -504,7 +501,6 @@ exports[`validateImportData > /test/fixtures/resume-import-valid.json > accepts 
     "fontSize": 12,
     "fontStyle": "Lora",
     "pageSize": "A4",
-    "pollinationsApiKey": "",
     "template": "whitepaper",
   },
   "coreSkills": [],

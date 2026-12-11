@@ -189,7 +189,7 @@ export const sendChatAssistantRequest = async (
   payload: AiChatRequestDto,
 ): Promise<AiChatResponseDto> => {
   let response: Response
-  const pollinationsApiKey = useResumeStore.getState().configuration.pollinationsApiKey?.trim() ?? ""
+  const pollinationsApiKey = useResumeStore.getState().pollinationsApiKey?.trim() ?? ""
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
   }
