@@ -4,6 +4,7 @@ import { createResumeImportData } from "@/entities/resume/lib/importExport"
 import { useResumeStore } from "@/entities/resume/store/useResumeStore"
 import { validateImportData } from "@/entities/resume/validation/import"
 import { useInterfaceStore } from "@/shared/store/useInterfaceStore"
+import { sendChatAssistantRequest } from "@/features/chat-assistant/api/sendChatAssistantRequest"
 import fixture from "../../../../test/fixtures/resume-import-valid.json"
 
 const initialState = useResumeStore.getState()
@@ -13,6 +14,20 @@ const savedRecord = (state: unknown) => JSON.stringify({ state, version: 0 })
 const loadFrom = async (record: string | null) => {
     vi.mocked(localforage.getItem).mockResolvedValueOnce(record)
     await useResumeStore.persist.rehydrate()
+    await vi.waitFor(() => expect(useResumeStore.getState().hasHydrated).toBe(true))
+}
+
+const KEY = "sk_" + "A".repeat(32)
+const FILE_KEY = "sk_" + "B".repeat(32)
+
+const withApiKey = (key: string) => ({ ...fixture, configuration: { ...fixture.configuration, pollinationsApiKey: key } })
+
+const sentAuthorization = async () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+        new Response(JSON.stringify({ action: "chat_reply", reply: "ok" }), { status: 200 }),
+    )
+    await sendChatAssistantRequest({ service: "resume", mode: "chat", model: "gemini", message: "Hi" })
+    return new Headers(fetchSpy.mock.calls[0][1]?.headers).get("Authorization")
 }
 
 const lastSaved = () => {
@@ -186,6 +201,60 @@ describe("useResumeStore", () => {
             expect(state.hasHydrated).toBe(true)
             expect(state.hasAcknowledgedPrivacy).toBe(true)
             expect(lastSaved().record.state).toEqual({ ...resumeData(), hasAcknowledgedPrivacy: true })
+        })
+    })
+
+    describe("the Pollinations API key", () => {
+        it("is left out of the exported data", async () => {
+            await loadFrom(savedRecord(withApiKey(KEY)))
+
+            expect(JSON.stringify(resumeData())).not.toContain("pollinationsApiKey")
+            expect(await sentAuthorization()).toBe(`Bearer ${KEY}`)
+        })
+
+        it("is not set by importing a file that carries one", async () => {
+            await loadFrom(savedRecord(withApiKey(KEY)))
+            const data = validateImportData(withApiKey(FILE_KEY))
+            if (!data) throw new Error("a file with a key no longer validates")
+
+            useResumeStore.getState().setData(data)
+
+            expect(JSON.stringify(data)).not.toContain(FILE_KEY)
+            expect(JSON.stringify(lastSaved().record)).not.toContain(FILE_KEY)
+            expect(await sentAuthorization()).toBe(`Bearer ${KEY}`)
+        })
+
+        it("moves from resumeData to its own entry on load", async () => {
+            await loadFrom(savedRecord(withApiKey(KEY)))
+
+            expect(localforage.setItem).toHaveBeenCalledWith("pollinationsApiKey", KEY)
+            const { name, record } = lastSaved()
+            expect(name).toBe("resumeData")
+            expect(record.state.configuration).not.toHaveProperty("pollinationsApiKey")
+            expect(await sentAuthorization()).toBe(`Bearer ${KEY}`)
+        })
+
+        it("stays in resumeData when the move fails", async () => {
+            vi.mocked(localforage.setItem).mockImplementation(async (name) => {
+                if (name === "pollinationsApiKey") throw new Error("QuotaExceededError")
+                return undefined
+            })
+
+            await loadFrom(savedRecord(withApiKey(KEY)))
+            useResumeStore.getState().updateDetails("fullName", "Ada Lovelace")
+
+            expect(lastSaved().record.state.configuration.pollinationsApiKey).toBe(KEY)
+            expect(await sentAuthorization()).toBe(`Bearer ${KEY}`)
+        })
+
+        it("is cleared by Reset", async () => {
+            await loadFrom(savedRecord(withApiKey(KEY)))
+
+            useResumeStore.getState().resetData()
+
+            expect(localforage.removeItem).toHaveBeenCalledWith("pollinationsApiKey")
+            expect(JSON.stringify(lastSaved().record)).not.toContain(KEY)
+            expect(await sentAuthorization()).toBeNull()
         })
     })
 })
