@@ -45,6 +45,7 @@ const hasExistingResumeContent = () => {
 export function useConfigurationHook() {
     const [isImporting, setIsImporting] = useState(false)
     const [pendingImportFile, setPendingImportFile] = useState<File | null>(null)
+    const [replacedSettings, setReplacedSettings] = useState<string[]>([])
     const toNumber = (value: unknown) => {
         if (typeof value === "number") return value
         if (typeof value === "string" && value.trim()) return Number(value)
@@ -126,7 +127,10 @@ export function useConfigurationHook() {
         const reader = new FileReader()
         reader.onload = (e: ProgressEvent<FileReader>) => {
             try {
-                const sanitized = readResumeFile(e.target?.result as string)
+                const replaced: string[] = []
+                const sanitized = readResumeFile(e.target?.result as string, (setting) => {
+                    replaced.push(setting)
+                })
 
                 if (!sanitized) {
                     setDataStatus(false)
@@ -134,6 +138,7 @@ export function useConfigurationHook() {
                 }
 
                 setData(sanitized)
+                setReplacedSettings(replaced)
                 setDataStatus(true)
             } catch {
                 setDataStatus(false)
@@ -188,6 +193,7 @@ export function useConfigurationHook() {
         importData,
         exportData,
         isImporting,
+        replacedSettings,
         hasPendingImport: pendingImportFile !== null,
         confirmImportData,
         cancelImportData,
