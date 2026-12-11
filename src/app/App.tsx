@@ -14,9 +14,19 @@ import { getDocumentTitle } from "@/app/seo"
 
 const Preview = lazy(() => import("@/features/viewer/Preview"))
 
+const downloadUnreadableRecord = (record: string) => {
+  const url = URL.createObjectURL(new Blob([record], { type: "application/json" }))
+  const a = document.createElement("a")
+  a.href = url
+  a.download = `resume-data-backup-${Math.floor(Date.now() / 1000)}.json`
+  a.click()
+  URL.revokeObjectURL(url)
+}
+
 export default function App() {
   const { page, hasHydrated } = usePageHook()
   const hydrateNotice = useInterfaceStore(state => state.hydrateNotice)
+  const unreadableRecord = useInterfaceStore(state => state.unreadableRecord)
   const setHydrateNotice = useInterfaceStore(state => state.setHydrateNotice)
   const editorScrollRef = useRef<HTMLDivElement | null>(null)
   const [scrollFadeState, setScrollFadeState] = useState({ top: false, bottom: false })
@@ -102,6 +112,9 @@ export default function App() {
                     text: hydrateNotice,
                     icon: <ExclamationTriangleIcon className="size-6 shrink-0" />,
                     variant: "warning",
+                    action: unreadableRecord
+                      ? { label: "Download copy", onClick: () => downloadUnreadableRecord(unreadableRecord) }
+                      : undefined,
                     onClose: () => setHydrateNotice(null),
                   },
                 ]
