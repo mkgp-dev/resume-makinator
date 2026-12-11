@@ -452,15 +452,12 @@ export default function ChatAssistant() {
     element.scrollTop = element.scrollHeight
   }, [messages, notices, activeDraft, pending, isOpen])
 
-  useEffect(() => {
-    if (pending) return
-    setPendingRequestStartedWithDraft(false)
-  }, [pending])
-
-  useEffect(() => {
-    if (!pending) return
-    setOpenMenu(null)
-  }, [pending])
+  const [previousPending, setPreviousPending] = useState(pending)
+  if (pending !== previousPending) {
+    setPreviousPending(pending)
+    if (pending) setOpenMenu(null)
+    else setPendingRequestStartedWithDraft(false)
+  }
 
   if (!hasHydrated) return null
 
