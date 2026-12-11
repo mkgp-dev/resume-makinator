@@ -23,7 +23,7 @@ test.describe("resume editor", () => {
     await expect(page.getByTestId("landing-proof-grid")).toBeVisible()
     await expect(page.getByTestId("landing-proof-grid").getByText("Free resume builder")).toBeVisible()
     await expect(page.getByTestId("landing-proof-grid").getByText("Ready to edit and view")).toBeVisible()
-    await expect(page.getByTestId("landing-proof-grid").getByText("Chat assistant guidance")).toBeVisible()
+    await expect(page.getByTestId("landing-proof-grid").getByText("Chat assistant guidance")).toHaveCount(0)
 
     const copyBox = await page.getByTestId("landing-hero-copy").boundingBox()
     const visualBox = await page.getByTestId("landing-hero-visual").boundingBox()
@@ -34,7 +34,7 @@ test.describe("resume editor", () => {
     }
 
     expect(visualBox.x).toBeGreaterThan(copyBox.x + copyBox.width - 24)
-    await expect(proofCards).toHaveCount(3)
+    await expect(proofCards).toHaveCount(2)
     expect(
       await page.getByTestId("landing-shell").evaluate((element) => getComputedStyle(element).overflowY)
     ).toBe("hidden")
@@ -90,6 +90,7 @@ test.describe("resume editor", () => {
     await page.getByRole("textbox", { name: "Name" }).fill("Ada Lovelace")
     await page.getByRole("textbox", { name: "Position (Optional)" }).fill("Analyst")
 
+    await page.waitForTimeout(300)
     await page.reload()
 
     await expect(page.getByRole("textbox", { name: "Name" })).toHaveValue("Ada Lovelace")
@@ -704,6 +705,7 @@ test.describe("resume editor", () => {
     await bulletsToggle.click()
     await expect(bulletsToggle).toBeChecked()
 
+    await page.waitForTimeout(300)
     await page.reload()
     await page.getByRole("button", { name: "Configuration" }).click()
 
@@ -833,5 +835,17 @@ test.describe("resume editor", () => {
 
     expect(bannerColorBox.y).toBeGreaterThan(spacingBox.y + spacingBox.height - 1)
     await expect(page.getByRole("group", { name: "Modify components" })).toBeVisible()
+  })
+
+  test("editor shows no chat assistant and no API key field", async ({ page }) => {
+    await page.goto("/")
+    await page.getByRole("button", { name: "Get started" }).click()
+    await page.getByRole("button", { name: "I understand" }).click()
+
+    await page.getByRole("button", { name: "Configuration" }).click()
+    await expect(page.getByRole("checkbox", { name: "Enable profile picture" })).toBeVisible()
+
+    await expect(page.getByTestId("chat-assistant-trigger")).toHaveCount(0)
+    await expect(page.getByRole("textbox", { name: "Pollinations API key" })).toHaveCount(0)
   })
 })

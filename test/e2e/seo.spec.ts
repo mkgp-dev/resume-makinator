@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test"
 
 const SITE_TITLE = "Resume Makinator | Free Online Resume Builder"
 const SITE_DESCRIPTION =
-  "Create a free resume in your browser with structured editing, live PDF preview, export tools, and chat assistant guidance for cleaner resume content."
+  "Create a free resume in your browser with structured editing, live PDF preview, and export tools."
 const SITE_URL = "https://rm.mkgpdev.xyz/"
 const OG_IMAGE_URL = "https://rm.mkgpdev.xyz/logo.png"
 

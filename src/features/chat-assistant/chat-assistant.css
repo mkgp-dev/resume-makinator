@@ -1,0 +1,53 @@
+@keyframes chat-message-in {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes chat-card-in {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@layer components {
+  .editor-chat-panel {
+    animation: var(--animate-panel-in);
+  }
+
+  .chat-assistant-message {
+    animation: chat-message-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animate-chat-card-in {
+    animation: chat-card-in 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .chat-assistant-bubble {
+    max-width: min(82%, 21rem);
+  }
+
+  .chat.chat-assistant-message .chat-assistant-bubble::before,
+  .chat.chat-assistant-message .chat-assistant-bubble::after {
+    display: none !important;
+    content: none !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .editor-chat-panel,
+    .chat-assistant-message,
+    .animate-chat-card-in {
+      animation: none;
+    }
+  }
+}

@@ -1,6 +1,5 @@
 import {
     ArrowRightCircleIcon,
-    ChatBubbleLeftRightIcon,
     PencilSquareIcon,
     RectangleStackIcon,
 } from "@heroicons/react/24/outline"
@@ -18,12 +17,6 @@ const proofCards = [
         description: "Fill focused fields and keep the live resume preview beside you while you refine the output.",
         eyebrow: "Live editor",
         icon: PencilSquareIcon,
-    },
-    {
-        title: "Chat assistant guidance",
-        description: "Ask for help adding, editing, or improving one resume section at a time for cleaner wording.",
-        eyebrow: "AI guided",
-        icon: ChatBubbleLeftRightIcon,
     },
 ]
 
@@ -46,7 +39,7 @@ export default function Default() {
                         </h1>
 
                         <p className="mt-5 max-w-2xl text-base leading-7 text-slate-300 sm:text-lg">
-                            A simple free resume builder with structured editing, a live preview, and a chat assistant that helps you shape better resume content.
+                            A simple free resume builder with structured editing and a live preview.
                         </p>
 
                         <div className="mt-7">

@@ -1,7 +1,6 @@
 import { usePageHook } from "@/features/editor/hooks/usePage"
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react"
 import { ExclamationTriangleIcon } from "@heroicons/react/24/outline"
-import ChatAssistant from "@/features/chat-assistant/ChatAssistant"
 import Tab from "@/widgets/layout/Tab"
 import Default from "@/widgets/layout/Default"
 import Navigation from "@/widgets/layout/Navigation"
@@ -162,7 +161,6 @@ export default function App() {
 
         <Footer />
       </div>
-      <ChatAssistant />
     </div>
   )
 }

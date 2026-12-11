@@ -18,6 +18,7 @@ import { getChatSectionLabel, toChatDisplayText } from "@/features/chat-assistan
 import { formatDraftPreview } from "@/features/chat-assistant/lib/formatDraftPreview"
 import { resolveTargetItemLabel } from "@/features/chat-assistant/lib/resolveTargetItemLabel"
 import { useChatAssistant } from "@/features/chat-assistant/hooks/useChatAssistant"
+import "@/features/chat-assistant/chat-assistant.css"
 import Alert from "@/shared/ui/Alert"
 import Button from "@/shared/ui/Button"
 import Modal from "@/shared/ui/Modal"
