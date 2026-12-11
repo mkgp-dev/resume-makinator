@@ -8,6 +8,7 @@ type ToastItem = {
     text: string
     icon?: ReactNode
     variant?: ToastVariant
+    action?: { label: string; onClick: () => void }
     onClose?: () => void
 }
 
@@ -63,6 +64,11 @@ export default function Toast({ items, placement = "top-end" }: ToastProps) {
                     >
                         {item.icon}
                         <span>{item.text}</span>
+                        {item.action ? (
+                            <button type="button" className="btn btn-sm" onClick={item.action.onClick}>
+                                {item.action.label}
+                            </button>
+                        ) : null}
                         {item.onClose ? (
                             <button
                                 type="button"
