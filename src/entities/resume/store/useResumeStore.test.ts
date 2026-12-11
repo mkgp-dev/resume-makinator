@@ -73,6 +73,17 @@ describe("useResumeStore", () => {
             expect(useInterfaceStore.getState().hydrateNotice).toBeNull()
         })
 
+        it("loads a saved record with no schemaVersion and one with schemaVersion 4 the same way", async () => {
+            await loadFrom(savedRecord(fixture))
+            const withoutVersion = resumeData()
+
+            await loadFrom(savedRecord({ ...fixture, schemaVersion: 4 }))
+
+            expect(withoutVersion).toEqual({ ...validateImportData(fixture), activePage: fixture.activePage })
+            expect(resumeData()).toEqual(withoutVersion)
+            expect(useInterfaceStore.getState().hydrateNotice).toBeNull()
+        })
+
         it("fills keys missing from a saved record with the defaults", async () => {
             const { template: _template, ...withoutTemplate } = fixture
             await loadFrom(savedRecord(withoutTemplate))
@@ -108,6 +119,16 @@ describe("useResumeStore", () => {
             expect(localforage.setItem).toHaveBeenCalledWith("resumeDataBackup", unreadable)
             expect(useInterfaceStore.getState().hydrateNotice).toMatch(/a copy was kept/i)
             expect(useInterfaceStore.getState().unreadableRecord).toBe(unreadable)
+        })
+
+        it("copies a record with schemaVersion 5 to resumeDataBackup and keeps the defaults", async () => {
+            const future = savedRecord({ ...fixture, schemaVersion: 5 })
+            await loadFrom(future)
+            await settle()
+
+            expect(localforage.setItem).toHaveBeenCalledWith("resumeDataBackup", future)
+            expect(resumeData()).toEqual(createResumeImportData(initialState))
+            expect(useInterfaceStore.getState().unreadableRecord).toBe(future)
         })
 
         it("holds a save issued during the backup write until the copy is stored", async () => {
@@ -166,6 +187,7 @@ describe("useResumeStore", () => {
             const { name, record } = lastSaved()
             expect(name).toBe("resumeData")
             expect(record.version).toBe(0)
+            expect(record.state.schemaVersion).toBe(4)
             expect(record.state.personalDetails.fullName).toBe("Ada Lovelace")
             expect(Object.keys(record.state).sort()).toEqual([
                 "achievements",
@@ -179,6 +201,7 @@ describe("useResumeStore", () => {
                 "personalDetails",
                 "personalProjects",
                 "references",
+                "schemaVersion",
                 "softSkills",
                 "template",
                 "workExperiences",
@@ -206,7 +229,7 @@ describe("useResumeStore", () => {
             expect(resumeData()).toMatchSnapshot()
             expect(state.hasHydrated).toBe(true)
             expect(state.hasAcknowledgedPrivacy).toBe(true)
-            expect(lastSaved().record.state).toEqual({ ...resumeData(), hasAcknowledgedPrivacy: true })
+            expect(lastSaved().record.state).toEqual({ ...resumeData(), schemaVersion: 4, hasAcknowledgedPrivacy: true })
         })
     })
 

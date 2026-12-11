@@ -16,6 +16,7 @@ import { isActivePage } from "@/app/navigation"
 import type { ActivePage } from "@/app/navigation"
 import { DEFAULT_RESUME } from "@/entities/resume/constants/defaultResume"
 import { validateImportData } from "@/entities/resume/validation/import"
+import { SCHEMA_VERSION, migrateResume } from "@/entities/resume/lib/migrateResume"
 import { useInterfaceStore } from "@/shared/store/useInterfaceStore"
 
 export type ResumeStore = ResumeData & {
@@ -48,6 +49,7 @@ export type ResumeStore = ResumeData & {
 }
 
 type PersistedResumeState = ResumeImportData & {
+    schemaVersion: typeof SCHEMA_VERSION
     configuration: { pollinationsApiKey?: string }
     hasAcknowledgedPrivacy: boolean
 }
@@ -167,6 +169,7 @@ export const useResumeStore = create<ResumeStore>()(
             name: "resumeData",
             storage: createJSONStorage(() => resumeStorage),
             partialize: (state): PersistedResumeState => ({
+                schemaVersion: SCHEMA_VERSION,
                 activePage: state.activePage,
                 personalDetails: state.personalDetails,
                 education: state.education,
@@ -185,8 +188,12 @@ export const useResumeStore = create<ResumeStore>()(
                 hasAcknowledgedPrivacy: state.hasAcknowledgedPrivacy,
             }),
             merge: (persistedState, currentState) => {
-                const state = persistedState as Partial<ResumeStore> | null
-                if (!isPlainObject(state)) return currentState
+                if (!isPlainObject(persistedState)) return currentState
+                const state = migrateResume(persistedState) as Partial<ResumeStore> | null
+                if (!state) {
+                    keepUnreadableRecord()
+                    return currentState
+                }
 
                 try {
                     const configuration = asObject(state.configuration)

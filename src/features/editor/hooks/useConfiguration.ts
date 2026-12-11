@@ -2,8 +2,8 @@ import { useState, type ChangeEvent } from "react"
 import type { Configuration, TemplateConfig } from "@/entities/resume/types"
 import { useInterfaceStore } from "@/shared/store/useInterfaceStore"
 import { useResumeStore } from "@/entities/resume/store/useResumeStore"
-import { createResumeImportData } from "@/entities/resume/lib/importExport"
-import { MAX_IMPORT_SIZE_BYTES, isJsonFile, validateImportData } from "@/entities/resume/validation/import"
+import { readResumeFile, writeResumeFile } from "@/entities/resume/lib/importExport"
+import { MAX_IMPORT_SIZE_BYTES, isJsonFile } from "@/entities/resume/validation/import"
 import { useShallow } from "zustand/react/shallow"
 
 type NumberConfigKey = {
@@ -98,11 +98,10 @@ export function useConfigurationHook() {
     }
 
     const exportData = () => {
-        const data = createResumeImportData(useResumeStore.getState())
         const timestamp = Math.floor(Date.now() / 1000)
         const fileName = `resume-data-${timestamp}.json`
 
-        const file = new Blob([JSON.stringify(data, null, 2)], {
+        const file = new Blob([writeResumeFile(useResumeStore.getState())], {
             type: "application/json",
         })
         const url = URL.createObjectURL(file)
@@ -127,8 +126,7 @@ export function useConfigurationHook() {
         const reader = new FileReader()
         reader.onload = (e: ProgressEvent<FileReader>) => {
             try {
-                const json = JSON.parse(e.target?.result as string)
-                const sanitized = validateImportData(json)
+                const sanitized = readResumeFile(e.target?.result as string)
 
                 if (!sanitized) {
                     setDataStatus(false)
