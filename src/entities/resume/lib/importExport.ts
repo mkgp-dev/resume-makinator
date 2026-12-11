@@ -1,4 +1,18 @@
 import type { ResumeData, ResumeImportData } from "@/entities/resume/types"
+import { SCHEMA_VERSION, migrateResume } from "@/entities/resume/lib/migrateResume"
+import { validateImportData } from "@/entities/resume/validation/import"
+
+export const writeResumeFile = (data: ResumeData) =>
+    JSON.stringify({ schemaVersion: SCHEMA_VERSION, ...createResumeImportData(data) }, null, 2)
+
+export const readResumeFile = (text: string): ResumeImportData | null => {
+    try {
+        const current = migrateResume(JSON.parse(text))
+        return current && validateImportData(current)
+    } catch {
+        return null
+    }
+}
 
 export const createResumeImportData = (data: ResumeData): ResumeImportData => ({
     activePage: data.activePage,

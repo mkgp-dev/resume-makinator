@@ -1,10 +1,6 @@
 import { REQUIRED_DATA_KEYS, RENDER_SECTION_KEYS } from "@/entities/resume/constants/sectionKeys"
-import {
-    MODERN_ALT_SECTION_ORDER_DEFAULT,
-    MODERN_MAIN_SECTIONS_DEFAULT,
-    MODERN_SIDEBAR_SECTIONS_DEFAULT,
-    TEMPLATE_SECTION_ORDER_DEFAULT,
-} from "@/entities/resume/constants/templateSections"
+import { TEMPLATE_SECTION_ORDER_DEFAULT } from "@/entities/resume/constants/templateSections"
+import { DEFAULT_RESUME } from "@/entities/resume/constants/defaultResume"
 import { normalizeModernSectionZones } from "@/entities/resume/lib/templateSections"
 import { normalizeTemplateId } from "@/entities/resume/validation/template"
 import type {
@@ -62,59 +58,12 @@ const toPositiveNumber = (value: unknown, fallback: number) => {
     return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback
 }
 
-const DEFAULT_TEMPLATE_CONFIG: TemplateConfig = {
-    whitepaper: {
-        blockSpace: 12,
-        enablePicture: false,
-        pictureSize: 100,
-        bulletText: false,
-        inlineInformation: true,
-        sectionOrder: TEMPLATE_SECTION_ORDER_DEFAULT,
-    },
-    classic: {
-        blockSpace: 12,
-        bulletText: true,
-        enablePicture: false,
-        pictureSize: 100,
-        inlineInformation: true,
-        sectionOrder: TEMPLATE_SECTION_ORDER_DEFAULT,
-    },
-    modern: {
-        blockSpace: 12,
-        enablePicture: true,
-        pictureSize: 88,
-        bulletText: false,
-        accentColor: "#1f4b99",
-        sidebarSections: MODERN_SIDEBAR_SECTIONS_DEFAULT,
-        mainSections: MODERN_MAIN_SECTIONS_DEFAULT,
-    },
-    "modern-alt": {
-        blockSpace: 12,
-        enablePicture: true,
-        pictureSize: 92,
-        bulletText: true,
-        bannerColor: "#475569",
-        sectionOrder: MODERN_ALT_SECTION_ORDER_DEFAULT,
-    },
-}
-
-const DEFAULT_RENDER_CONFIG: RenderConfig = {
-    summary: true,
-    workExperiences: false,
-    personalProjects: false,
-    certificates: false,
-    education: false,
-    coreSkills: false,
-    references: false,
-    softSkills: false,
-    achievements: false,
-    language: false,
-}
+const DEFAULT_TEMPLATE_CONFIG = DEFAULT_RESUME.template
 
 const normalizeRenderConfig = (value: unknown): RenderConfig | null => {
     if (!isPlainObject(value)) return null
 
-    const result: RenderConfig = { ...DEFAULT_RENDER_CONFIG }
+    const result: RenderConfig = { ...DEFAULT_RESUME.enableInRender }
 
     for (const key of RENDER_SECTION_KEYS) {
         if (Object.prototype.hasOwnProperty.call(value, key)) {
