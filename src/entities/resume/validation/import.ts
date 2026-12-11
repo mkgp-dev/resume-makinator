@@ -2,16 +2,17 @@ import { REQUIRED_DATA_KEYS, RENDER_SECTION_KEYS } from "@/entities/resume/const
 import { TEMPLATE_SECTION_ORDER_DEFAULT } from "@/entities/resume/constants/templateSections"
 import { DEFAULT_RESUME } from "@/entities/resume/constants/defaultResume"
 import { normalizeModernSectionZones } from "@/entities/resume/lib/templateSections"
-import { normalizeTemplateId } from "@/entities/resume/validation/template"
+import { TEMPLATE_OPTIONS, isTemplateId } from "@/entities/resume/validation/template"
 import type {
     AchievementItem,
     CertificateItem,
-    ClassicTemplateConfig,
     ModernAltTemplateConfig,
     ModernTemplateConfig,
     Configuration,
     CoreSkillItem,
     EducationItem,
+    FontStyle,
+    PageSize,
     PersonalDetails,
     ProjectItem,
     ReferenceItem,
@@ -19,13 +20,14 @@ import type {
     ResumeImportData,
     SharedTemplateConfig,
     TemplateConfig,
+    TemplateId,
     TemplateSectionKey,
     WorkExperienceItem,
-    WhitepaperTemplateConfig,
 } from "@/entities/resume/types"
 import { isActivePage } from "@/app/navigation"
 
 type UnknownRecord = Record<string, unknown>
+type ReportReplaced = (setting: string) => void
 
 export const MAX_IMPORT_SIZE_BYTES = 5 * 1024 * 1024
 export const MAX_PROFILE_PICTURE_CHARS = 3 * 1024 * 1024
@@ -37,26 +39,62 @@ export const isJsonFile = (file: File) =>
 
 const isPlainObject = (value: unknown): value is UnknownRecord =>
     typeof value === "object" && value !== null && !Array.isArray(value)
+const hasOwn = (value: UnknownRecord, key: string) => Object.prototype.hasOwnProperty.call(value, key)
 const isString = (value: unknown): value is string => typeof value === "string"
 const isBoolean = (value: unknown): value is boolean => typeof value === "boolean"
 const isStringArray = (value: unknown): value is string[] => Array.isArray(value) && value.every(isString)
-const hasKeys = (value: UnknownRecord, keys: string[]) => keys.every((key) => Object.prototype.hasOwnProperty.call(value, key))
-const isImageDataUrl = (value: string) => !value || value.startsWith("data:image/")
-const isShortString = (value: unknown, max: number): value is string =>
-    isString(value) && value.length <= max
+const hasKeys = (value: UnknownRecord, keys: string[]) => keys.every((key) => hasOwn(value, key))
+const isProfilePicture = (value: unknown): value is string =>
+    isString(value) && value.length <= MAX_PROFILE_PICTURE_CHARS && (!value || value.startsWith("data:image/"))
+const isHexColor = (value: unknown): value is string =>
+    isString(value) && /^#[0-9A-Fa-f]{6}$/.test(value)
+const isSectionKey = (value: unknown): value is TemplateSectionKey =>
+    TEMPLATE_SECTION_ORDER_DEFAULT.some((key) => key === value)
 const toString = (value: unknown, fallback = "") => (isString(value) ? value : fallback)
 
-const toNumber = (value: unknown) => {
-    if (typeof value === "number") return value
-    if (typeof value === "string" && value.trim()) return Number(value)
-    return NaN
+const toPositiveNumber = (value: unknown) => {
+    const parsed = typeof value === "number" ? value : isString(value) && value.trim() ? Number(value) : NaN
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : undefined
+}
+const toBoolean = (value: unknown) => (isBoolean(value) ? value : undefined)
+const toHexColor = (value: unknown) => (isHexColor(value) ? value : undefined)
+const toSectionOrder = (value: unknown) => (Array.isArray(value) && value.every(isSectionKey) ? value : undefined)
+const toSectionList = (value: unknown) => (Array.isArray(value) ? value.filter(isSectionKey) : undefined)
+const toTemplateId = (value: unknown) => (isString(value) && isTemplateId(value) ? value : undefined)
+const oneOf = <T>(options: readonly T[]) => (value: unknown) => options.find((option) => option === value)
+const toFontStyle = oneOf<FontStyle>(["Lora", "Playfair-Display", "Helvetica", "Montserrat"])
+const toKnownPageSize = oneOf<PageSize>(["A4", "LETTER"])
+const toPageSize = (value: unknown) => (value === "Letter" ? "LETTER" : toKnownPageSize(value))
+
+type Fields<T> = { [K in keyof T]-?: (value: unknown) => value is T[K] }
+
+const readRecord = <T>(value: unknown, fields: Fields<T>): T | null => {
+    if (!isPlainObject(value)) return null
+    const result: Partial<T> = {}
+    for (const key of Object.keys(fields) as Array<keyof T & string>) {
+        const field = value[key]
+        if (!hasOwn(value, key) || !fields[key](field)) return null
+        result[key] = field
+    }
+    return result as T
 }
 
-const isNumberLike = (value: unknown) => Number.isFinite(toNumber(value))
-const toPositiveNumber = (value: unknown, fallback: number) => {
-    const parsed = toNumber(value)
-    return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback
+const readList = <T>(value: unknown, read: (item: unknown) => T | null): T[] | null => {
+    if (!Array.isArray(value)) return null
+    const items = value.map(read)
+    return items.every((item): item is T => item !== null) ? items : null
 }
+
+type ReadSetting = <T>(key: string, parse: (value: unknown) => T | undefined, fallback: T, label: string) => T
+
+const settingReader = (source: UnknownRecord, onReplace: ReportReplaced): ReadSetting =>
+    (key, parse, fallback, label) => {
+        if (!hasOwn(source, key)) return fallback
+        const parsed = parse(source[key])
+        if (parsed !== undefined) return parsed
+        onReplace(label)
+        return fallback
+    }
 
 const DEFAULT_TEMPLATE_CONFIG = DEFAULT_RESUME.template
 
@@ -66,7 +104,7 @@ const normalizeRenderConfig = (value: unknown): RenderConfig | null => {
     const result: RenderConfig = { ...DEFAULT_RESUME.enableInRender }
 
     for (const key of RENDER_SECTION_KEYS) {
-        if (Object.prototype.hasOwnProperty.call(value, key)) {
+        if (hasOwn(value, key)) {
             if (!isBoolean(value[key])) return null
             result[key as keyof RenderConfig] = value[key] as boolean
         }
@@ -75,157 +113,164 @@ const normalizeRenderConfig = (value: unknown): RenderConfig | null => {
     return result
 }
 
-const normalizeTemplateSectionOrder = (value: unknown): TemplateSectionKey[] => {
-    if (!Array.isArray(value)) return DEFAULT_TEMPLATE_CONFIG.whitepaper.sectionOrder
-    const keys = value.filter(isString)
-    const allowed = new Set(TEMPLATE_SECTION_ORDER_DEFAULT)
-    if (keys.length !== value.length || !keys.every(key => allowed.has(key as TemplateSectionKey))) {
-        return DEFAULT_TEMPLATE_CONFIG.whitepaper.sectionOrder
+const templateSettingReader = (value: unknown, id: TemplateId, onReplace: ReportReplaced): ReadSetting | null => {
+    const name = TEMPLATE_OPTIONS.find((option) => option.value === id)?.name ?? id
+    if (!isPlainObject(value)) {
+        if (value !== undefined) onReplace(`${name} settings`)
+        return null
     }
-
-    return keys as TemplateSectionKey[]
+    return settingReader(value, (label) => onReplace(`${name} ${label}`))
 }
 
-const normalizeTemplateSettings = (
+const readSharedTemplate = (
     value: unknown,
-    defaults: SharedTemplateConfig
+    id: "whitepaper" | "classic",
+    onReplace: ReportReplaced
 ): SharedTemplateConfig => {
-    if (!isPlainObject(value)) return defaults
+    const defaults = DEFAULT_TEMPLATE_CONFIG[id]
+    const read = templateSettingReader(value, id, onReplace)
+    if (!read) return defaults
+
     return {
-        blockSpace: toPositiveNumber(value.blockSpace, defaults.blockSpace),
-        enablePicture: isBoolean(value.enablePicture) ? value.enablePicture : defaults.enablePicture,
-        pictureSize: toPositiveNumber(value.pictureSize, defaults.pictureSize),
-        bulletText: isBoolean(value.bulletText) ? value.bulletText : defaults.bulletText,
-        inlineInformation: isBoolean(value.inlineInformation)
-            ? value.inlineInformation
-            : defaults.inlineInformation,
-        sectionOrder: normalizeTemplateSectionOrder(value.sectionOrder),
+        blockSpace: read("blockSpace", toPositiveNumber, defaults.blockSpace, "component spacing"),
+        enablePicture: read("enablePicture", toBoolean, defaults.enablePicture, "profile picture"),
+        pictureSize: read("pictureSize", toPositiveNumber, defaults.pictureSize, "profile picture size"),
+        bulletText: read("bulletText", toBoolean, defaults.bulletText, "bullets"),
+        inlineInformation: read("inlineInformation", toBoolean, defaults.inlineInformation, "inline information"),
+        sectionOrder: read("sectionOrder", toSectionOrder, defaults.sectionOrder, "section order"),
     }
 }
 
-const normalizeWhitepaperTemplate = (value: unknown): WhitepaperTemplateConfig =>
-    normalizeTemplateSettings(value, DEFAULT_TEMPLATE_CONFIG.whitepaper)
+const readModernTemplate = (value: unknown, onReplace: ReportReplaced): ModernTemplateConfig => {
+    const defaults = DEFAULT_TEMPLATE_CONFIG.modern
+    const read = templateSettingReader(value, "modern", onReplace)
+    if (!read) return defaults
 
-const normalizeClassicTemplate = (value: unknown): ClassicTemplateConfig => {
-    return normalizeTemplateSettings(value, DEFAULT_TEMPLATE_CONFIG.classic)
-}
-
-const isHexColor = (value: unknown): value is string =>
-    isString(value) && /^#[0-9A-Fa-f]{6}$/.test(value)
-
-const normalizeModernTemplate = (value: unknown): ModernTemplateConfig => {
-    if (!isPlainObject(value)) return DEFAULT_TEMPLATE_CONFIG.modern
-
-    const normalizedZones = normalizeModernSectionZones(
-        Array.isArray(value.sidebarSections) ? value.sidebarSections.filter(isString) as TemplateSectionKey[] : undefined,
-        Array.isArray(value.mainSections) ? value.mainSections.filter(isString) as TemplateSectionKey[] : undefined,
+    const zones = normalizeModernSectionZones(
+        read("sidebarSections", toSectionList, undefined, "sidebar sections"),
+        read("mainSections", toSectionList, undefined, "main sections"),
     )
 
     return {
-        blockSpace: toPositiveNumber(value.blockSpace, DEFAULT_TEMPLATE_CONFIG.modern.blockSpace),
-        enablePicture: isBoolean(value.enablePicture) ? value.enablePicture : DEFAULT_TEMPLATE_CONFIG.modern.enablePicture,
-        pictureSize: toPositiveNumber(value.pictureSize, DEFAULT_TEMPLATE_CONFIG.modern.pictureSize),
-        bulletText: isBoolean(value.bulletText) ? value.bulletText : DEFAULT_TEMPLATE_CONFIG.modern.bulletText,
-        accentColor: isHexColor(value.accentColor) ? value.accentColor : DEFAULT_TEMPLATE_CONFIG.modern.accentColor,
-        sidebarSections: normalizedZones.sidebar,
-        mainSections: normalizedZones.main,
+        blockSpace: read("blockSpace", toPositiveNumber, defaults.blockSpace, "component spacing"),
+        enablePicture: read("enablePicture", toBoolean, defaults.enablePicture, "profile picture"),
+        pictureSize: read("pictureSize", toPositiveNumber, defaults.pictureSize, "profile picture size"),
+        bulletText: read("bulletText", toBoolean, defaults.bulletText, "bullets"),
+        accentColor: read("accentColor", toHexColor, defaults.accentColor, "accent color"),
+        sidebarSections: zones.sidebar,
+        mainSections: zones.main,
     }
 }
 
-const normalizeModernAltTemplate = (value: unknown): ModernAltTemplateConfig => {
-    if (!isPlainObject(value)) return DEFAULT_TEMPLATE_CONFIG["modern-alt"]
+const readModernAltTemplate = (value: unknown, onReplace: ReportReplaced): ModernAltTemplateConfig => {
+    const defaults = DEFAULT_TEMPLATE_CONFIG["modern-alt"]
+    const read = templateSettingReader(value, "modern-alt", onReplace)
+    if (!read) return defaults
 
     return {
-        blockSpace: toPositiveNumber(value.blockSpace, DEFAULT_TEMPLATE_CONFIG["modern-alt"].blockSpace),
-        enablePicture: isBoolean(value.enablePicture) ? value.enablePicture : DEFAULT_TEMPLATE_CONFIG["modern-alt"].enablePicture,
-        pictureSize: toPositiveNumber(value.pictureSize, DEFAULT_TEMPLATE_CONFIG["modern-alt"].pictureSize),
-        bulletText: isBoolean(value.bulletText) ? value.bulletText : DEFAULT_TEMPLATE_CONFIG["modern-alt"].bulletText,
-        bannerColor: isHexColor(value.bannerColor) ? value.bannerColor : DEFAULT_TEMPLATE_CONFIG["modern-alt"].bannerColor,
-        sectionOrder: normalizeTemplateSectionOrder(value.sectionOrder),
+        blockSpace: read("blockSpace", toPositiveNumber, defaults.blockSpace, "component spacing"),
+        enablePicture: read("enablePicture", toBoolean, defaults.enablePicture, "profile picture"),
+        pictureSize: read("pictureSize", toPositiveNumber, defaults.pictureSize, "profile picture size"),
+        bulletText: read("bulletText", toBoolean, defaults.bulletText, "bullets"),
+        bannerColor: read("bannerColor", toHexColor, defaults.bannerColor, "banner color"),
+        sectionOrder: read("sectionOrder", toSectionOrder, defaults.sectionOrder, "section order"),
     }
 }
 
-const normalizeTemplateConfig = (value: unknown): TemplateConfig => {
-    if (!isPlainObject(value)) return DEFAULT_TEMPLATE_CONFIG
+const readTemplateConfig = (value: unknown, onReplace: ReportReplaced): TemplateConfig => {
+    if (!isPlainObject(value)) {
+        if (value !== undefined) onReplace("Template settings")
+        return DEFAULT_TEMPLATE_CONFIG
+    }
 
     return {
-        whitepaper: normalizeWhitepaperTemplate(value.whitepaper),
-        classic: normalizeClassicTemplate(value.classic),
-        modern: normalizeModernTemplate(value.modern),
-        "modern-alt": normalizeModernAltTemplate(value["modern-alt"]),
+        whitepaper: readSharedTemplate(value.whitepaper, "whitepaper", onReplace),
+        classic: readSharedTemplate(value.classic, "classic", onReplace),
+        modern: readModernTemplate(value.modern, onReplace),
+        "modern-alt": readModernAltTemplate(value["modern-alt"], onReplace),
     }
 }
 
-const isPersonalDetails = (value: unknown): value is PersonalDetails => (
-    isPlainObject(value) &&
-    hasKeys(value, [
-        "fullName",
-        "jobTitle",
-        "defaultAddress",
-        "defaultEmail",
-        "defaultPhoneNumber",
-        "socialGithub",
-        "socialLinkedin",
-        "summary",
-        "profilePicture",
-        "knownLanguages",
-    ]) &&
-    isString(value.fullName) &&
-    isString(value.jobTitle) &&
-    isString(value.defaultAddress) &&
-    isString(value.defaultEmail) &&
-    isString(value.defaultPhoneNumber) &&
-    isString(value.socialGithub) &&
-    isString(value.socialLinkedin) &&
-    isString(value.summary) &&
-    isShortString(value.profilePicture, MAX_PROFILE_PICTURE_CHARS) &&
-    isImageDataUrl(value.profilePicture) &&
-    isStringArray(value.knownLanguages)
-)
+const readConfiguration = (value: unknown, onReplace: ReportReplaced): Configuration | null => {
+    if (!isPlainObject(value) || !hasKeys(value, ["template", "fontStyle", "fontSize", "pageSize"])) return null
+    if (!isString(value.template) || !isString(value.fontStyle) || !isString(value.pageSize)) return null
+    if (hasOwn(value, "pollinationsApiKey") && !isString(value.pollinationsApiKey)) return null
+    const fontSize = toPositiveNumber(value.fontSize)
+    if (fontSize === undefined) return null
 
-const isEducationItem = (value: unknown): value is EducationItem => (
-    isPlainObject(value) &&
-    hasKeys(value, ["id", "schoolName", "courseDegree", "startYear", "endYear", "currentEnrolled"]) &&
-    isString(value.id) &&
-    isString(value.schoolName) &&
-    isString(value.courseDegree) &&
-    isString(value.startYear) &&
-    isString(value.endYear) &&
-    isBoolean(value.currentEnrolled)
-)
+    const read = settingReader(value, onReplace)
+    return {
+        template: read("template", toTemplateId, DEFAULT_RESUME.configuration.template, "Theme"),
+        fontStyle: read("fontStyle", toFontStyle, "Lora", "Font style"),
+        fontSize,
+        pageSize: read("pageSize", toPageSize, "A4", "Paper size"),
+    }
+}
 
-const isReferenceItem = (value: unknown): value is ReferenceItem => (
-    isPlainObject(value) &&
-    hasKeys(value, ["id", "fullName", "jobTitle", "companyName", "defaultPhoneNumber", "defaultEmail"]) &&
-    isString(value.id) &&
-    isString(value.fullName) &&
-    isString(value.jobTitle) &&
-    isString(value.companyName) &&
-    isString(value.defaultPhoneNumber) &&
-    isString(value.defaultEmail)
-)
+const PERSONAL_DETAILS_FIELDS: Fields<PersonalDetails> = {
+    fullName: isString,
+    jobTitle: isString,
+    defaultAddress: isString,
+    defaultEmail: isString,
+    defaultPhoneNumber: isString,
+    socialGithub: isString,
+    socialLinkedin: isString,
+    summary: isString,
+    profilePicture: isProfilePicture,
+    knownLanguages: isStringArray,
+}
 
-const isCoreSkillItem = (value: unknown): value is CoreSkillItem => (
-    isPlainObject(value) &&
-    hasKeys(value, ["id", "devLanguage", "devFramework"]) &&
-    isString(value.id) &&
-    isString(value.devLanguage) &&
-    isStringArray(value.devFramework)
-)
+const EDUCATION_FIELDS: Fields<EducationItem> = {
+    id: isString,
+    schoolName: isString,
+    courseDegree: isString,
+    startYear: isString,
+    endYear: isString,
+    currentEnrolled: isBoolean,
+}
 
-const isWorkExperienceItem = (value: unknown): value is WorkExperienceItem => (
-    isPlainObject(value) &&
-    hasKeys(value, ["id", "companyName", "jobTitle", "briefSummary", "startYear", "endYear", "currentlyHired", "bulletType", "bulletSummary"]) &&
-    isString(value.id) &&
-    isString(value.companyName) &&
-    isString(value.jobTitle) &&
-    isString(value.briefSummary) &&
-    isString(value.startYear) &&
-    isString(value.endYear) &&
-    isBoolean(value.currentlyHired) &&
-    isBoolean(value.bulletType) &&
-    isStringArray(value.bulletSummary)
-)
+const REFERENCE_FIELDS: Fields<ReferenceItem> = {
+    id: isString,
+    fullName: isString,
+    jobTitle: isString,
+    companyName: isString,
+    defaultPhoneNumber: isString,
+    defaultEmail: isString,
+}
+
+const CORE_SKILL_FIELDS: Fields<CoreSkillItem> = {
+    id: isString,
+    devLanguage: isString,
+    devFramework: isStringArray,
+}
+
+const WORK_EXPERIENCE_FIELDS: Fields<WorkExperienceItem> = {
+    id: isString,
+    companyName: isString,
+    jobTitle: isString,
+    briefSummary: isString,
+    startYear: isString,
+    endYear: isString,
+    currentlyHired: isBoolean,
+    bulletType: isBoolean,
+    bulletSummary: isStringArray,
+}
+
+const CERTIFICATE_FIELDS: Fields<CertificateItem> = {
+    id: isString,
+    certificateName: isString,
+    certificateIssuer: isString,
+    yearIssued: isString,
+    certificateDescription: isString,
+}
+
+const ACHIEVEMENT_FIELDS: Fields<AchievementItem> = {
+    id: isString,
+    achievementName: isString,
+    achievementIssuer: isString,
+    yearIssued: isString,
+    achievementDescription: isString,
+}
 
 const getLegacyProjectSubtitle = (value: UnknownRecord) => {
     if (isString(value.projectSubtitle)) return value.projectSubtitle
@@ -250,84 +295,45 @@ const normalizeProjectItem = (value: unknown): ProjectItem | null => {
     }
 }
 
-const normalizeProjectItems = (value: unknown): ProjectItem[] | null => {
-    if (!Array.isArray(value)) return null
-    const normalized = value.map(item => normalizeProjectItem(item))
-    if (normalized.some(item => item === null)) return null
-    return normalized.filter((item): item is ProjectItem => item !== null)
-}
-
-const isCertificateItem = (value: unknown): value is CertificateItem => (
-    isPlainObject(value) &&
-    hasKeys(value, ["id", "certificateName", "certificateIssuer", "yearIssued", "certificateDescription"]) &&
-    isString(value.id) &&
-    isString(value.certificateName) &&
-    isString(value.certificateIssuer) &&
-    isString(value.yearIssued) &&
-    isString(value.certificateDescription)
-)
-
-const isAchievementItem = (value: unknown): value is AchievementItem => (
-    isPlainObject(value) &&
-    hasKeys(value, ["id", "achievementName", "achievementIssuer", "yearIssued", "achievementDescription"]) &&
-    isString(value.id) &&
-    isString(value.achievementName) &&
-    isString(value.achievementIssuer) &&
-    isString(value.yearIssued) &&
-    isString(value.achievementDescription)
-)
-
-const isConfiguration = (value: unknown): value is Configuration => (
-    isPlainObject(value) &&
-    hasKeys(value, ["template", "fontStyle", "fontSize", "pageSize"]) &&
-    isString(value.template) &&
-    isString(value.fontStyle) &&
-    isNumberLike(value.fontSize) &&
-    toNumber(value.fontSize) > 0 &&
-    isString(value.pageSize) &&
-    (
-        !Object.prototype.hasOwnProperty.call(value, "pollinationsApiKey") ||
-        isString(value.pollinationsApiKey)
-    )
-)
-
-export const validateImportData = (data: unknown): ResumeImportData | null => {
+export const validateImportData = (
+    data: unknown,
+    onReplace: ReportReplaced = () => {}
+): ResumeImportData | null => {
     if (!isPlainObject(data)) return null
     if (!hasKeys(data, REQUIRED_DATA_KEYS)) return null
-    if (!isPersonalDetails(data.personalDetails)) return null
-    if (!Array.isArray(data.education) || !data.education.every(isEducationItem)) return null
-    if (!Array.isArray(data.references) || !data.references.every(isReferenceItem)) return null
-    if (!isStringArray(data.softSkills)) return null
-    if (!Array.isArray(data.coreSkills) || !data.coreSkills.every(isCoreSkillItem)) return null
-    if (!Array.isArray(data.workExperiences) || !data.workExperiences.every(isWorkExperienceItem)) return null
-    const normalizedProjects = normalizeProjectItems(data.personalProjects)
-    if (!normalizedProjects) return null
-    if (!Array.isArray(data.certificates) || !data.certificates.every(isCertificateItem)) return null
-    if (!Array.isArray(data.achievements) || !data.achievements.every(isAchievementItem)) return null
-    if (!isConfiguration(data.configuration)) return null
-    const renderConfig = normalizeRenderConfig(data.enableInRender)
-    if (!renderConfig) return null
-    const templateConfig = normalizeTemplateConfig(data.template)
     if (data.activePage !== undefined && (!isString(data.activePage) || !isActivePage(data.activePage))) return null
 
+    const personalDetails = readRecord(data.personalDetails, PERSONAL_DETAILS_FIELDS)
+    const education = readList(data.education, (item) => readRecord(item, EDUCATION_FIELDS))
+    const references = readList(data.references, (item) => readRecord(item, REFERENCE_FIELDS))
+    const softSkills = isStringArray(data.softSkills) ? data.softSkills : null
+    const coreSkills = readList(data.coreSkills, (item) => readRecord(item, CORE_SKILL_FIELDS))
+    const workExperiences = readList(data.workExperiences, (item) => readRecord(item, WORK_EXPERIENCE_FIELDS))
+    const personalProjects = readList(data.personalProjects, normalizeProjectItem)
+    const certificates = readList(data.certificates, (item) => readRecord(item, CERTIFICATE_FIELDS))
+    const achievements = readList(data.achievements, (item) => readRecord(item, ACHIEVEMENT_FIELDS))
+    const enableInRender = normalizeRenderConfig(data.enableInRender)
+    if (
+        !personalDetails || !education || !references || !softSkills || !coreSkills ||
+        !workExperiences || !personalProjects || !certificates || !achievements || !enableInRender
+    ) return null
+
+    const configuration = readConfiguration(data.configuration, onReplace)
+    if (!configuration) return null
+
     const sanitized: ResumeImportData = {
-        personalDetails: data.personalDetails,
-        education: data.education,
-        references: data.references,
-        softSkills: data.softSkills,
-        coreSkills: data.coreSkills,
-        workExperiences: data.workExperiences,
-        personalProjects: normalizedProjects,
-        certificates: data.certificates,
-        achievements: data.achievements,
-        configuration: {
-            template: normalizeTemplateId(data.configuration.template),
-            fontStyle: data.configuration.fontStyle,
-            fontSize: toNumber(data.configuration.fontSize),
-            pageSize: data.configuration.pageSize,
-        },
-        enableInRender: renderConfig,
-        template: templateConfig,
+        personalDetails,
+        education,
+        references,
+        softSkills,
+        coreSkills,
+        workExperiences,
+        personalProjects,
+        certificates,
+        achievements,
+        configuration,
+        enableInRender,
+        template: readTemplateConfig(data.template, onReplace),
     }
 
     if (isString(data.activePage) && isActivePage(data.activePage)) {

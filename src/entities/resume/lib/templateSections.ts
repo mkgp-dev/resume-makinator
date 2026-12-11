@@ -58,6 +58,7 @@ export const normalizeModernSectionZones = (
 ) => {
     const sidebar = normalizeSectionZone(sidebarSections, TEMPLATE_SECTION_ORDER_DEFAULT)
     const main = normalizeSectionZone(mainSections, TEMPLATE_SECTION_ORDER_DEFAULT)
+        .filter((key) => !sidebar.includes(key))
     const taken = new Set<TemplateSectionKey>([...sidebar, ...main])
 
     const defaultSidebar = MODERN_SIDEBAR_SECTIONS_DEFAULT.filter((key) => !taken.has(key))
