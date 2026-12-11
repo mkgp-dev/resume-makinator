@@ -75,6 +75,69 @@ describe("useResumeStore", () => {
         })
     })
 
+    describe("unreadable saved record", () => {
+        const unreadable = savedRecord({ ...fixture, personalDetails: "not an object" })
+        const savedKeys = () => vi.mocked(localforage.setItem).mock.calls.map(([name]) => name)
+        const settle = () => new Promise((resolve) => setTimeout(resolve))
+
+        it("copies the record as it was saved to resumeDataBackup and says so", async () => {
+            await loadFrom(unreadable)
+            await settle()
+
+            expect(localforage.setItem).toHaveBeenCalledWith("resumeDataBackup", unreadable)
+            expect(useInterfaceStore.getState().hydrateNotice).toMatch(/a copy was kept/i)
+            expect(useInterfaceStore.getState().unreadableRecord).toBe(unreadable)
+        })
+
+        it("holds a save issued during the backup write until the copy is stored", async () => {
+            let finishBackup = () => {}
+            vi.mocked(localforage.setItem).mockImplementationOnce(
+                () => new Promise((resolve) => { finishBackup = () => resolve(undefined) })
+            )
+            await loadFrom(unreadable)
+
+            useResumeStore.getState().updateDetails("fullName", "Ada Lovelace")
+            await settle()
+            expect(savedKeys()).toEqual(["resumeDataBackup"])
+
+            finishBackup()
+            await settle()
+            expect(savedKeys()[0]).toBe("resumeDataBackup")
+            expect(new Set(savedKeys().slice(1))).toEqual(new Set(["resumeData"]))
+            expect(lastSaved().record.state.personalDetails.fullName).toBe("Ada Lovelace")
+        })
+
+        it("leaves resumeData as it was when the backup write fails, until reset", async () => {
+            vi.mocked(localforage.setItem).mockRejectedValueOnce(new Error("QuotaExceededError"))
+            await loadFrom(unreadable)
+
+            useResumeStore.getState().updateDetails("fullName", "Ada Lovelace")
+            await settle()
+
+            expect(savedKeys()).toEqual(["resumeDataBackup"])
+            expect(useInterfaceStore.getState().hydrateNotice).toMatch(/no copy could be kept/i)
+            expect(useInterfaceStore.getState().unreadableRecord).toBe(unreadable)
+
+            useResumeStore.getState().resetData()
+            await settle()
+
+            expect(lastSaved().name).toBe("resumeData")
+            expect(lastSaved().record.state.personalDetails.fullName).toBe("")
+        })
+
+        it("removes the copy on reset", async () => {
+            await loadFrom(unreadable)
+            await settle()
+
+            useResumeStore.getState().resetData()
+            await settle()
+
+            expect(localforage.removeItem).toHaveBeenCalledWith("resumeDataBackup")
+            expect(useInterfaceStore.getState().hydrateNotice).toBeNull()
+            expect(useInterfaceStore.getState().unreadableRecord).toBeNull()
+        })
+    })
+
     describe("save", () => {
         it("writes the resume data and the privacy flag to resumeData on every change", () => {
             useResumeStore.getState().updateDetails("fullName", "Ada Lovelace")
