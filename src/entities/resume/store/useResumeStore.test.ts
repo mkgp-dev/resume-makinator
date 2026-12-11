@@ -1,0 +1,128 @@
+import { beforeEach, describe, expect, it, vi } from "vitest"
+import localforage from "@/shared/lib/localForage"
+import { createResumeImportData } from "@/entities/resume/lib/importExport"
+import { useResumeStore } from "@/entities/resume/store/useResumeStore"
+import { validateImportData } from "@/entities/resume/validation/import"
+import { useInterfaceStore } from "@/shared/store/useInterfaceStore"
+import fixture from "../../../../test/fixtures/resume-import-valid.json"
+
+const initialState = useResumeStore.getState()
+
+const savedRecord = (state: unknown) => JSON.stringify({ state, version: 0 })
+
+const loadFrom = async (record: string | null) => {
+    vi.mocked(localforage.getItem).mockResolvedValueOnce(record)
+    await useResumeStore.persist.rehydrate()
+}
+
+const lastSaved = () => {
+    const calls = vi.mocked(localforage.setItem).mock.calls
+    const [name, value] = calls[calls.length - 1]
+    return { name, record: JSON.parse(value as string) }
+}
+
+const resumeData = () => createResumeImportData(useResumeStore.getState())
+
+beforeEach(() => {
+    useResumeStore.setState(initialState, true)
+    useInterfaceStore.getState().setHydrateNotice(null)
+    vi.clearAllMocks()
+})
+
+describe("useResumeStore", () => {
+    describe("load", () => {
+        it("reads the resumeData entry", async () => {
+            await loadFrom(null)
+
+            expect(localforage.getItem).toHaveBeenCalledWith("resumeData")
+        })
+
+        it("keeps the defaults when nothing is saved", async () => {
+            await loadFrom(null)
+
+            expect(resumeData()).toEqual(createResumeImportData(initialState))
+            expect(useResumeStore.getState().hasHydrated).toBe(true)
+        })
+
+        it("loads a saved record through the import validator", async () => {
+            await loadFrom(savedRecord({ ...fixture, hasAcknowledgedPrivacy: true }))
+
+            expect(resumeData()).toEqual({ ...validateImportData(fixture), activePage: fixture.activePage })
+            expect(useResumeStore.getState().hasAcknowledgedPrivacy).toBe(true)
+            expect(useInterfaceStore.getState().hydrateNotice).toBeNull()
+        })
+
+        it("fills keys missing from a saved record with the defaults", async () => {
+            const { template: _template, ...withoutTemplate } = fixture
+            await loadFrom(savedRecord(withoutTemplate))
+
+            expect(useResumeStore.getState().template).toEqual(initialState.template)
+            expect(useResumeStore.getState().personalDetails).toEqual(fixture.personalDetails)
+        })
+
+        it("keeps the defaults and shows a notice when the saved record fails validation", async () => {
+            await loadFrom(savedRecord({ ...fixture, personalDetails: "not an object" }))
+
+            expect(resumeData()).toEqual(createResumeImportData(initialState))
+            expect(useInterfaceStore.getState().hydrateNotice).toMatch(/could not be loaded/)
+        })
+
+        it("keeps a saved API key", async () => {
+            const key = "sk-test-0123456789abcdef" // pragma: allowlist secret
+            await loadFrom(savedRecord({ ...fixture, configuration: { ...fixture.configuration, pollinationsApiKey: key } }))
+
+            expect(useResumeStore.getState().configuration.pollinationsApiKey).toBe(key)
+        })
+    })
+
+    describe("save", () => {
+        it("writes the resume data and the privacy flag to resumeData on every change", () => {
+            useResumeStore.getState().updateDetails("fullName", "Ada Lovelace")
+
+            const { name, record } = lastSaved()
+            expect(name).toBe("resumeData")
+            expect(record.version).toBe(0)
+            expect(record.state.personalDetails.fullName).toBe("Ada Lovelace")
+            expect(Object.keys(record.state).sort()).toEqual([
+                "achievements",
+                "activePage",
+                "certificates",
+                "configuration",
+                "coreSkills",
+                "education",
+                "enableInRender",
+                "hasAcknowledgedPrivacy",
+                "personalDetails",
+                "personalProjects",
+                "references",
+                "softSkills",
+                "template",
+                "workExperiences",
+            ])
+        })
+
+        it("writes imported data as it was set", () => {
+            const data = validateImportData(fixture)
+            if (!data) throw new Error("fixture no longer validates")
+
+            useResumeStore.getState().setData(data)
+
+            expect(lastSaved().record.state).toMatchObject(data)
+        })
+    })
+
+    describe("reset", () => {
+        it("puts back today's defaults, opens the Data page and saves that", async () => {
+            await loadFrom(savedRecord({ ...fixture, hasAcknowledgedPrivacy: false }))
+
+            useResumeStore.getState().resetData()
+
+            const state = useResumeStore.getState()
+            expect(resumeData()).toEqual({ ...createResumeImportData(initialState), activePage: "data" })
+            expect(resumeData()).toMatchSnapshot()
+            expect(state.hasHydrated).toBe(true)
+            expect(state.hasAcknowledgedPrivacy).toBe(true)
+            expect(lastSaved().record.state).toEqual({ ...resumeData(), hasAcknowledgedPrivacy: true })
+        })
+    })
+})
