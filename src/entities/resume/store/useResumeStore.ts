@@ -14,12 +14,7 @@ import type {
 } from "@/entities/resume/types"
 import { isActivePage } from "@/app/navigation"
 import type { ActivePage } from "@/app/navigation"
-import {
-    MODERN_ALT_SECTION_ORDER_DEFAULT,
-    MODERN_MAIN_SECTIONS_DEFAULT,
-    MODERN_SIDEBAR_SECTIONS_DEFAULT,
-    TEMPLATE_SECTION_ORDER_DEFAULT,
-} from "@/entities/resume/constants/templateSections"
+import { DEFAULT_RESUME } from "@/entities/resume/constants/defaultResume"
 import { validateImportData } from "@/entities/resume/validation/import"
 import { useInterfaceStore } from "@/shared/store/useInterfaceStore"
 
@@ -60,84 +55,11 @@ type PersistedResumeState = ResumeImportData & {
 const API_KEY_ENTRY = "pollinationsApiKey"
 
 const INITIAL_STATE: ResumeData & Pick<ResumeStore, "hasHydrated" | "hasAcknowledgedPrivacy" | "pollinationsApiKey" | "hasUnmovedApiKey"> = {
+    ...DEFAULT_RESUME,
     hasHydrated: false,
     hasAcknowledgedPrivacy: false,
     pollinationsApiKey: "",
     hasUnmovedApiKey: false,
-    activePage: "",
-    personalDetails: {
-        fullName: "",
-        jobTitle: "",
-        defaultAddress: "",
-        defaultEmail: "",
-        defaultPhoneNumber: "",
-        socialGithub: "",
-        socialLinkedin: "",
-        summary: "",
-        profilePicture: "",
-        knownLanguages: [],
-    },
-    education: [],
-    references: [],
-    softSkills: [],
-    coreSkills: [],
-    workExperiences: [],
-    personalProjects: [],
-    certificates: [],
-    achievements: [],
-    configuration: {
-        template: "whitepaper",
-        fontStyle: "Lora",
-        fontSize: 12,
-        pageSize: "A4",
-    },
-    enableInRender: {
-        summary: true,
-        workExperiences: false,
-        personalProjects: false,
-        certificates: false,
-        education: false,
-        coreSkills: false,
-        references: false,
-        softSkills: false,
-        achievements: false,
-        language: false,
-    },
-    template: {
-        whitepaper: {
-            blockSpace: 12,
-            enablePicture: false,
-            pictureSize: 100,
-            bulletText: false,
-            inlineInformation: true,
-            sectionOrder: TEMPLATE_SECTION_ORDER_DEFAULT,
-        },
-        classic: {
-            blockSpace: 12,
-            bulletText: true,
-            enablePicture: false,
-            pictureSize: 100,
-            inlineInformation: true,
-            sectionOrder: TEMPLATE_SECTION_ORDER_DEFAULT,
-        },
-        modern: {
-            blockSpace: 12,
-            enablePicture: true,
-            pictureSize: 88,
-            bulletText: false,
-            accentColor: "#1f4b99",
-            sidebarSections: MODERN_SIDEBAR_SECTIONS_DEFAULT,
-            mainSections: MODERN_MAIN_SECTIONS_DEFAULT,
-        },
-        "modern-alt": {
-            blockSpace: 12,
-            enablePicture: true,
-            pictureSize: 92,
-            bulletText: true,
-            bannerColor: "#475569",
-            sectionOrder: MODERN_ALT_SECTION_ORDER_DEFAULT,
-        },
-    },
 }
 
 type UnknownRecord = Record<string, unknown>
