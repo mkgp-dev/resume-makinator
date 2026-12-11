@@ -5,9 +5,9 @@ import { useCommonHook } from "@/features/editor/hooks/useCommon"
 
 export function useSkillHook() {
     const { add, modify } = useCommonHook()
-    const common = useResumeStore(state => state.softSkills)
-    const update = useResumeStore(state => state.updateSkills)
-    const refresh = useInterfaceStore(state => state.updateItem)
+    const common = useResumeStore((state) => state.softSkills)
+    const update = useResumeStore((state) => state.updateSkills)
+    const refresh = useInterfaceStore((state) => state.updateItem)
 
     const newCore = () => {
         const id = nanoid()

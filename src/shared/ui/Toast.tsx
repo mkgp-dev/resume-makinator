@@ -57,11 +57,7 @@ export default function Toast({ items, placement = "top-end" }: ToastProps) {
                 const key = item.id ?? `${variant}-${index}`
 
                 return (
-                    <div
-                        key={key}
-                        role="alert"
-                        className={clsx("alert alert-soft", variantClasses[variant])}
-                    >
+                    <div key={key} role="alert" className={clsx("alert alert-soft", variantClasses[variant])}>
                         {item.icon}
                         <span>{item.text}</span>
                         {item.action ? (

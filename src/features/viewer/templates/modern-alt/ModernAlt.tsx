@@ -5,10 +5,7 @@ import Phone from "@/features/viewer/components/icons/Phone"
 import Github from "@/features/viewer/components/icons/Github"
 import Linkedin from "@/features/viewer/components/icons/Linkedin"
 import { createTemplateSections } from "@/features/viewer/templates/blocks/createSections"
-import type {
-    ModernAltTemplateConfig,
-    ResumePreviewData,
-} from "@/entities/resume/types"
+import type { ModernAltTemplateConfig, ResumePreviewData } from "@/entities/resume/types"
 import type { ReactElement, ReactNode } from "react"
 
 type ModernAltProps = {
@@ -27,20 +24,12 @@ const getContrastTextColor = (hex: string) => {
     const red = Number.parseInt(normalized.slice(0, 2), 16)
     const green = Number.parseInt(normalized.slice(2, 4), 16)
     const blue = Number.parseInt(normalized.slice(4, 6), 16)
-    const luminance = (0.299 * red) + (0.587 * green) + (0.114 * blue)
+    const luminance = 0.299 * red + 0.587 * green + 0.114 * blue
 
     return luminance > 160 ? "#111827" : "#FFFFFF"
 }
 
-function BannerSection({
-    title,
-    spacing,
-    children,
-}: {
-    title: string
-    spacing: number
-    children: ReactNode
-}) {
+function BannerSection({ title, spacing, children }: { title: string; spacing: number; children: ReactNode }) {
     const styles = StyleSheet.create({
         container: {
             marginBottom: spacing,
@@ -151,23 +140,27 @@ function ModernAltBanner({
 
     const contactItems = [
         data.defaultEmail ? { key: "email", icon: <Mail color={contrastColor} />, text: data.defaultEmail } : null,
-        data.defaultPhoneNumber ? { key: "phone", icon: <Phone color={contrastColor} />, text: `+${data.defaultPhoneNumber}` } : null,
-        data.defaultAddress ? { key: "address", icon: <Home color={contrastColor} />, text: data.defaultAddress } : null,
+        data.defaultPhoneNumber
+            ? { key: "phone", icon: <Phone color={contrastColor} />, text: `+${data.defaultPhoneNumber}` }
+            : null,
+        data.defaultAddress
+            ? { key: "address", icon: <Home color={contrastColor} />, text: data.defaultAddress }
+            : null,
         data.socialLinkedin
             ? {
-                key: "linkedin",
-                icon: <Linkedin color={contrastColor} />,
-                text: data.socialLinkedin,
-                href: `https://www.linkedin.com/in/${data.socialLinkedin}`,
-            }
+                  key: "linkedin",
+                  icon: <Linkedin color={contrastColor} />,
+                  text: data.socialLinkedin,
+                  href: `https://www.linkedin.com/in/${data.socialLinkedin}`,
+              }
             : null,
         data.socialGithub
             ? {
-                key: "github",
-                icon: <Github color={contrastColor} />,
-                text: data.socialGithub,
-                href: `https://github.com/${data.socialGithub}`,
-            }
+                  key: "github",
+                  icon: <Github color={contrastColor} />,
+                  text: data.socialGithub,
+                  href: `https://github.com/${data.socialGithub}`,
+              }
             : null,
     ].filter((item): item is ContactItem => Boolean(item))
 

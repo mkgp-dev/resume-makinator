@@ -1,10 +1,6 @@
 const MAX_PROFILE_PICTURE_BYTES = 2 * 1024 * 1024
 
-const ALLOWED_IMAGE_TYPES = new Set([
-    "image/jpeg",
-    "image/png",
-    "image/webp",
-])
+const ALLOWED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"])
 
 export const validateProfileImage = (file?: File | null) => {
     if (!file) return false

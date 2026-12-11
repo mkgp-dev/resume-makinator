@@ -76,19 +76,19 @@ export default function Header({ data, config }: HeaderProps) {
         data.defaultPhoneNumber ? { key: "phone", icon: <Phone />, text: `+${data.defaultPhoneNumber}` } : null,
         data.socialGithub
             ? {
-                key: "github",
-                icon: <Github />,
-                text: data.socialGithub,
-                href: `https://github.com/${data.socialGithub}`,
-            }
+                  key: "github",
+                  icon: <Github />,
+                  text: data.socialGithub,
+                  href: `https://github.com/${data.socialGithub}`,
+              }
             : null,
         data.socialLinkedin
             ? {
-                key: "linkedin",
-                icon: <Linkedin />,
-                text: data.socialLinkedin,
-                href: `https://www.linkedin.com/in/${data.socialLinkedin}`,
-            }
+                  key: "linkedin",
+                  icon: <Linkedin />,
+                  text: data.socialLinkedin,
+                  href: `https://www.linkedin.com/in/${data.socialLinkedin}`,
+              }
             : null,
     ].filter((item): item is ContactItem => Boolean(item))
 

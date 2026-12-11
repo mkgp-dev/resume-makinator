@@ -41,11 +41,9 @@ export default function Classic({ data }: ClassicProps) {
 
     return (
         <View style={styles.page}>
-            {data.personalDetails.fullName ? (
-                <Header data={data.personalDetails} config={templateConfig} />
-            ) : null}
+            {data.personalDetails.fullName ? <Header data={data.personalDetails} config={templateConfig} /> : null}
 
-            {visibleSections.map(section => (
+            {visibleSections.map((section) => (
                 <Section key={section.key} title={section.title}>
                     {section.content}
                 </Section>

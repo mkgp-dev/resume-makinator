@@ -57,7 +57,10 @@ export default function Project({ items, variant, baseFontSize }: ProjectProps) 
     })
 
     return items.map((item, index) => (
-        <View key={item.id} style={index === items.length - 1 ? [styles.container, styles.lastChild] : styles.container}>
+        <View
+            key={item.id}
+            style={index === items.length - 1 ? [styles.container, styles.lastChild] : styles.container}
+        >
             <Text style={styles.name}>
                 {item.preview ? (
                     <Link src={item.preview} style={styles.nameLink}>
@@ -71,8 +74,8 @@ export default function Project({ items, variant, baseFontSize }: ProjectProps) 
             {item.bulletType ? (
                 <View style={styles.list}>
                     {item.bulletSummary
-                        .filter(line => line.trim().length > 0)
-                        .map((line, lineIndex) => (
+                        .filter((line) => line.trim().length > 0)
+                        .map((line, lineIndex) =>
                             isClassic ? (
                                 <View key={lineIndex} style={styles.listItem}>
                                     <Dot style={styles.dot} />
@@ -83,8 +86,8 @@ export default function Project({ items, variant, baseFontSize }: ProjectProps) 
                                     <Text style={styles.bullet}>•</Text>
                                     <Text style={styles.listText}>{line}</Text>
                                 </View>
-                            )
-                        ))}
+                            ),
+                        )}
                 </View>
             ) : (
                 <Text>{item.briefSummary}</Text>

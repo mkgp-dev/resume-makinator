@@ -16,7 +16,7 @@ export default function EducationForm({ item }: EducationFormProps) {
                 label="Degree"
                 value={item.courseDegree}
                 placeholder="Bachelor of Science in Computer Science"
-                onChange={event => modify("education", item.id, { courseDegree: event.target.value })}
+                onChange={(event) => modify("education", item.id, { courseDegree: event.target.value })}
                 isStretch={true}
             />
 
@@ -24,7 +24,7 @@ export default function EducationForm({ item }: EducationFormProps) {
                 label="School name"
                 value={item.schoolName}
                 placeholder="Harvard University"
-                onChange={event => modify("education", item.id, { schoolName: event.target.value })}
+                onChange={(event) => modify("education", item.id, { schoolName: event.target.value })}
                 isStretch={true}
             />
 
@@ -33,7 +33,7 @@ export default function EducationForm({ item }: EducationFormProps) {
                     label="Year started"
                     value={item.startYear}
                     placeholder="June 2018"
-                    onChange={event => modify("education", item.id, { startYear: event.target.value })}
+                    onChange={(event) => modify("education", item.id, { startYear: event.target.value })}
                     isStretch={true}
                 />
                 <div className="flex flex-col">
@@ -41,7 +41,7 @@ export default function EducationForm({ item }: EducationFormProps) {
                         label="Year ended"
                         value={item.endYear}
                         placeholder="October 2021"
-                        onChange={event => modify("education", item.id, { endYear: event.target.value })}
+                        onChange={(event) => modify("education", item.id, { endYear: event.target.value })}
                         isStretch={true}
                         isDisabled={item.currentEnrolled}
                     />
@@ -49,7 +49,12 @@ export default function EducationForm({ item }: EducationFormProps) {
                     <Checkbox
                         label="Present"
                         isChecked={item.currentEnrolled}
-                        onChange={event => modify("education", item.id, { currentEnrolled: event.target.checked, endYear: event.target.checked ? "Present" : "" })}
+                        onChange={(event) =>
+                            modify("education", item.id, {
+                                currentEnrolled: event.target.checked,
+                                endYear: event.target.checked ? "Present" : "",
+                            })
+                        }
                     />
                 </div>
             </div>

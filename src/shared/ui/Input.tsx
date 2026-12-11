@@ -38,12 +38,12 @@ export default function Input({
 
     if (type === "file") {
         return (
-            <fieldset className={clsx(
-                "fieldset gap-1.5",
-                noPadding && "p-0",
-            )}>
+            <fieldset className={clsx("fieldset gap-1.5", noPadding && "p-0")}>
                 {label ? (
-                    <label htmlFor={inputId} className="fieldset-legend text-xs font-medium uppercase tracking-[0.18em] text-slate-400">
+                    <label
+                        htmlFor={inputId}
+                        className="fieldset-legend text-xs font-medium uppercase tracking-[0.18em] text-slate-400"
+                    >
                         {label}
                     </label>
                 ) : null}
@@ -81,12 +81,12 @@ export default function Input({
     }
 
     return (
-        <fieldset className={clsx(
-            "fieldset gap-1.5",
-            noPadding && "p-0",
-        )}>
+        <fieldset className={clsx("fieldset gap-1.5", noPadding && "p-0")}>
             {label ? (
-                <label htmlFor={inputId} className="fieldset-legend text-xs font-medium uppercase tracking-[0.18em] text-slate-400">
+                <label
+                    htmlFor={inputId}
+                    className="fieldset-legend text-xs font-medium uppercase tracking-[0.18em] text-slate-400"
+                >
                     {label}
                 </label>
             ) : null}
@@ -106,7 +106,8 @@ export default function Input({
                     "editor-control min-h-11 text-sm",
                     isStretch && "w-full",
                     "input rounded-[var(--radius-field)]",
-                    type === "number" && "[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [&::-webkit-inner-spin-button]:m-0",
+                    type === "number" &&
+                        "[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [&::-webkit-inner-spin-button]:m-0",
                 )}
             />
         </fieldset>

@@ -41,7 +41,7 @@ export default function Preview() {
     const [debouncedData] = useDebounce(previewData, DEBOUNCE_MS)
     const [pdfUrl, setPdfUrl] = useState<string | null>(null)
     const [isDesktopPreview, setIsDesktopPreview] = useState<boolean>(() =>
-        typeof window !== "undefined" ? window.matchMedia(DESKTOP_MEDIA_QUERY).matches : true
+        typeof window !== "undefined" ? window.matchMedia(DESKTOP_MEDIA_QUERY).matches : true,
     )
     const [isGenerating, setIsGenerating] = useState(false)
     const [hasFailed, setHasFailed] = useState(false)
@@ -132,17 +132,9 @@ export default function Preview() {
                         PDF preview is limited on mobile devices. Generate once, then open in a new tab.
                     </p>
                 </div>
-                {hasFailed ? (
-                    <p className="text-sm text-error">Preview generation failed. Please try again.</p>
-                ) : null}
+                {hasFailed ? <p className="text-sm text-error">Preview generation failed. Please try again.</p> : null}
                 <Button
-                    text={
-                        isGenerating
-                            ? "Generating preview..."
-                            : pdfUrl
-                                ? "Open preview"
-                                : "Generate preview"
-                    }
+                    text={isGenerating ? "Generating preview..." : pdfUrl ? "Open preview" : "Generate preview"}
                     icon={<ArrowTopRightOnSquareIcon className="size-5" />}
                     onClick={() => {
                         if (isGenerating) return

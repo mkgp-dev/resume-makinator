@@ -45,9 +45,7 @@ export default function Certificate({ items, config, variant, baseFontSize }: Ce
         },
         body: {
             marginTop: 0,
-            marginLeft: config.bulletText
-                ? (isClassic ? 10 : bulletIndent)
-                : 0,
+            marginLeft: config.bulletText ? (isClassic ? 10 : bulletIndent) : 0,
         },
         lastChild: {
             marginBottom: 0,
@@ -55,7 +53,10 @@ export default function Certificate({ items, config, variant, baseFontSize }: Ce
     })
 
     return items.map((item, index) => (
-        <View key={item.id} style={index === items.length - 1 ? [styles.container, styles.lastChild] : styles.container}>
+        <View
+            key={item.id}
+            style={index === items.length - 1 ? [styles.container, styles.lastChild] : styles.container}
+        >
             <View style={styles.header}>
                 {config.bulletText ? (
                     isClassic ? (

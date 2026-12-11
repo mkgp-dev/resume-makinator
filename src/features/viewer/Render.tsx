@@ -25,10 +25,7 @@ export default function Render({ data }: RenderProps) {
             producer="mkgp-dev"
             language="en"
         >
-            <Page
-                size={data.configuration.pageSize}
-                style={{ padding: 15 }}
-            >
+            <Page size={data.configuration.pageSize} style={{ padding: 15 }}>
                 {renderTemplateContent(data)}
             </Page>
         </Document>

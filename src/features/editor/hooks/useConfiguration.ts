@@ -57,41 +57,35 @@ export function useConfigurationHook() {
         return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback
     }
 
-    const {
-        setData,
-        config,
-        updateConfig,
-        apiKey,
-        updateApiKey,
-        render,
-        toggle,
-        template,
-        amendTemplate,
-        reset,
-    } = useResumeStore(useShallow((state) => ({
-        setData: state.setData,
-        config: state.configuration,
-        updateConfig: state.updateConfig,
-        apiKey: state.pollinationsApiKey,
-        updateApiKey: state.updateApiKey,
-        render: state.enableInRender,
-        toggle: state.toggleRender,
-        template: state.template,
-        amendTemplate: state.updateTemplate,
-        reset: state.resetData,
-    })))
+    const { setData, config, updateConfig, apiKey, updateApiKey, render, toggle, template, amendTemplate, reset } =
+        useResumeStore(
+            useShallow((state) => ({
+                setData: state.setData,
+                config: state.configuration,
+                updateConfig: state.updateConfig,
+                apiKey: state.pollinationsApiKey,
+                updateApiKey: state.updateApiKey,
+                render: state.enableInRender,
+                toggle: state.toggleRender,
+                template: state.template,
+                amendTemplate: state.updateTemplate,
+                reset: state.resetData,
+            })),
+        )
 
-    const { dataStatus, setDataStatus } = useInterfaceStore(useShallow((state) => ({
-        dataStatus: state.dataStatus,
-        setDataStatus: state.updateStatus,
-    })))
+    const { dataStatus, setDataStatus } = useInterfaceStore(
+        useShallow((state) => ({
+            dataStatus: state.dataStatus,
+            setDataStatus: state.updateStatus,
+        })),
+    )
 
     const updateNumberConfig = (key: NumberConfigKey, value: unknown) =>
         updateConfig(key, toPositiveNumber(value, config[key]))
     const updateTemplateNumber = <K extends keyof TemplateConfig>(
         section: K,
         key: TemplateNumberKey<K>,
-        value: unknown
+        value: unknown,
     ) => {
         const fallback = template[section][key] as number
         const next = toPositiveNumber(value, fallback)
@@ -107,7 +101,7 @@ export function useConfigurationHook() {
         })
         const url = URL.createObjectURL(file)
 
-        const a = document.createElement('a')
+        const a = document.createElement("a")
         a.href = url
         a.download = fileName
         a.click()

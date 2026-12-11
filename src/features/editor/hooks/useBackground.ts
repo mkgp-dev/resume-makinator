@@ -8,11 +8,11 @@ import { normalizeTemplateId } from "@/entities/resume/validation/template"
 
 export function useBackgroundHook() {
     const { add, modify } = useCommonHook()
-    const details = useResumeStore(state => state.personalDetails)
-    const update = useResumeStore(state => state.updateDetails)
-    const refresh = useInterfaceStore(state => state.updateItem)
-    const config = useResumeStore(state => state.configuration)
-    const template = useResumeStore(state => state.updateTemplate)
+    const details = useResumeStore((state) => state.personalDetails)
+    const update = useResumeStore((state) => state.updateDetails)
+    const refresh = useInterfaceStore((state) => state.updateItem)
+    const config = useResumeStore((state) => state.configuration)
+    const template = useResumeStore((state) => state.updateTemplate)
 
     const handleImage: ChangeEventHandler<HTMLInputElement> = (event) => {
         const file = event.target.files?.[0]

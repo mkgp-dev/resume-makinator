@@ -10,7 +10,7 @@ import type { ResumeImportData } from "@/entities/resume/types"
 type FixtureFile = Record<string, unknown> & { configuration: Record<string, unknown> }
 
 const fixtures = Object.entries(
-    import.meta.glob<FixtureFile>("/test/fixtures/*.json", { eager: true, import: "default" })
+    import.meta.glob<FixtureFile>("/test/fixtures/*.json", { eager: true, import: "default" }),
 )
 
 const withApiKey = (fixture: FixtureFile, key: unknown): FixtureFile => ({
@@ -43,10 +43,12 @@ describe("validateImportData", () => {
         })
 
         it("rejects the file with a fontSize of zero", () => {
-            expect(validateImportData({
-                ...fixture,
-                configuration: { ...fixture.configuration, fontSize: 0 },
-            })).toBeNull()
+            expect(
+                validateImportData({
+                    ...fixture,
+                    configuration: { ...fixture.configuration, fontSize: 0 },
+                }),
+            ).toBeNull()
         })
     })
 
@@ -91,7 +93,8 @@ describe("validateImportData", () => {
                     data.template,
                     data.template.modern,
                     data.template["modern-alt"],
-                ]) Object.assign(target, extra)
+                ])
+                    Object.assign(target, extra)
             })
 
             expect(JSON.stringify(validateImportData(data))).not.toContain("extra")

@@ -28,14 +28,7 @@ type TemplateSectionOrderProps = {
 }
 
 function SectionOrderItem({ id, label, isEnabled, onToggle }: SectionOrderItemProps) {
-    const {
-        attributes,
-        listeners,
-        setNodeRef,
-        transform,
-        transition,
-        isDragging,
-    } = useSortable({ id })
+    const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id })
 
     const style = {
         transform: CSS.Transform.toString(transform),
@@ -97,7 +90,9 @@ export default function TemplateSectionOrder({ templateId }: TemplateSectionOrde
 
     return (
         <fieldset className="fieldset rounded-[0.45rem] border border-slate-500/48 bg-slate-800/34 p-4 md:h-full">
-            <legend className="fieldset-legend px-1 text-sm font-semibold uppercase tracking-[0.18em] text-slate-200">Modify components</legend>
+            <legend className="fieldset-legend px-1 text-sm font-semibold uppercase tracking-[0.18em] text-slate-200">
+                Modify components
+            </legend>
             <span className="text-sm text-slate-400">Drag to reorder and toggle to enable.</span>
 
             <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>

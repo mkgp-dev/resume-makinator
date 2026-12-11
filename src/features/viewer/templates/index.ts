@@ -36,7 +36,7 @@ export const TEMPLATE_REGISTRY: Record<TemplateId, TemplateEntry> = {
     },
 }
 
-export const templateOptions = Object.values(TEMPLATE_REGISTRY).map(template => ({
+export const templateOptions = Object.values(TEMPLATE_REGISTRY).map((template) => ({
     name: template.label,
     value: template.id,
 }))

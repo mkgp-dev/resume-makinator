@@ -24,12 +24,12 @@ export default function Textarea({
     const textareaId = useId()
 
     return (
-        <fieldset className={clsx(
-            "fieldset gap-1.5",
-            isFlex && "flex-1",
-        )}>
+        <fieldset className={clsx("fieldset gap-1.5", isFlex && "flex-1")}>
             {label ? (
-                <label htmlFor={textareaId} className="fieldset-legend text-xs font-medium uppercase tracking-[0.18em] text-slate-400">
+                <label
+                    htmlFor={textareaId}
+                    className="fieldset-legend text-xs font-medium uppercase tracking-[0.18em] text-slate-400"
+                >
                     {label}
                 </label>
             ) : null}

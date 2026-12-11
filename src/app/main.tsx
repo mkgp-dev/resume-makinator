@@ -6,7 +6,7 @@ import App from "@/app/App"
 
 globalThis.Buffer = Buffer
 createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
+    <StrictMode>
+        <App />
+    </StrictMode>,
 )

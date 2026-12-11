@@ -190,7 +190,10 @@ export default function Navigation({ active }: NavigationProps) {
 
                     <div className="h-px w-full bg-slate-500/55" />
 
-                    <div data-testid="editor-sidebar-secondary-group" className="flex w-full flex-col items-center gap-2">
+                    <div
+                        data-testid="editor-sidebar-secondary-group"
+                        className="flex w-full flex-col items-center gap-2"
+                    >
                         {secondaryTabs.map((item) => (
                             <NavigationButton
                                 key={item.id}
