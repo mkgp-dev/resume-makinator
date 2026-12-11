@@ -1,8 +1,7 @@
 @import "@fontsource-variable/manrope";
 @import "@fontsource-variable/inter";
-@import "tailwindcss";
+@import "tailwindcss" source("..");
 @source not "../features/chat-assistant";
-@source not "../../test/parked";
 @plugin "daisyui" {
   themes: false;
 }
