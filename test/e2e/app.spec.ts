@@ -737,6 +737,7 @@ test.describe("resume editor", () => {
         await expect(page.getByRole("textbox", { name: "Profile picture size" })).toBeVisible()
         await expect(page.getByRole("group", { name: "Modify components" })).toBeVisible()
 
+        await expectSaved(page, { configuration: { template: "classic" } })
         await page.reload()
         await page.getByRole("button", { name: "Configuration" }).click()
 
@@ -841,6 +842,7 @@ test.describe("resume editor", () => {
         await expect(page.getByTestId("modern-sidebar-sections")).not.toContainText("Achievements")
         await expect(page.getByTestId("modern-main-sections")).toContainText("Achievements")
 
+        await expectSaved(page, { template: { modern: { mainSections: expect.arrayContaining(["achievements"]) } } })
         await page.reload()
         await page.getByRole("button", { name: "Configuration" }).click()
 
@@ -886,6 +888,7 @@ test.describe("resume editor", () => {
         await expect(page.getByRole("group", { name: "Modify components" })).toBeVisible()
         await expect(page.getByRole("group", { name: "Section layout" })).toHaveCount(0)
 
+        await expectSaved(page, { configuration: { template: "modern-alt" } })
         await page.reload()
         await page.getByRole("button", { name: "Configuration" }).click()
 
