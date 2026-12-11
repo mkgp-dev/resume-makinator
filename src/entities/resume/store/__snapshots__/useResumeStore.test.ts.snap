@@ -9,7 +9,6 @@ exports[`useResumeStore > reset > puts back today's defaults, opens the Data pag
     "fontSize": 12,
     "fontStyle": "Lora",
     "pageSize": "A4",
-    "pollinationsApiKey": "",
     "template": "whitepaper",
   },
   "coreSkills": [],

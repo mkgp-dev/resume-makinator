@@ -36,7 +36,6 @@ const createResumeFixture = (): ResumeImportData => ({
     fontStyle: "Lora",
     fontSize: 12,
     pageSize: "A4",
-    pollinationsApiKey: "",
   },
   enableInRender: {
     summary: true,

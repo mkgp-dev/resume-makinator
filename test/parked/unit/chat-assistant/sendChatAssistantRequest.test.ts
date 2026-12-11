@@ -18,12 +18,7 @@ describe("sendChatAssistantRequest", () => {
   const originalFetch = global.fetch
 
   beforeEach(() => {
-    useResumeStore.setState((state) => ({
-      configuration: {
-        ...state.configuration,
-        pollinationsApiKey: "",
-      },
-    }))
+    useResumeStore.setState({ pollinationsApiKey: "" })
   })
 
   afterEach(() => {
@@ -34,12 +29,7 @@ describe("sendChatAssistantRequest", () => {
     const fetchMock = vi.fn(async () => createSuccessResponse())
 
     global.fetch = fetchMock as typeof fetch
-    useResumeStore.setState((state) => ({
-      configuration: {
-        ...state.configuration,
-        pollinationsApiKey: "  not-validated-here  ",
-      },
-    }))
+    useResumeStore.setState({ pollinationsApiKey: "  not-validated-here  " })
 
     await sendChatAssistantRequest({
       service: "resume",
@@ -76,12 +66,7 @@ describe("sendChatAssistantRequest", () => {
     const fetchMock = vi.fn(async () => createSuccessResponse())
 
     global.fetch = fetchMock as typeof fetch
-    useResumeStore.setState((state) => ({
-      configuration: {
-        ...state.configuration,
-        pollinationsApiKey: "   ",
-      },
-    }))
+    useResumeStore.setState({ pollinationsApiKey: "   " })
 
     await sendChatAssistantRequest({
       service: "resume",
@@ -98,12 +83,7 @@ describe("sendChatAssistantRequest", () => {
     const fetchMock = vi.fn(async () => createSuccessResponse())
 
     global.fetch = fetchMock as typeof fetch
-    useResumeStore.setState((state) => ({
-      configuration: {
-        ...state.configuration,
-        pollinationsApiKey: undefined as unknown as string,
-      },
-    }))
+    useResumeStore.setState({ pollinationsApiKey: undefined as unknown as string })
 
     await sendChatAssistantRequest({
       service: "resume",

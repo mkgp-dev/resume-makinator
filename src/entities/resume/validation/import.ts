@@ -372,10 +372,10 @@ export const validateImportData = (data: unknown): ResumeImportData | null => {
         certificates: data.certificates,
         achievements: data.achievements,
         configuration: {
-            ...data.configuration,
             template: normalizeTemplateId(data.configuration.template),
+            fontStyle: data.configuration.fontStyle,
             fontSize: toNumber(data.configuration.fontSize),
-            pollinationsApiKey: toString(data.configuration.pollinationsApiKey),
+            pageSize: data.configuration.pageSize,
         },
         enableInRender: renderConfig,
         template: templateConfig,

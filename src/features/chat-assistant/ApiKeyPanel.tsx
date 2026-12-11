@@ -6,19 +6,19 @@ const isPollinationsKeyValid = (value: string) =>
     !value.trim() || /^(sk|pk)_[A-Za-z0-9]{32}$/.test(value.trim())
 
 export default function ApiKeyPanel() {
-    const { config, updateConfig } = useConfigurationHook()
-    const isKeyValid = isPollinationsKeyValid(config.pollinationsApiKey)
+    const { apiKey, updateApiKey } = useConfigurationHook()
+    const isKeyValid = isPollinationsKeyValid(apiKey)
 
     return (
         <div className="editor-subtle-panel space-y-3 p-4">
             <Input
                 label="Pollinations API key"
-                value={config.pollinationsApiKey}
+                value={apiKey}
                 placeholder="sk_00000000000000000000000000000000" /* pragma: allowlist secret */
                 maxLength={35}
                 pattern={POLLINATIONS_KEY_PATTERN}
                 autoComplete="off"
-                onChange={(event) => updateConfig("pollinationsApiKey", event.target.value.replace(/\s/g, ""))}
+                onChange={(event) => updateApiKey(event.target.value.replace(/\s/g, ""))}
                 isStretch={true}
                 noPadding={true}
             />
