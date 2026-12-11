@@ -20,6 +20,7 @@ export default function DataPanel() {
         importData,
         exportData,
         isImporting,
+        replacedSettings,
         hasPendingImport,
         confirmImportData,
         cancelImportData,
@@ -106,7 +107,11 @@ export default function DataPanel() {
                 )}
 
                 {dataStatus === true && (
-                    <Alert text="Data import completed without issues" icon={<CheckCircleIcon className="size-6 shrink-0" />} variant="success" isSoft={true} />
+                    <Alert
+                        text={replacedSettings.length > 0
+                            ? `Data import completed. These settings were replaced with defaults: ${replacedSettings.join(", ")}`
+                            : "Data import completed without issues"}
+                        icon={<CheckCircleIcon className="size-6 shrink-0" />} variant="success" isSoft={true} />
                 )}
 
                 {dataStatus === false && (

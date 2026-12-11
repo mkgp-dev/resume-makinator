@@ -7,7 +7,7 @@ import { validateImportData } from "@/entities/resume/validation/import"
 
 const fixtures = Object.values(
     import.meta.glob<unknown>("/test/fixtures/*.json", { eager: true, import: "default" })
-).map(validateImportData)
+).map((fixture) => validateImportData(fixture))
 
 describe.each(Object.keys(TEMPLATE_REGISTRY))("the %s template", (templateId) => {
     it("renders its fixture to a non-empty PDF", async () => {

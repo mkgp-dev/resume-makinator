@@ -5,10 +5,13 @@ import { validateImportData } from "@/entities/resume/validation/import"
 export const writeResumeFile = (data: ResumeData) =>
     JSON.stringify({ schemaVersion: SCHEMA_VERSION, ...createResumeImportData(data) }, null, 2)
 
-export const readResumeFile = (text: string): ResumeImportData | null => {
+export const readResumeFile = (
+    text: string,
+    onReplace?: Parameters<typeof validateImportData>[1]
+): ResumeImportData | null => {
     try {
         const current = migrateResume(JSON.parse(text))
-        return current && validateImportData(current)
+        return current && validateImportData(current, onReplace)
     } catch {
         return null
     }
