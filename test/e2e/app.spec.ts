@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test"
 import { fileURLToPath } from "url"
 import path from "path"
+import { readFileSync } from "fs"
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -553,6 +554,26 @@ test.describe("resume editor", () => {
     await fileInput.setInputFiles(validImportPath)
     await expect(page.getByRole("textbox", { name: "Name" })).toHaveValue("Grace Hopper")
     await expect(page.getByRole("textbox", { name: "Position (Optional)" })).toHaveValue("Computer Scientist")
+  })
+
+  test("data import names the settings it replaced with defaults", async ({ page }) => {
+    await page.goto("/")
+    await page.getByRole("button", { name: "Get started" }).click()
+    await page.getByRole("button", { name: "I understand" }).click()
+    await page.getByRole("button", { name: "Data" }).click()
+
+    const { activePage: _activePage, ...data } = JSON.parse(readFileSync(modernAltImportPath, "utf8"))
+    data.configuration.fontStyle = "Comic Sans"
+    data.configuration.pageSize = "A3"
+    await page.locator('input[type="file"]').setInputFiles({
+      name: "replaced.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(data)),
+    })
+
+    const alert = page.getByRole("alert").filter({ hasText: /import/i })
+    await expect(alert).toContainText(/font style/i)
+    await expect(alert).toContainText(/paper size/i)
   })
 
   test("downloaded app data can be imported back into a newly created resume", async ({ page }, testInfo) => {
