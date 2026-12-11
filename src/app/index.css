@@ -1,6 +1,8 @@
 @import "@fontsource-variable/manrope";
 @import "@fontsource-variable/inter";
 @import "tailwindcss";
+@source not "../features/chat-assistant";
+@source not "../../test/parked";
 @plugin "daisyui" {
   themes: false;
 }
@@ -49,8 +51,6 @@
   --animate-panel-in: panel-in 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-item-in: item-in 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-item-out: item-out 0.18s ease-in forwards;
-  --animate-chat-message-in: chat-message-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
-  --animate-chat-card-in: chat-card-in 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-landing-rise: landing-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-landing-float: landing-float 6s ease-in-out infinite;
   @keyframes fade-in {
@@ -103,28 +103,6 @@
     100% {
       opacity: 0;
       transform: translateY(-8px) scale(0.985);
-    }
-  }
-
-  @keyframes chat-message-in {
-    0% {
-      opacity: 0;
-      transform: translateY(8px) scale(0.985);
-    }
-    100% {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
-  }
-
-  @keyframes chat-card-in {
-    0% {
-      opacity: 0;
-      transform: translateY(10px);
-    }
-    100% {
-      opacity: 1;
-      transform: translateY(0);
     }
   }
 
@@ -278,36 +256,6 @@
   .editor-panel-enter {
     animation: var(--animate-panel-in);
     transform-origin: top;
-  }
-
-  .editor-chat-panel {
-    animation: var(--animate-panel-in);
-  }
-
-  .chat-assistant-message {
-    animation: var(--animate-chat-message-in);
-  }
-
-  .animate-chat-card-in {
-    animation: var(--animate-chat-card-in);
-  }
-
-  .chat-assistant-bubble {
-    max-width: min(82%, 21rem);
-  }
-
-  .chat.chat-assistant-message .chat-assistant-bubble::before,
-  .chat.chat-assistant-message .chat-assistant-bubble::after {
-    display: none !important;
-    content: none !important;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .editor-chat-panel,
-    .chat-assistant-message,
-    .animate-chat-card-in {
-      animation: none;
-    }
   }
 
   .editor-item-enter {
