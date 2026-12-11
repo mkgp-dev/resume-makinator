@@ -23,7 +23,7 @@ test.describe("resume editor", () => {
     await expect(page.getByTestId("landing-proof-grid")).toBeVisible()
     await expect(page.getByTestId("landing-proof-grid").getByText("Free resume builder")).toBeVisible()
     await expect(page.getByTestId("landing-proof-grid").getByText("Ready to edit and view")).toBeVisible()
-    await expect(page.getByTestId("landing-proof-grid").getByText("Chat assistant guidance")).toBeVisible()
+    await expect(page.getByTestId("landing-proof-grid").getByText("Chat assistant guidance")).toHaveCount(0)
 
     const copyBox = await page.getByTestId("landing-hero-copy").boundingBox()
     const visualBox = await page.getByTestId("landing-hero-visual").boundingBox()
@@ -34,7 +34,7 @@ test.describe("resume editor", () => {
     }
 
     expect(visualBox.x).toBeGreaterThan(copyBox.x + copyBox.width - 24)
-    await expect(proofCards).toHaveCount(3)
+    await expect(proofCards).toHaveCount(2)
     expect(
       await page.getByTestId("landing-shell").evaluate((element) => getComputedStyle(element).overflowY)
     ).toBe("hidden")

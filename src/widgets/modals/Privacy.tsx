@@ -36,10 +36,6 @@ export default function PrivacyModal() {
                         </p>
 
                         <p className="text-sm leading-relaxed">
-                            If you use the <span className="font-medium text-primary">Chat Assistant</span>, only the needed resume context is sent to the AI service so it can generate a better response. This app does not store that AI request data on my server.
-                        </p>
-
-                        <p className="text-sm leading-relaxed">
                             However, <span className="font-medium text-primary">local storage is still part of your browser</span>, which means your data can be at risk if:
                         </p>
 
