@@ -1,5 +1,5 @@
 import { create } from "zustand"
-import { persist, createJSONStorage } from "zustand/middleware"
+import { persist, createJSONStorage, type StateStorage } from "zustand/middleware"
 import localforage from "@/shared/lib/localForage"
 import { nanoid } from "nanoid"
 import type {
@@ -141,14 +141,49 @@ type UnknownRecord = Record<string, unknown>
 const isPlainObject = (value: unknown): value is UnknownRecord =>
     typeof value === "object" && value !== null && !Array.isArray(value)
 const isBoolean = (value: unknown): value is boolean => typeof value === "boolean"
-const HYDRATE_RESET_NOTICE =
-    "Saved data could not be loaded, so it was reset to defaults. You can re-import your JSON data from the Data panel."
+const BACKUP_NAME = "resumeDataBackup"
+const BACKUP_KEPT_NOTICE =
+    "Saved data could not be loaded, so it was reset to defaults. A copy was kept in this browser: download it here."
+const BACKUP_FAILED_NOTICE =
+    "Saved data could not be loaded and no copy could be kept, so changes will not be saved until you reset. Download the saved data here."
 
 const asObject = (value: unknown): UnknownRecord =>
     isPlainObject(value) ? value : {}
 
-const setHydrateResetNotice = () => {
-    useInterfaceStore.getState().setHydrateNotice(HYDRATE_RESET_NOTICE)
+type HeldSaves = { kind: "held"; latest: (() => unknown) | null }
+type SaveGate = { kind: "open" } | HeldSaves | { kind: "blocked" }
+
+let lastLoadedRecord: string | null = null
+let saveGate: SaveGate = { kind: "open" }
+
+const resumeStorage: StateStorage = {
+    getItem: async (name) => (lastLoadedRecord = await localforage.getItem<string>(name)),
+    setItem: (name, value) => {
+        if (saveGate.kind === "open") return localforage.setItem(name, value)
+        if (saveGate.kind === "held") saveGate.latest = () => localforage.setItem(name, value)
+    },
+    removeItem: (name) => localforage.removeItem(name),
+}
+
+const keepUnreadableRecord = () => {
+    const record = lastLoadedRecord
+    const held: HeldSaves = { kind: "held", latest: null }
+    saveGate = held
+    const showNotice = (notice: string) => useInterfaceStore.getState().setHydrateNotice(notice, record)
+
+    void localforage.setItem(BACKUP_NAME, record).then(
+        () => {
+            if (saveGate === held) {
+                saveGate = { kind: "open" }
+                held.latest?.()
+            }
+            showNotice(BACKUP_KEPT_NOTICE)
+        },
+        () => {
+            if (saveGate === held) saveGate = { kind: "blocked" }
+            showNotice(BACKUP_FAILED_NOTICE)
+        }
+    )
 }
 
 export const useResumeStore = create<ResumeStore>()(
@@ -178,11 +213,16 @@ export const useResumeStore = create<ResumeStore>()(
             }),
             toggleRender: (key) => set(state => ({ enableInRender: { ...state.enableInRender, [key]: !state.enableInRender[key] }, })),
             setData: (data) => set(() => data as Partial<ResumeStore>),
-            resetData: () => set(() => ({ ...INITIAL_STATE, activePage: "data", hasHydrated: true, hasAcknowledgedPrivacy: true, })),
+            resetData: () => {
+                saveGate = { kind: "open" }
+                void localforage.removeItem(BACKUP_NAME)
+                useInterfaceStore.getState().setHydrateNotice(null)
+                set(() => ({ ...INITIAL_STATE, activePage: "data", hasHydrated: true, hasAcknowledgedPrivacy: true, }))
+            },
         }),
         {
             name: "resumeData",
-            storage: createJSONStorage(() => localforage),
+            storage: createJSONStorage(() => resumeStorage),
             partialize: (state): PersistedResumeState => ({
                 activePage: state.activePage,
                 personalDetails: state.personalDetails,
@@ -257,7 +297,7 @@ export const useResumeStore = create<ResumeStore>()(
                     })
 
                     if (!sanitizedData) {
-                        setHydrateResetNotice()
+                        keepUnreadableRecord()
                         return currentState
                     }
 
@@ -275,7 +315,7 @@ export const useResumeStore = create<ResumeStore>()(
                             : currentState.hasAcknowledgedPrivacy,
                     }
                 } catch {
-                    setHydrateResetNotice()
+                    keepUnreadableRecord()
                     return currentState
                 }
             },
