@@ -51,7 +51,7 @@ export default function Toast({ items, placement = "top-end" }: ToastProps) {
     if (items.length === 0) return null
 
     return (
-        <div className={clsx("toast", placementClasses[placement])}>
+        <div className={clsx("toast z-50", placementClasses[placement])}>
             {items.map((item, index) => {
                 const variant = item.variant ?? "info"
                 const key = item.id ?? `${variant}-${index}`
