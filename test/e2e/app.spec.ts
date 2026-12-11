@@ -90,6 +90,7 @@ test.describe("resume editor", () => {
     await page.getByRole("textbox", { name: "Name" }).fill("Ada Lovelace")
     await page.getByRole("textbox", { name: "Position (Optional)" }).fill("Analyst")
 
+    await page.waitForTimeout(300)
     await page.reload()
 
     await expect(page.getByRole("textbox", { name: "Name" })).toHaveValue("Ada Lovelace")
@@ -704,6 +705,7 @@ test.describe("resume editor", () => {
     await bulletsToggle.click()
     await expect(bulletsToggle).toBeChecked()
 
+    await page.waitForTimeout(300)
     await page.reload()
     await page.getByRole("button", { name: "Configuration" }).click()
 
