@@ -834,4 +834,16 @@ test.describe("resume editor", () => {
     expect(bannerColorBox.y).toBeGreaterThan(spacingBox.y + spacingBox.height - 1)
     await expect(page.getByRole("group", { name: "Modify components" })).toBeVisible()
   })
+
+  test("editor shows no chat assistant and no API key field", async ({ page }) => {
+    await page.goto("/")
+    await page.getByRole("button", { name: "Get started" }).click()
+    await page.getByRole("button", { name: "I understand" }).click()
+
+    await page.getByRole("button", { name: "Configuration" }).click()
+    await expect(page.getByRole("checkbox", { name: "Enable profile picture" })).toBeVisible()
+
+    await expect(page.getByTestId("chat-assistant-trigger")).toHaveCount(0)
+    await expect(page.getByRole("textbox", { name: "Pollinations API key" })).toHaveCount(0)
+  })
 })
