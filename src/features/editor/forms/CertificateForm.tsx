@@ -1,6 +1,6 @@
-import { TextInput, Textarea } from "@mantine/core"
 import { useSectionItems } from "@/features/editor/hooks/useSectionItems"
-import classes from "@/features/editor/forms/EntryForm.module.css"
+import Input from "@/shared/ui/Input"
+import Textarea from "@/shared/ui/Textarea"
 import type { CertificateItem } from "@/entities/resume/types"
 
 type CertificateFormProps = {
@@ -11,37 +11,43 @@ export default function CertificateForm({ item }: CertificateFormProps) {
     const { edit } = useSectionItems("certificates")
 
     return (
-        <div className={classes.fields}>
-            <TextInput
+        <div className="flex flex-col">
+            <Input
                 label="Name"
                 value={item.certificateName}
                 placeholder="CS50x: Introduction to Computer Science"
                 onChange={(event) => edit(item.id, { certificateName: event.target.value })}
+                isStretch={true}
             />
 
-            <div className={classes.pair}>
-                <TextInput
+            <div className="grid grid-cols-1 md:grid-cols-2 md:gap-4">
+                <Input
                     label="Institution"
                     value={item.certificateIssuer}
                     placeholder="Harvard University"
                     onChange={(event) => edit(item.id, { certificateIssuer: event.target.value })}
+                    isStretch={true}
                 />
 
-                <TextInput
+                <Input
                     label="Year issued"
                     value={item.yearIssued}
                     placeholder="January 2025"
                     onChange={(event) => edit(item.id, { yearIssued: event.target.value })}
+                    isStretch={true}
                 />
             </div>
 
-            <Textarea
-                label="Description"
-                rows={4}
-                value={item.certificateDescription}
-                placeholder="Completed coursework in algorithms, data structures, and programming in C, Python, and SQL."
-                onChange={(event) => edit(item.id, { certificateDescription: event.target.value })}
-            />
+            <div className="mb-1">
+                <Textarea
+                    label="Description"
+                    rows={4}
+                    value={item.certificateDescription}
+                    placeholder="Completed coursework in algorithms, data structures, and programming in C, Python, and SQL."
+                    onChange={(event) => edit(item.id, { certificateDescription: event.target.value })}
+                    isStretch={true}
+                />
+            </div>
         </div>
     )
 }
