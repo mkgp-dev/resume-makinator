@@ -26,7 +26,6 @@ const EDITOR_TABS = [
 
 const MAIN_EDITOR_VIOLATIONS = { "page-has-heading-one": 1 }
 const MAIN_VIOLATIONS: Record<string, Record<string, number>> = {
-    "landing page": { "label-content-name-mismatch": 1 },
     ...Object.fromEntries(EDITOR_TABS.map((tab) => [`${tab} tab`, MAIN_EDITOR_VIOLATIONS])),
     "Template Settings tab": { ...MAIN_EDITOR_VIOLATIONS, "aria-command-name": 10, label: 10 },
 }
