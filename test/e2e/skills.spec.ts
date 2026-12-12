@@ -15,7 +15,7 @@ test("soft skills and a core skill persist after reload", async ({ page }) => {
 
     const list = page.getByTestId("editor-section-coreSkills")
     await list.getByRole("button", { name: "Add an item" }).click()
-    await list.getByRole("combobox", { name: "Language", exact: true }).fill("Rust")
+    await list.getByRole("combobox", { name: "Language", exact: true }).fill("rust")
     const frameworks = list.getByRole("combobox", { name: "Frameworks" })
     await frameworks.fill("react")
     await frameworks.press("Enter")

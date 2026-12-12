@@ -23,7 +23,12 @@ export default function SkillForm({ item }: SkillFormProps) {
                 value={item.devLanguage}
                 data={DEV_LANGUAGES}
                 placeholder="JavaScript"
-                onChange={(value) => edit(item.id, { devLanguage: value })}
+                onChange={(value) =>
+                    edit(item.id, {
+                        devLanguage:
+                            DEV_LANGUAGES.find((language) => language.toLowerCase() === value.toLowerCase()) ?? value,
+                    })
+                }
             />
 
             <TagsField
