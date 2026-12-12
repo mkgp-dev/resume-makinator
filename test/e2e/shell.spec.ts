@@ -48,12 +48,15 @@ test.describe("resume editor", () => {
         await expect(page.getByRole("button", { name: "Preview", exact: true })).toHaveCount(0)
         const editorBox = await editor.boundingBox()
         const previewBox = await preview.boundingBox()
-        const frameBox = await page.locator('iframe[title="Resume Preview"]').boundingBox()
-        if (!editorBox || !previewBox || !frameBox) throw new Error("The editor or the preview did not render.")
+        const toolbarBox = await preview.getByRole("toolbar", { name: "Preview controls" }).boundingBox()
+        const pagesBox = await preview.getByRole("region", { name: "Resume pages" }).boundingBox()
+        if (!editorBox || !previewBox || !toolbarBox || !pagesBox)
+            throw new Error("The editor or the preview did not render.")
         expect(editorBox.width).toBe(560)
         expect(previewBox.x).toBe(editorBox.x + editorBox.width)
         expect(previewBox.x + previewBox.width).toBe(1440)
-        expect(frameBox.height).toBeGreaterThanOrEqual(previewBox.height - 24)
+        expect(toolbarBox.y).toBe(previewBox.y)
+        expect(pagesBox.y + pagesBox.height).toBeCloseTo(previewBox.y + previewBox.height, 0)
 
         await expect(page.getByRole("contentinfo")).toContainText(`v${version}`)
     })
@@ -75,11 +78,11 @@ test.describe("resume editor", () => {
             await openEditor(page, width)
 
             await expect(page.getByTestId("editor-sidebar-desktop")).toBeVisible()
-            await expect(page.locator('iframe[title="Resume Preview"]')).toHaveCount(0)
+            await expect(page.getByRole("toolbar", { name: "Preview controls" })).toHaveCount(0)
 
             await page.getByRole("button", { name: "Preview", exact: true }).click()
             const drawer = page.getByRole("dialog", { name: "Resume preview" })
-            await expect(drawer.locator('iframe[title="Resume Preview"]')).toBeVisible()
+            await expect(drawer.getByRole("toolbar", { name: "Preview controls" })).toBeVisible()
             await expect
                 .poll(async () => {
                     const box = await drawer.boundingBox()
@@ -94,8 +97,11 @@ test.describe("resume editor", () => {
 
     test("on a phone, react-pdf and the Buffer polyfill load only when the preview is generated", async ({ page }) => {
         const pdfRequests: string[] = []
+        const viewerRequests: string[] = []
         page.on("request", (request) => {
             if (/react-pdf|\/buffer[.-]/.test(request.url())) pdfRequests.push(request.url())
+            if (/pdfjs-dist|pdf\.worker|\/assets\/pdf-/.test(request.url()) && !request.url().endsWith("?url"))
+                viewerRequests.push(request.url())
         })
 
         await openEditor(page, 390)
@@ -111,13 +117,22 @@ test.describe("resume editor", () => {
         await expect(page.getByRole("button", { name: "Open preview" })).toBeVisible({ timeout: 15_000 })
         expect(pdfRequests.some((url) => url.includes("react-pdf"))).toBe(true)
         expect(pdfRequests.some((url) => /\/buffer[.-]/.test(url))).toBe(true)
+        expect(viewerRequests).toEqual([])
 
-        const src = (await page.locator('iframe[title="Resume Preview"]').getAttribute("src")) ?? ""
+        await page.evaluate(() => {
+            const open = window.open.bind(window)
+            window.open = (url, ...rest) => {
+                Object.assign(window, { __openedUrl: String(url) })
+                return open(url, ...rest)
+            }
+        })
+        await page.getByRole("button", { name: "Open preview" }).click()
+        const src = await page.evaluate(() => (window as unknown as { __openedUrl: string }).__openedUrl)
         expect(src).toMatch(/^blob:/)
         const pdfText = await page.evaluate(async (url) => {
             const bytes = new Uint8Array(await (await fetch(url)).arrayBuffer())
             return Array.from(bytes, (byte) => String.fromCharCode(byte)).join("")
-        }, src.split("#")[0])
+        }, src)
         expect(pdfText).toMatch(/\/Subtype \/Image/)
     })
 

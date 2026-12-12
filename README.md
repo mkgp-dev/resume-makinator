@@ -39,10 +39,10 @@ By making this tool public, I want to help anyone who struggles with creating a 
 - **TailwindCSS & DaisyUI** for utility-first styling and prebuilt UI components.
 - **Zustand** for lightweight global state management of resume data and configuration.
 - **localForage** for persistent local storage using IndexedDB under the hood.
-- **react-pdf** for generating the PDF-like resume preview and export.
+- **react-pdf** for generating the resume PDF.
+- **PDF.js** (`pdfjs-dist`) for drawing the preview pages on canvas.
 - **dndkit** for drag-and-drop reordering of entries inside sections.
 - **react-select** for enhanced select inputs.
-- **use-debounce** for smoothing out updates during rapid typing.
 - **nanoid** for generating stable IDs for dynamic list items.
 
 ## Contributing

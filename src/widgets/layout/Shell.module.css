@@ -409,6 +409,10 @@
     .drawerRoot {
         --drawer-size: 560px;
     }
+
+    .previewHeader {
+        display: none;
+    }
 }
 
 @media (min-width: 62em) {

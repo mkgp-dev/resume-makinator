@@ -1,8 +1,9 @@
 import { useResumeStore } from "@/entities/resume/store/useResumeStore"
 import { useState, useEffect, useRef } from "react"
-import { useDebounce } from "use-debounce"
+import { useDebouncedValue } from "@mantine/hooks"
 import { InformationCircleIcon, ArrowTopRightOnSquareIcon } from "@heroicons/react/24/outline"
 import Button from "@/shared/ui/Button"
+import PdfViewer from "@/features/viewer/PdfViewer"
 import { useShallow } from "zustand/react/shallow"
 import type { ResumeStore } from "@/entities/resume/store/useResumeStore"
 import type { ResumePreviewData } from "@/entities/resume/types"
@@ -37,9 +38,10 @@ const previewDataSelector = (state: ResumeStore): ResumePreviewData => ({
     template: state.template,
 })
 
-export default function Preview() {
+export default function Preview({ onClose }: { onClose?: () => void }) {
     const previewData = useResumeStore(useShallow(previewDataSelector))
-    const [debouncedData] = useDebounce(previewData, DEBOUNCE_MS)
+    const [debouncedData] = useDebouncedValue(previewData, DEBOUNCE_MS)
+    const empty = debouncedData.personalDetails.fullName.trim() === ""
     const [pdfUrl, setPdfUrl] = useState<string | null>(null)
     const [isDesktopPreview, setIsDesktopPreview] = useState<boolean>(() =>
         typeof window !== "undefined" ? window.matchMedia(DESKTOP_MEDIA_QUERY).matches : true,
@@ -103,7 +105,7 @@ export default function Preview() {
     }
 
     useEffect(() => {
-        if (!isDesktopPreview) return
+        if (!isDesktopPreview || empty) return
 
         const frameId = window.requestAnimationFrame(() => {
             void generateDocument(debouncedData)
@@ -112,17 +114,18 @@ export default function Preview() {
         return () => {
             window.cancelAnimationFrame(frameId)
         }
-    }, [debouncedData, isDesktopPreview])
-
-    const src = pdfUrl ? `${pdfUrl}#view=Fit` : undefined
+    }, [debouncedData, isDesktopPreview, empty])
 
     return (
         <>
-            <div className="hidden h-full min-h-[24rem] overflow-hidden md:block">
-                <iframe
-                    src={src}
-                    title="Resume Preview"
-                    className="block h-full min-h-[24rem] w-full border-0 bg-white"
+            <div className="hidden min-h-0 flex-1 flex-col md:flex">
+                <PdfViewer
+                    url={isDesktopPreview ? pdfUrl : null}
+                    rendering={isGenerating}
+                    failed={hasFailed}
+                    empty={empty}
+                    onRetry={() => void generateDocument(debouncedData)}
+                    onClose={onClose}
                 />
             </div>
 

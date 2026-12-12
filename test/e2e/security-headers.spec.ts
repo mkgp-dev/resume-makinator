@@ -69,18 +69,14 @@ test.describe("security headers", () => {
         await page.getByLabel("Profile picture", { exact: true }).setInputFiles(transparentPngPath)
         await expect(page.getByText("You have uploaded your profile picture")).toBeVisible()
 
-        const frame = page.locator('iframe[title="Resume Preview"]')
+        const download = page.getByRole("link", { name: "Download PDF" })
         await expect
             .poll(
                 async () => {
-                    const src = await frame.getAttribute("src")
-                    if (!src?.startsWith("blob:")) return ""
-                    return page.evaluate(async (url) => {
-                        const response = await fetch(url).catch(() => null)
-                        if (!response) return ""
-                        const bytes = new Uint8Array(await response.arrayBuffer())
-                        return Array.from(bytes, (byte) => String.fromCharCode(byte)).join("")
-                    }, src.split("#")[0])
+                    if (!(await download.isVisible())) return ""
+                    const downloadPromise = page.waitForEvent("download")
+                    await download.click()
+                    return readFileSync(await (await downloadPromise).path(), "latin1")
                 },
                 { timeout: 15_000 },
             )
