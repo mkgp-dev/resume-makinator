@@ -22,8 +22,8 @@ test.describe("Mantine theme", () => {
         await expectDarkMantineWithoutStyleElements(page)
 
         await page.getByRole("button", { name: "I understand" }).click()
-        await page.getByRole("button", { name: "Configuration" }).click()
-        await expect(page.getByRole("button", { name: "Configuration" })).toHaveAttribute("aria-current", "page")
+        await page.getByRole("button", { name: "Template Settings" }).click()
+        await expect(page.getByRole("button", { name: "Template Settings" })).toHaveAttribute("aria-current", "page")
         await expectDarkMantineWithoutStyleElements(page)
     })
 })

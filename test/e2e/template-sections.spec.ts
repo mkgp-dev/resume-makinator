@@ -46,13 +46,13 @@ const importFixture = async (page: Page, { filePath, data }: ReturnType<typeof r
     await page.goto("/")
     await page.getByRole("button", { name: "Get started" }).click()
     await page.getByRole("button", { name: "I understand" }).click()
-    await page.getByRole("button", { name: "Data" }).click()
+    await page.getByRole("button", { name: "Transfer Data" }).click()
     await page.locator('input[type="file"]').setInputFiles(filePath)
     await expectSaved(page, {
         personalDetails: { fullName: data.personalDetails.fullName },
         configuration: { template: data.configuration.template },
     })
-    await page.getByRole("button", { name: "Configuration" }).click()
+    await page.getByRole("button", { name: "Template Settings" }).click()
 }
 
 const dragOnto = async (page: Page, source: Locator, target: Locator) => {
@@ -116,7 +116,7 @@ test.describe("section order after an import", () => {
             await expectSaved(page, { template: { [templateId]: { sectionOrder: expected } } })
 
             await page.reload()
-            await page.getByRole("button", { name: "Configuration" }).click()
+            await page.getByRole("button", { name: "Template Settings" }).click()
             await expect(rows).toHaveText(expected.map((key) => SECTION_LABELS[key]))
         })
     }
@@ -161,7 +161,7 @@ test.describe("section order after an import", () => {
         })
 
         await page.reload()
-        await page.getByRole("button", { name: "Configuration" }).click()
+        await page.getByRole("button", { name: "Template Settings" }).click()
         await expect.poll(() => sectionIds(sidebarZone)).toEqual(expectedSidebar)
         await expect.poll(() => sectionIds(mainZone)).toEqual(expectedMain)
     })

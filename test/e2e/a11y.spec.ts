@@ -11,24 +11,24 @@ const validImportPath = path.join(
 )
 
 const EDITOR_TABS = [
-    "About you",
-    "Information",
+    "About You",
+    "Contact Info",
     "Education",
-    "Skill",
+    "Skills",
     "Work Experience",
-    "Personal Project",
-    "Certificate",
-    "Achievement",
-    "Reference",
-    "Configuration",
-    "Data",
+    "Personal Projects",
+    "Certificates",
+    "Achievements",
+    "References",
+    "Template Settings",
+    "Transfer Data",
 ]
 
 const MAIN_EDITOR_VIOLATIONS = { "page-has-heading-one": 1 }
 const MAIN_VIOLATIONS: Record<string, Record<string, number>> = {
     "landing page": { "label-content-name-mismatch": 1 },
     ...Object.fromEntries(EDITOR_TABS.map((tab) => [`${tab} tab`, MAIN_EDITOR_VIOLATIONS])),
-    "Configuration tab": { ...MAIN_EDITOR_VIOLATIONS, "aria-command-name": 10, label: 10 },
+    "Template Settings tab": { ...MAIN_EDITOR_VIOLATIONS, "aria-command-name": 10, label: 10 },
 }
 
 const expectNoNewViolations = async (page: Page) => {
@@ -78,14 +78,14 @@ test.describe("accessibility", () => {
             await openEditor(page)
             await page.getByRole("button", { name: tab }).click()
             await expect(page.getByRole("button", { name: tab })).toHaveAttribute("aria-current", "page")
-            await expect(page.getByRole("heading", { level: 2 }).first()).toBeVisible()
+            await expect(page.getByRole("heading", { level: 1, name: tab })).toBeVisible()
             await expectNoNewViolations(page)
         })
     }
 
     test("reset dialog", async ({ page }) => {
         await openEditor(page)
-        await page.getByRole("button", { name: "Data" }).click()
+        await page.getByRole("button", { name: "Transfer Data" }).click()
         await page.getByRole("button", { name: "Reset" }).click()
         await expect(page.getByRole("dialog")).toBeVisible()
         await expectNoNewViolations(page)
@@ -94,7 +94,7 @@ test.describe("accessibility", () => {
     test("import warning dialog", async ({ page }) => {
         await openEditor(page)
         await page.getByRole("textbox", { name: "Name" }).fill("Ada Lovelace")
-        await page.getByRole("button", { name: "Data" }).click()
+        await page.getByRole("button", { name: "Transfer Data" }).click()
         await page.locator('input[type="file"]').setInputFiles(validImportPath)
         await expect(page.getByRole("heading", { name: "Replace current resume data?" })).toBeVisible()
         await expectNoNewViolations(page)

@@ -101,7 +101,7 @@ test.describe("chat assistant", () => {
     })
 
     await startEditor(page)
-    await page.getByRole("button", { name: "Configuration" }).click()
+    await page.getByRole("button", { name: "Template Settings" }).click()
     await page.getByRole("textbox", { name: "Pollinations API key" }).fill(apiKey)
     await openChatAssistant(page)
     await page.getByRole("textbox", { name: "Message" }).fill("Improve my summary.")
