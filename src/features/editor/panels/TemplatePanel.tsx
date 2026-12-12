@@ -4,7 +4,6 @@ import Input from "@/shared/ui/Input"
 import Select from "@/shared/ui/Select"
 import { templateOptions } from "@/features/viewer/templates"
 import { normalizeTemplateId } from "@/entities/resume/validation/template"
-import { useEffect } from "react"
 import type { Configuration } from "@/entities/resume/types"
 
 const TEMPLATE_CAPABILITIES = {
@@ -56,12 +55,6 @@ export default function TemplatePanel() {
                     onChange: (value: string) => amendTemplate("modern-alt", "bannerColor", value),
                 }
               : null
-
-    useEffect(() => {
-        if (activeTemplateId !== config.template) {
-            updateConfig("template", activeTemplateId)
-        }
-    }, [activeTemplateId, config.template, updateConfig])
 
     return (
         <div className="grid grid-cols-1 gap-5 xl:grid-cols-2 xl:gap-5">

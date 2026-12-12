@@ -3,14 +3,9 @@ import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy } 
 import { CSS } from "@dnd-kit/utilities"
 import { Bars3Icon } from "@heroicons/react/24/outline"
 import clsx from "clsx"
-import { useEffect } from "react"
 import { useConfigurationHook } from "@/features/editor/hooks/useConfiguration"
 import { TEMPLATE_SECTION_LABELS } from "@/entities/resume/constants/templateSections"
-import {
-    isSameTemplateSectionOrder,
-    normalizeTemplateSectionOrder,
-    TEMPLATE_SECTION_TOGGLE_KEYS,
-} from "@/entities/resume/lib/templateSections"
+import { normalizeTemplateSectionOrder, TEMPLATE_SECTION_TOGGLE_KEYS } from "@/entities/resume/lib/templateSections"
 import type { DragEndEvent } from "@dnd-kit/core"
 import type { TemplateSectionKey } from "@/entities/resume/types"
 
@@ -68,12 +63,6 @@ export default function TemplateSectionOrder({ templateId }: TemplateSectionOrde
     const { template, render, toggle, amendTemplate } = useConfigurationHook()
     const sensors = useSensors(useSensor(PointerSensor))
     const normalizedOrder = normalizeTemplateSectionOrder(template[templateId].sectionOrder)
-
-    useEffect(() => {
-        if (!isSameTemplateSectionOrder(template[templateId].sectionOrder, normalizedOrder)) {
-            amendTemplate(templateId, "sectionOrder", normalizedOrder)
-        }
-    }, [template, templateId, normalizedOrder, amendTemplate])
 
     const handleDragEnd = (event: DragEndEvent) => {
         const { active, over } = event
