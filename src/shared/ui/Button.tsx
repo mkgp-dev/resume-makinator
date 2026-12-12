@@ -1,5 +1,5 @@
 import clsx from "clsx"
-import type { MouseEventHandler, ReactNode } from "react"
+import type { MouseEventHandler, ReactNode, Ref } from "react"
 
 type ButtonVariant =
     | "default"
@@ -14,6 +14,7 @@ type ButtonVariant =
     | "neutral"
 
 type ButtonProps = {
+    ref?: Ref<HTMLButtonElement>
     type?: "button" | "submit" | "reset"
     variant?: ButtonVariant
     text?: string
@@ -27,6 +28,7 @@ type ButtonProps = {
 }
 
 export default function Button({
+    ref,
     type = "button",
     variant = "default",
     text = "Default",
@@ -56,6 +58,7 @@ export default function Button({
 
     return (
         <button
+            ref={ref}
             type={type}
             onClick={onClick}
             className={clsx(

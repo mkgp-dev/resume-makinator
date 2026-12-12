@@ -82,6 +82,20 @@ test.describe("accessibility", () => {
         })
     }
 
+    test("Work Experience tab with a filled entry", async ({ page }) => {
+        await openEditor(page)
+        await page.getByRole("button", { name: "Work Experience" }).click()
+        const list = page.getByTestId("editor-section-workExperiences")
+        await list.getByRole("button", { name: "Add an item" }).click()
+        await list.getByRole("textbox", { name: "Position" }).fill("Backend Engineer")
+        await list.getByRole("textbox", { name: "Company" }).fill("Makinator Labs")
+        await list.getByRole("button", { name: "Add an item" }).click()
+        await list.getByRole("button", { name: /Backend Engineer/ }).click()
+        await expect(list.getByTestId("sortable-item").first()).toHaveAttribute("data-expanded", "true")
+        await expect(list.getByRole("textbox", { name: "Company" })).toHaveValue("Makinator Labs")
+        await expectNoNewViolations(page)
+    })
+
     test("reset dialog", async ({ page }) => {
         await openEditor(page)
         await page.getByRole("button", { name: "Transfer Data" }).click()
