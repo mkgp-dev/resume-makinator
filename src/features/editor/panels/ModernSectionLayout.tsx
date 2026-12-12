@@ -38,19 +38,6 @@ type SectionZones = {
     main: TemplateSectionKey[]
 }
 
-const updateModernZones = (nextZones: SectionZones) => {
-    useResumeStore.setState((state) => ({
-        template: {
-            ...state.template,
-            modern: {
-                ...state.template.modern,
-                sidebarSections: nextZones.sidebar,
-                mainSections: nextZones.main,
-            },
-        },
-    }))
-}
-
 function SortableSectionItem({ id, container, onMove }: SortableSectionItemProps) {
     const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
         id,
@@ -134,6 +121,7 @@ function SectionColumn({ container, label, items, onMove }: SectionColumnProps) 
 
 export default function ModernSectionLayout() {
     const { template } = useConfigurationHook()
+    const updateModernSections = useResumeStore((state) => state.updateModernSections)
     const sensors = useSensors(useSensor(MouseSensor))
     const [draftZones, setDraftZones] = useState<SectionZones | null>(null)
     const zones = draftZones ?? { sidebar: template.modern.sidebarSections, main: template.modern.mainSections }
@@ -176,14 +164,9 @@ export default function ModernSectionLayout() {
         }
     }
 
-    const persistZones = (nextZones: SectionZones) => {
-        updateModernZones(nextZones)
-    }
-
     const moveSection = (id: TemplateSectionKey, container: SectionZone) => {
         const targetContainer = container === "sidebar" ? "main" : "sidebar"
-        const nextZones = moveBetweenContainers(zones, id, container, targetContainer, targetContainer)
-        persistZones(nextZones)
+        updateModernSections(moveBetweenContainers(zones, id, container, targetContainer, targetContainer))
         setDraftZones(null)
     }
 
@@ -233,7 +216,7 @@ export default function ModernSectionLayout() {
             nextZones = moveBetweenContainers(currentZones, activeId, activeContainer, overContainer, over.id)
         }
 
-        persistZones(nextZones)
+        updateModernSections(nextZones)
         setDraftZones(null)
     }
 

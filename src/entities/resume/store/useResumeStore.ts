@@ -11,7 +11,9 @@ import type {
     RenderConfig,
     ItemSectionKey,
     SectionItemMap,
+    TemplateSectionKey,
 } from "@/entities/resume/types"
+import { normalizeModernSectionZones } from "@/entities/resume/lib/templateSections"
 import { isActivePage } from "@/app/navigation"
 import type { ActivePage } from "@/app/navigation"
 import { DEFAULT_RESUME } from "@/entities/resume/constants/defaultResume"
@@ -36,6 +38,7 @@ export type ResumeStore = ResumeData & {
         key: T,
         value: TemplateConfig[K][T],
     ) => void
+    updateModernSections: (zones: { sidebar: TemplateSectionKey[]; main: TemplateSectionKey[] }) => void
     updateItemOrder: <K extends ItemSectionKey>(section: K, items: Array<SectionItemMap[K]>) => void
     updateItem: <K extends ItemSectionKey>(section: K, id: string, data: Partial<SectionItemMap[K]>) => void
     removeItem: <K extends ItemSectionKey>(section: K, id: string) => void
@@ -171,6 +174,20 @@ export const useResumeStore = create<ResumeStore>()(
                 set((state) => ({
                     template: { ...state.template, [section]: { ...state.template[section], [key]: value } },
                 })),
+            updateModernSections: ({ sidebar, main }) =>
+                set((state) => {
+                    const zones = normalizeModernSectionZones(sidebar, main)
+                    return {
+                        template: {
+                            ...state.template,
+                            modern: {
+                                ...state.template.modern,
+                                sidebarSections: zones.sidebar,
+                                mainSections: zones.main,
+                            },
+                        },
+                    }
+                }),
             updateItemOrder: (section, items) => set(() => ({ [section]: items }) as Partial<ResumeStore>),
             updateItem: (section, id, data) =>
                 set((state) => {
