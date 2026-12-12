@@ -138,6 +138,23 @@ test.describe("accessibility", () => {
         })
     }
 
+    for (const { tab, section, field } of [
+        { tab: "Work Experience", section: "workExperiences", field: "Position" },
+        { tab: "Personal Projects", section: "personalProjects", field: "Project name" },
+    ]) {
+        test(`${tab} tab with a bullet line`, async ({ page }) => {
+            await openEditor(page)
+            await page.getByRole("button", { name: tab }).click()
+            const list = page.getByTestId(`editor-section-${section}`)
+            await list.getByRole("button", { name: "Add an item" }).click()
+            await list.getByRole("textbox", { name: field, exact: true }).fill("Makinator")
+            await list.getByRole("checkbox", { name: "Use bullet points" }).check()
+            await list.getByRole("button", { name: "Add a bullet" }).click()
+            await list.getByRole("textbox", { name: "Bullet 1" }).fill("Shipped the editor")
+            await expectNoNewViolations(page)
+        })
+    }
+
     test("sections drawer on a phone", async ({ page }) => {
         await page.setViewportSize({ width: 375, height: 812 })
         await openEditor(page)

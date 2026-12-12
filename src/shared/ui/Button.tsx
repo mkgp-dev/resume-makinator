@@ -2,16 +2,7 @@ import clsx from "clsx"
 import type { MouseEventHandler, ReactNode, Ref } from "react"
 
 type ButtonVariant =
-    | "default"
-    | "surface"
-    | "transparent"
-    | "dangerTransparent"
-    | "sidebar"
-    | "addBullet"
-    | "entry"
-    | "warning"
-    | "danger"
-    | "neutral"
+    "default" | "surface" | "transparent" | "dangerTransparent" | "sidebar" | "entry" | "warning" | "danger" | "neutral"
 
 type ButtonProps = {
     ref?: Ref<HTMLButtonElement>
@@ -49,7 +40,6 @@ export default function Button({
             "btn-ghost border-transparent bg-transparent text-slate-400 hover:bg-error/10 hover:text-error",
         sidebar:
             "border-transparent bg-transparent text-slate-400 hover:border-base-300 hover:bg-base-200/75 hover:text-base-content",
-        addBullet: "btn-sm border-base-300 bg-base-200/78 text-base-content hover:border-primary/35 hover:bg-base-200",
         entry: "border-primary/45 bg-primary text-primary-content hover:bg-primary/90",
         warning: "btn-warning border-warning/40",
         danger: "btn-error border-error/40",
