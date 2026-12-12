@@ -58,6 +58,7 @@ export default function Navigation({ active, opened, onClose }: NavigationProps)
             label={PAGE_NAMES[id]}
             position="right"
             openDelay={150}
+            events={{ hover: true, focus: true, touch: false }}
             withinPortal={false}
             floatingStrategy="fixed"
             classNames={{ tooltip: classes.tooltip }}

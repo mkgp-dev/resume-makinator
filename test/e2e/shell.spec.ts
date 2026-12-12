@@ -63,6 +63,11 @@ test.describe("resume editor", () => {
 
         await page.getByTestId("editor-sidebar-desktop").getByRole("button", { name: "Work Experience" }).hover()
         await expect(page.getByRole("tooltip", { name: "Work Experience" })).toBeVisible()
+
+        await page.mouse.move(800, 450)
+        await page.getByTestId("editor-sidebar-desktop").getByRole("button", { name: "Education" }).focus()
+        await page.keyboard.press("Tab")
+        await expect(page.getByRole("tooltip", { name: "Skills" })).toBeVisible()
     })
 
     for (const width of [1024, 768]) {
