@@ -1,51 +1,103 @@
-import { expect, test } from "@playwright/test"
+import { expect, test, type Page } from "@playwright/test"
+import { readFileSync } from "fs"
 import { fileURLToPath } from "url"
 import path from "path"
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 const profilePicturePath = path.join(__dirname, "..", "fixtures", "profile-transparent.png")
+const { version } = JSON.parse(readFileSync(path.join(__dirname, "..", "..", "package.json"), "utf8"))
+
+const openEditor = async (page: Page, width: number) => {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto("/")
+    await page.getByRole("button", { name: "Get started" }).click()
+    await page.getByRole("button", { name: "I understand" }).click()
+    await expect(page.getByRole("heading", { level: 1, name: "About You" })).toBeVisible()
+}
 
 test.describe("resume editor", () => {
-    test("desktop navigation uses a floating grouped rail and keeps the preview visible", async ({ page }) => {
-        await page.setViewportSize({ width: 1440, height: 900 })
-        await page.goto("/")
-        await page.getByRole("button", { name: "Get started" }).click()
-        await page.getByRole("button", { name: "I understand" }).click()
+    test("at 1440 the 56px rail marks the active section with an accent bar and the preview sits beside the editor", async ({
+        page,
+    }) => {
+        await openEditor(page, 1440)
 
-        const nav = page.getByTestId("editor-sidebar-desktop")
-        await expect(nav).toBeVisible()
-        await expect(page.getByTestId("editor-sidebar-main-group")).toContainText("About You")
-        await expect(page.getByTestId("editor-sidebar-secondary-group")).toContainText("Template Settings")
-        await expect(page.getByTestId("editor-sidebar-secondary-group")).toContainText("Transfer Data")
-        await expect(page.getByTestId("editor-preview-panel")).toBeVisible()
-        await expect(page.getByText("Resume editor")).toHaveCount(0)
+        const rail = page.getByTestId("editor-sidebar-desktop")
+        expect((await rail.boundingBox())?.width).toBe(56)
+        await expect(page.getByTestId("editor-sidebar-main-group").getByRole("button")).toHaveCount(9)
+        const secondary = page.getByTestId("editor-sidebar-secondary-group").getByRole("button")
+        await expect(secondary).toHaveCount(2)
+        await expect(secondary.first()).toHaveAccessibleName("Template Settings")
+        await expect(secondary.last()).toHaveAccessibleName("Transfer Data")
 
-        const navBox = await nav.boundingBox()
-        const previewBox = await page.getByTestId("editor-preview-panel").boundingBox()
-        const previewFrameBox = await page.locator('iframe[title="Resume Preview"]').boundingBox()
+        const active = rail.getByRole("button", { name: "About You" })
+        const inactive = rail.getByRole("button", { name: "Education" })
+        await expect(active).toHaveAttribute("aria-current", "page")
+        await expect(active).toHaveCSS("border-left-width", "2px")
+        await expect(active).toHaveCSS("border-left-color", "rgb(125, 211, 252)")
+        await expect(inactive).toHaveCSS("border-left-color", "rgba(0, 0, 0, 0)")
 
-        if (!navBox || !previewBox || !previewFrameBox) {
-            throw new Error("Desktop navigation or preview panel did not render.")
-        }
+        await inactive.click()
+        await expect(inactive).toHaveCSS("border-left-color", "rgb(125, 211, 252)")
+        await expect(active).toHaveCSS("border-left-color", "rgba(0, 0, 0, 0)")
+        await expect(page.getByRole("heading", { level: 1 })).toHaveText("Education")
 
-        expect(previewBox.x).toBeGreaterThan(navBox.x + navBox.width)
-        expect(previewFrameBox.height).toBeGreaterThanOrEqual(previewBox.height - 24)
+        const editor = page.getByRole("main")
+        const preview = page.getByTestId("editor-preview-panel")
+        await expect(preview).toBeVisible()
+        await expect(page.getByRole("button", { name: "Preview", exact: true })).toHaveCount(0)
+        const editorBox = await editor.boundingBox()
+        const previewBox = await preview.boundingBox()
+        const frameBox = await page.locator('iframe[title="Resume Preview"]').boundingBox()
+        if (!editorBox || !previewBox || !frameBox) throw new Error("The editor or the preview did not render.")
+        expect(editorBox.width).toBe(560)
+        expect(previewBox.x).toBe(editorBox.x + editorBox.width)
+        expect(previewBox.x + previewBox.width).toBe(1440)
+        expect(frameBox.height).toBeGreaterThanOrEqual(previewBox.height - 24)
+
+        await expect(page.getByRole("contentinfo")).toContainText(`v${version}`)
     })
 
+    test("each rail icon names its section in a tooltip on hover", async ({ page }) => {
+        await openEditor(page, 1440)
+
+        await page.getByTestId("editor-sidebar-desktop").getByRole("button", { name: "Work Experience" }).hover()
+        await expect(page.getByRole("tooltip", { name: "Work Experience" })).toBeVisible()
+    })
+
+    for (const width of [1024, 768]) {
+        test(`at ${width} the preview opens in a right-hand drawer from the Preview button`, async ({ page }) => {
+            await openEditor(page, width)
+
+            await expect(page.getByTestId("editor-sidebar-desktop")).toBeVisible()
+            await expect(page.locator('iframe[title="Resume Preview"]')).toHaveCount(0)
+
+            await page.getByRole("button", { name: "Preview", exact: true }).click()
+            const drawer = page.getByRole("dialog", { name: "Resume preview" })
+            await expect(drawer.locator('iframe[title="Resume Preview"]')).toBeVisible()
+            await expect
+                .poll(async () => {
+                    const box = await drawer.boundingBox()
+                    return box && { right: box.x + box.width, width: box.width }
+                })
+                .toEqual({ right: width, width: 560 })
+
+            await page.getByRole("button", { name: "Close preview" }).click()
+            await expect(drawer).toHaveCount(0)
+        })
+    }
+
     test("on a phone, react-pdf and the Buffer polyfill load only when the preview is generated", async ({ page }) => {
-        await page.setViewportSize({ width: 390, height: 844 })
         const pdfRequests: string[] = []
         page.on("request", (request) => {
             if (/react-pdf|\/buffer[.-]/.test(request.url())) pdfRequests.push(request.url())
         })
 
-        await page.goto("/")
-        await page.getByRole("button", { name: "Get started" }).click()
-        await page.getByRole("button", { name: "I understand" }).click()
+        await openEditor(page, 390)
         await page.getByRole("textbox", { name: "Name" }).fill("Ada Lovelace")
         await page.getByLabel("Profile picture", { exact: true }).setInputFiles(profilePicturePath)
         await expect(page.getByText("You have uploaded your profile picture")).toBeVisible()
+        await page.getByRole("button", { name: "Preview", exact: true }).click()
         const generate = page.getByRole("button", { name: "Generate preview" })
         await expect(generate).toBeVisible()
         expect(pdfRequests).toEqual([])
@@ -64,28 +116,26 @@ test.describe("resume editor", () => {
         expect(pdfText).toMatch(/\/Subtype \/Image/)
     })
 
-    test("mobile navigation stays usable without hover and education exposes a full-width add action", async ({
+    test("at 375 a top bar replaces the rail and its sections drawer navigates to a full-width education list", async ({
         page,
     }) => {
-        await page.setViewportSize({ width: 390, height: 844 })
-        await page.goto("/")
-        await page.getByRole("button", { name: "Get started" }).click()
-        await page.getByRole("button", { name: "I understand" }).click()
+        await openEditor(page, 375)
 
-        await page.getByRole("button", { name: "Open navigation" }).click()
-        await expect(page.getByTestId("editor-sidebar-mobile")).toBeVisible()
-        await page.getByRole("button", { name: "Education" }).click()
+        await expect(page.getByTestId("editor-sidebar-desktop")).toBeHidden()
+        await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1)
+
+        await page.getByRole("button", { name: "Open sections" }).click()
+        const drawer = page.getByRole("dialog", { name: "Resume Makinator" })
+        await expect(drawer.getByRole("button", { name: "About You" })).toHaveAttribute("aria-current", "page")
+        await drawer.getByRole("button", { name: "Education" }).click()
+        await expect(drawer).toHaveCount(0)
+        await expect(page.getByRole("heading", { level: 1 })).toHaveText("Education")
 
         const addButton = page.getByRole("button", { name: "Add an item" })
         await expect(addButton).toBeVisible()
-
         const addButtonBox = await addButton.boundingBox()
         const educationSectionBox = await page.getByTestId("editor-section-education").boundingBox()
-
-        if (!addButtonBox || !educationSectionBox) {
-            throw new Error("Education section did not render on mobile.")
-        }
-
+        if (!addButtonBox || !educationSectionBox) throw new Error("Education section did not render on mobile.")
         expect(addButtonBox.width).toBeGreaterThanOrEqual(educationSectionBox.width - 24)
 
         await addButton.click()
