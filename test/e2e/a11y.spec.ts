@@ -90,6 +90,23 @@ test.describe("accessibility", () => {
         await expectNoNewViolations(page)
     })
 
+    test("Skills tab with soft skills and a filled core skill", async ({ page }) => {
+        await openEditor(page)
+        await page.getByRole("button", { name: "Skills" }).click()
+        const softSkills = page.getByRole("combobox", { name: "Soft skills" })
+        await softSkills.fill("Teamwork")
+        await softSkills.press("Enter")
+        await softSkills.press("Escape")
+        const list = page.getByTestId("editor-section-coreSkills")
+        await list.getByRole("button", { name: "Add an item" }).click()
+        await list.getByRole("combobox", { name: "Language", exact: true }).fill("Rust")
+        const frameworks = list.getByRole("combobox", { name: "Frameworks" })
+        await frameworks.fill("React")
+        await frameworks.press("Enter")
+        await frameworks.press("Escape")
+        await expectNoNewViolations(page)
+    })
+
     test("Work Experience tab with a filled entry", async ({ page }) => {
         await openEditor(page)
         await page.getByRole("button", { name: "Work Experience" }).click()
