@@ -33,6 +33,7 @@ const MAIN_VIOLATIONS: Record<string, Record<string, number>> = {
 
 const expectNoNewViolations = async (page: Page) => {
     const allowed = MAIN_VIOLATIONS[test.info().title] ?? {}
+    await expect(page.locator("style:not([data-vite-dev-id]):not([data-emotion])")).toHaveCount(0)
     await page.evaluate(() =>
         Promise.allSettled(
             document
