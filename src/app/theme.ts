@@ -39,7 +39,7 @@ export const theme = createTheme({
         Select: { defaultProps: { radius: 0 } },
         Switch: { styles: { track: { borderRadius: 0 }, thumb: { borderRadius: 0 } } },
         Checkbox: { styles: { input: { borderRadius: 0 } } },
-        Modal: { defaultProps: { radius: 0 } },
-        Drawer: { defaultProps: { radius: 0 } },
+        Modal: { defaultProps: { radius: 0, lockScroll: false } },
+        Drawer: { defaultProps: { radius: 0, lockScroll: false } },
     },
 })

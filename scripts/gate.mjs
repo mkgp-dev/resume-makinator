@@ -6,7 +6,7 @@ import { launch } from "chrome-launcher"
 import lighthouse from "lighthouse"
 import desktopConfig from "lighthouse/core/config/desktop-config.js"
 
-const MAIN_FIRST_LOAD_GZIP_BYTES = 124278
+const MAIN_FIRST_LOAD_GZIP_BYTES = 111969
 const MAIN_LIGHTHOUSE_FLOORS = {
     mobile: { performance: 0.82, accessibility: 1, "best-practices": 1, seo: 1 },
     desktop: { performance: 0.99, accessibility: 1, "best-practices": 1, seo: 1 },
@@ -31,7 +31,11 @@ const checkFirstLoad = () => {
     console.log(`First load: ${bytes} bytes gzipped in ${assets.length} files, limit ${MAIN_FIRST_LOAD_GZIP_BYTES}`)
     const reactPdfAssets = assets.filter((asset) => asset.includes("react-pdf"))
     for (const asset of reactPdfAssets) console.error(`react-pdf in the first load: ${asset}`)
-    return bytes <= MAIN_FIRST_LOAD_GZIP_BYTES && reactPdfAssets.length === 0
+    const mantineCssAssets = assets.filter(
+        (asset) => asset.endsWith(".css") && /\.m_[0-9a-f]{8}\b/.test(readFileSync(`dist${asset}`, "utf8")),
+    )
+    for (const asset of mantineCssAssets) console.error(`Mantine component class in the first-load CSS: ${asset}`)
+    return bytes <= MAIN_FIRST_LOAD_GZIP_BYTES && reactPdfAssets.length === 0 && mantineCssAssets.length === 0
 }
 
 const waitForPreview = async () => {

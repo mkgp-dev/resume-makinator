@@ -1,0 +1,11 @@
+:root {
+    --rm-bg-surface: oklch(0.205 0.017 258);
+    --rm-bg-preview: oklch(0.115 0.012 258);
+    --rm-border-strong: oklch(0.42 0.02 258 / 75%);
+    --rm-accent-strong: oklch(0.7 0.135 231);
+    --rm-accent-tint: oklch(0.78 0.12 231 / 10%);
+    --rm-accent-text: oklch(0.16 0.02 258);
+    --rm-danger: oklch(0.5 0.165 26);
+    --rm-danger-text: oklch(0.97 0.008 26);
+    --rm-paper: oklch(0.99 0.002 90);
+}
