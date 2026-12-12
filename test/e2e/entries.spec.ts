@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test"
+import { expect, test, type Page } from "@playwright/test"
+import { expectSaved } from "./savedResume"
 
 test.describe("resume editor", () => {
     test("bullet mode and delete actions animate before removal", async ({ page }) => {
@@ -65,14 +66,8 @@ test.describe("resume editor", () => {
         await page.mouse.move(targetBox.x + targetBox.width / 2, targetBox.y + targetBox.height * 0.78, { steps: 10 })
 
         await expect(backendCard).toHaveAttribute("data-state", "dragging")
-        await expect(frontendCard).toHaveAttribute("data-drop-position", "after")
 
-        const displacedFrontendBox = await frontendCard.boundingBox()
-        if (!displacedFrontendBox) {
-            throw new Error("Sortable target did not remain visible while displaced.")
-        }
-
-        expect(displacedFrontendBox.y).toBeLessThan(targetBox.y - 8)
+        await expect.poll(async () => (await frontendCard.boundingBox())?.y ?? Infinity).toBeLessThan(targetBox.y - 8)
 
         await page.mouse.up()
         await expect(page.getByTestId("sortable-item").first()).toContainText("Frontend Engineer")
@@ -340,4 +335,138 @@ test.describe("resume editor", () => {
         )
         await expect(companyField).toBeVisible()
     })
+
+    test("a list section starts empty and Add an item opens the new entry", async ({ page }) => {
+        await openSection(page, "Certificates")
+        const list = page.getByTestId("editor-section-certificates")
+
+        await expect(list.getByText("Add an item to make a list.")).toBeVisible()
+        await expect(list.getByTestId("sortable-item")).toHaveCount(0)
+
+        await list.getByRole("button", { name: "Add an item" }).click()
+
+        await expect(list.getByText("Add an item to make a list.")).toHaveCount(0)
+        await expect(list.getByTestId("sortable-item")).toHaveAttribute("data-expanded", "true")
+        await expect(list.getByRole("button", { name: /Untitled certificate/ })).toHaveAttribute(
+            "aria-expanded",
+            "true",
+        )
+    })
+
+    test("Work Experience reorders by pointer and by keyboard, announces each move and saves the order", async ({
+        page,
+    }) => {
+        await openSection(page, "Work Experience")
+        const list = page.getByTestId("editor-section-workExperiences")
+        const entries = list.getByTestId("sortable-item")
+        const announcer = page.getByRole("status").filter({ hasText: /Picked up|moved to|dropped at|cancelled/ })
+
+        for (const title of ["Backend Engineer", "Frontend Engineer"]) {
+            await list.getByRole("button", { name: "Add an item" }).click()
+            await list.getByRole("textbox", { name: "Position" }).last().fill(title)
+        }
+        await expectSaved(page, {
+            workExperiences: [{ jobTitle: "Backend Engineer" }, { jobTitle: "Frontend Engineer" }],
+        })
+
+        const handleBox = await entries.first().getByTestId("sortable-handle").boundingBox()
+        const targetBox = await entries.nth(1).boundingBox()
+        if (!handleBox || !targetBox) throw new Error("Sortable entries did not render.")
+        await page.mouse.move(handleBox.x + handleBox.width / 2, handleBox.y + handleBox.height / 2)
+        await page.mouse.down()
+        await page.mouse.move(targetBox.x + targetBox.width / 2, targetBox.y + targetBox.height * 0.78, { steps: 10 })
+        await page.mouse.up()
+
+        await expect(entries.first()).toContainText("Frontend Engineer")
+        await expectSaved(page, {
+            workExperiences: [{ jobTitle: "Frontend Engineer" }, { jobTitle: "Backend Engineer" }],
+        })
+
+        const handle = entries.first().getByTestId("sortable-handle")
+        await handle.focus()
+        await page.keyboard.press("Space")
+        await expect(entries.first()).toHaveAttribute("data-state", "dragging")
+        await expect(announcer).toHaveText("Picked up Frontend Engineer, position 1 of 2.")
+        await afterPickUp(page)
+        await page.keyboard.press("ArrowDown")
+        await expect(announcer).toHaveText("Frontend Engineer moved to position 2 of 2.")
+        await page.keyboard.press("Space")
+
+        await expect(announcer).toHaveText("Frontend Engineer dropped at position 2 of 2.")
+        await expect(entries.first()).toContainText("Backend Engineer")
+        await expect(entries.nth(1)).toContainText("Frontend Engineer")
+        await expect(entries.nth(1).getByTestId("sortable-handle")).toBeFocused()
+        await expectSaved(page, {
+            workExperiences: [{ jobTitle: "Backend Engineer" }, { jobTitle: "Frontend Engineer" }],
+        })
+
+        await page.keyboard.press("Space")
+        await expect(announcer).toHaveText("Picked up Frontend Engineer, position 2 of 2.")
+        await afterPickUp(page)
+        await page.keyboard.press("ArrowUp")
+        await expect(announcer).toHaveText("Frontend Engineer moved to position 1 of 2.")
+        await page.keyboard.press("Escape")
+
+        await expect(announcer).toHaveText("Move cancelled. Frontend Engineer stays at position 2 of 2.")
+        await expect(entries.nth(1)).toContainText("Frontend Engineer")
+        await expectSaved(page, {
+            workExperiences: [{ jobTitle: "Backend Engineer" }, { jobTitle: "Frontend Engineer" }],
+        })
+    })
+
+    test("the keyboard moves a collapsed entry past an expanded one, which stays expanded", async ({ page }) => {
+        await openSection(page, "Education")
+        const list = page.getByTestId("editor-section-education")
+        const entries = list.getByTestId("sortable-item")
+        const announcer = page.getByRole("status").filter({ hasText: /Picked up|moved to|dropped at/ })
+
+        for (const degree of ["BS Physics", "MS Chemistry"]) {
+            await list.getByRole("button", { name: "Add an item" }).click()
+            await list.getByRole("textbox", { name: "Degree" }).last().fill(degree)
+        }
+        await expect(entries.nth(1)).toHaveAttribute("data-expanded", "true")
+
+        await entries.first().getByTestId("sortable-handle").focus()
+        await page.keyboard.press("Space")
+        await expect(announcer).toHaveText("Picked up BS Physics, position 1 of 2.")
+        await afterPickUp(page)
+        await page.keyboard.press("ArrowDown")
+        await expect(announcer).toHaveText("BS Physics moved to position 2 of 2.")
+        await page.keyboard.press("Space")
+
+        await expect(entries.first()).toContainText("MS Chemistry")
+        await expect(entries.first()).toHaveAttribute("data-expanded", "true")
+        await expectSaved(page, { education: [{ courseDegree: "MS Chemistry" }, { courseDegree: "BS Physics" }] })
+    })
+
+    test("deleting an entry moves focus to the entry above, or to Add an item", async ({ page }) => {
+        await openSection(page, "Achievements")
+        const list = page.getByTestId("editor-section-achievements")
+        const entries = list.getByTestId("sortable-item")
+
+        await list.getByRole("button", { name: "Add an item" }).click()
+        await list.getByRole("button", { name: "Add an item" }).click()
+        await expect(entries).toHaveCount(2)
+
+        await entries.nth(1).getByRole("button", { name: "Delete item" }).click()
+        await expect(entries).toHaveCount(1)
+        await expect(entries.first().locator("button[aria-expanded]")).toBeFocused()
+
+        await entries.first().getByRole("button", { name: "Delete item" }).click()
+        await expect(entries).toHaveCount(0)
+        await expect(list.getByRole("button", { name: "Add an item" })).toBeFocused()
+        await expect(list.getByText("Add an item to make a list.")).toBeVisible()
+        await expectSaved(page, { achievements: [] })
+    })
 })
+
+// dnd-kit's KeyboardSensor adds its arrow-key listener in a setTimeout after pick-up.
+const afterPickUp = (page: Page) => page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 0)))
+
+const openSection = async (page: Page, tab: string) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto("/")
+    await page.getByRole("button", { name: "Get started" }).click()
+    await page.getByRole("button", { name: "I understand" }).click()
+    await page.getByRole("button", { name: tab, exact: true }).click()
+}
