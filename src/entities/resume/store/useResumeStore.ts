@@ -34,15 +34,12 @@ export type ResumeStore = ResumeData & {
     updateTemplate: <K extends keyof TemplateConfig, T extends keyof TemplateConfig[K]>(
         section: K,
         key: T,
-        value: TemplateConfig[K][T]
+        value: TemplateConfig[K][T],
     ) => void
     updateItemOrder: <K extends ItemSectionKey>(section: K, items: Array<SectionItemMap[K]>) => void
     updateItem: <K extends ItemSectionKey>(section: K, id: string, data: Partial<SectionItemMap[K]>) => void
     removeItem: <K extends ItemSectionKey>(section: K, id: string) => void
-    addItem: <K extends ItemSectionKey>(
-        section: K,
-        data: Omit<SectionItemMap[K], "id"> & { id?: string }
-    ) => void
+    addItem: <K extends ItemSectionKey>(section: K, data: Omit<SectionItemMap[K], "id"> & { id?: string }) => void
     toggleRender: <K extends keyof RenderConfig>(key: K) => void
     setData: (data: ResumeImportData) => void
     resetData: () => void
@@ -56,7 +53,8 @@ type PersistedResumeState = ResumeImportData & {
 
 const API_KEY_ENTRY = "pollinationsApiKey"
 
-const INITIAL_STATE: ResumeData & Pick<ResumeStore, "hasHydrated" | "hasAcknowledgedPrivacy" | "pollinationsApiKey" | "hasUnmovedApiKey"> = {
+const INITIAL_STATE: ResumeData &
+    Pick<ResumeStore, "hasHydrated" | "hasAcknowledgedPrivacy" | "pollinationsApiKey" | "hasUnmovedApiKey"> = {
     ...DEFAULT_RESUME,
     hasHydrated: false,
     hasAcknowledgedPrivacy: false,
@@ -75,8 +73,7 @@ const BACKUP_KEPT_NOTICE =
 const BACKUP_FAILED_NOTICE =
     "Saved data could not be loaded and no copy could be kept, so changes will not be saved until you reset. Download the saved data here."
 
-const asObject = (value: unknown): UnknownRecord =>
-    isPlainObject(value) ? value : {}
+const asObject = (value: unknown): UnknownRecord => (isPlainObject(value) ? value : {})
 
 type HeldSaves = { kind: "held"; latest: (() => unknown) | null }
 type SaveGate = { kind: "open" } | HeldSaves | { kind: "blocked" }
@@ -110,7 +107,7 @@ const keepUnreadableRecord = () => {
         () => {
             if (saveGate === held) saveGate = { kind: "blocked" }
             showNotice(BACKUP_FAILED_NOTICE)
-        }
+        },
     )
 }
 
@@ -121,7 +118,10 @@ const loadApiKey = async (savedKeyRead: Promise<unknown>) => {
     if (typeof savedKey === "string") {
         useResumeStore.setState({ pollinationsApiKey: savedKey, hasUnmovedApiKey: false })
     } else if (hasUnmovedApiKey) {
-        const moved = await localforage.setItem(API_KEY_ENTRY, pollinationsApiKey).then(() => true, () => false)
+        const moved = await localforage.setItem(API_KEY_ENTRY, pollinationsApiKey).then(
+            () => true,
+            () => false,
+        )
         useResumeStore.setState({ hasUnmovedApiKey: !moved })
     }
 }
@@ -133,35 +133,44 @@ export const useResumeStore = create<ResumeStore>()(
             setHasHydrated: () => set({ hasHydrated: true }),
             setPrivacy: () => set({ hasAcknowledgedPrivacy: true }),
             updatePage: (value) => set({ activePage: value }),
-            updateDetails: (field, value) => set(state => ({ personalDetails: { ...state.personalDetails, [field]: value, }, })),
+            updateDetails: (field, value) =>
+                set((state) => ({ personalDetails: { ...state.personalDetails, [field]: value } })),
             updateSkills: (value) => set({ softSkills: value }),
-            updateConfig: (key, value) => set(state => ({ configuration: { ...state.configuration, [key]: value }, })),
+            updateConfig: (key, value) => set((state) => ({ configuration: { ...state.configuration, [key]: value } })),
             updateApiKey: (value) => {
                 set({ pollinationsApiKey: value })
                 void localforage.setItem(API_KEY_ENTRY, value)
             },
-            updateTemplate: (section, key, value) => set(state => ({ template: { ...state.template, [section]: { ...state.template[section], [key]: value, } } })),
-            updateItemOrder: (section, items) =>
-                set(() => ({ [section]: items }) as Partial<ResumeStore>),
-            updateItem: (section, id, data) => set(state => {
-                const items = state[section] as Array<SectionItemMap[typeof section]>
-                return { [section]: items.map(item => item.id === id ? { ...item, ...data } : item) } as Partial<ResumeStore>
-            }),
-            removeItem: (section, id) => set(state => {
-                const items = state[section] as Array<SectionItemMap[typeof section]>
-                return { [section]: items.filter(item => item.id !== id) } as Partial<ResumeStore>
-            }),
-            addItem: (section, data) => set(state => {
-                const items = state[section] as Array<SectionItemMap[typeof section]>
-                return { [section]: [...items, { id: nanoid(), ...data }] } as Partial<ResumeStore>
-            }),
-            toggleRender: (key) => set(state => ({ enableInRender: { ...state.enableInRender, [key]: !state.enableInRender[key] }, })),
+            updateTemplate: (section, key, value) =>
+                set((state) => ({
+                    template: { ...state.template, [section]: { ...state.template[section], [key]: value } },
+                })),
+            updateItemOrder: (section, items) => set(() => ({ [section]: items }) as Partial<ResumeStore>),
+            updateItem: (section, id, data) =>
+                set((state) => {
+                    const items = state[section] as Array<SectionItemMap[typeof section]>
+                    return {
+                        [section]: items.map((item) => (item.id === id ? { ...item, ...data } : item)),
+                    } as Partial<ResumeStore>
+                }),
+            removeItem: (section, id) =>
+                set((state) => {
+                    const items = state[section] as Array<SectionItemMap[typeof section]>
+                    return { [section]: items.filter((item) => item.id !== id) } as Partial<ResumeStore>
+                }),
+            addItem: (section, data) =>
+                set((state) => {
+                    const items = state[section] as Array<SectionItemMap[typeof section]>
+                    return { [section]: [...items, { id: nanoid(), ...data }] } as Partial<ResumeStore>
+                }),
+            toggleRender: (key) =>
+                set((state) => ({ enableInRender: { ...state.enableInRender, [key]: !state.enableInRender[key] } })),
             setData: (data) => set(() => data as Partial<ResumeStore>),
             resetData: () => {
                 saveGate = { kind: "open" }
                 void localforage.removeItem(BACKUP_NAME)
                 useInterfaceStore.getState().setHydrateNotice(null)
-                set(() => ({ ...INITIAL_STATE, activePage: "data", hasHydrated: true, hasAcknowledgedPrivacy: true, }))
+                set(() => ({ ...INITIAL_STATE, activePage: "data", hasHydrated: true, hasAcknowledgedPrivacy: true }))
                 void localforage.removeItem(API_KEY_ENTRY)
             },
         }),
@@ -255,7 +264,8 @@ export const useResumeStore = create<ResumeStore>()(
                             ? state.activePage
                             : currentState.activePage
 
-                    const legacyApiKey = typeof configuration.pollinationsApiKey === "string" ? configuration.pollinationsApiKey : ""
+                    const legacyApiKey =
+                        typeof configuration.pollinationsApiKey === "string" ? configuration.pollinationsApiKey : ""
 
                     return {
                         ...currentState,
@@ -278,6 +288,6 @@ export const useResumeStore = create<ResumeStore>()(
                     if (state) void loadApiKey(savedKeyRead).then(state.setHasHydrated)
                 }
             },
-        }
-    )
+        },
+    ),
 )

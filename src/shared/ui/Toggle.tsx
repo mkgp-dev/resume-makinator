@@ -16,20 +16,9 @@ type ToggleProps = {
     fixHeight?: boolean
 }
 
-export default function Toggle({
-    header,
-    lists = [],
-    label,
-    isChecked,
-    onChange,
-    fixHeight = false,
-}: ToggleProps) {
-
+export default function Toggle({ header, lists = [], label, isChecked, onChange, fixHeight = false }: ToggleProps) {
     return (
-        <fieldset className={clsx(
-            "fieldset border border-slate-600 p-2",
-            fixHeight && "h-full",
-        )}>
+        <fieldset className={clsx("fieldset border border-slate-600 p-2", fixHeight && "h-full")}>
             {header && <legend className="fieldset-legend text-sm font-normal">{header}</legend>}
             {lists.length > 0 ? (
                 <div className="flex flex-col gap-2">
@@ -50,17 +39,11 @@ export default function Toggle({
             ) : (
                 <div>
                     <label className="label text-slate-300">
-                        <input
-                            type="checkbox"
-                            checked={!!isChecked}
-                            className="toggle toggle-sm"
-                            onChange={onChange}
-                        />
+                        <input type="checkbox" checked={!!isChecked} className="toggle toggle-sm" onChange={onChange} />
                         {label}
                     </label>
                 </div>
             )}
-
         </fieldset>
     )
 }

@@ -41,14 +41,20 @@ export default function Reference({ items, variant, modernLayout = "sidebar" }: 
                     <Text style={styles.header}>{item.fullName}</Text>
                     {isClassic ? (
                         <>
-                            <Text style={styles.subheader}>{item.jobTitle} - {item.companyName}</Text>
+                            <Text style={styles.subheader}>
+                                {item.jobTitle} - {item.companyName}
+                            </Text>
                             {item.defaultEmail ? <Text>{item.defaultEmail}</Text> : null}
                             {item.defaultPhoneNumber ? <Text>+{item.defaultPhoneNumber}</Text> : null}
                         </>
                     ) : isModern ? (
                         <>
-                            <Text style={styles.subheader}>{item.jobTitle} - {item.companyName}</Text>
-                            {item.defaultPhoneNumber ? <Text style={styles.subheader}>+{item.defaultPhoneNumber}</Text> : null}
+                            <Text style={styles.subheader}>
+                                {item.jobTitle} - {item.companyName}
+                            </Text>
+                            {item.defaultPhoneNumber ? (
+                                <Text style={styles.subheader}>+{item.defaultPhoneNumber}</Text>
+                            ) : null}
                             {item.defaultEmail ? <Text style={styles.subheader}>{item.defaultEmail}</Text> : null}
                         </>
                     ) : (
@@ -58,7 +64,9 @@ export default function Reference({ items, variant, modernLayout = "sidebar" }: 
                                 <Text style={styles.subheader}>, </Text>
                                 <Text style={styles.subheader}>{item.companyName}</Text>
                             </View>
-                            {item.defaultPhoneNumber ? <Text style={styles.subheader}>+{item.defaultPhoneNumber}</Text> : null}
+                            {item.defaultPhoneNumber ? (
+                                <Text style={styles.subheader}>+{item.defaultPhoneNumber}</Text>
+                            ) : null}
                             {item.defaultEmail ? <Text style={styles.subheader}>{item.defaultEmail}</Text> : null}
                         </>
                     )}

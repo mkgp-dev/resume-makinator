@@ -7,7 +7,7 @@ export const writeResumeFile = (data: ResumeData) =>
 
 export const readResumeFile = (
     text: string,
-    onReplace?: Parameters<typeof validateImportData>[1]
+    onReplace?: Parameters<typeof validateImportData>[1],
 ): ResumeImportData | null => {
     try {
         const current = migrateResume(JSON.parse(text))
@@ -23,23 +23,23 @@ export const createResumeImportData = (data: ResumeData): ResumeImportData => ({
         ...data.personalDetails,
         knownLanguages: [...data.personalDetails.knownLanguages],
     },
-    education: data.education.map(item => ({ ...item })),
-    references: data.references.map(item => ({ ...item })),
+    education: data.education.map((item) => ({ ...item })),
+    references: data.references.map((item) => ({ ...item })),
     softSkills: [...data.softSkills],
-    coreSkills: data.coreSkills.map(item => ({
+    coreSkills: data.coreSkills.map((item) => ({
         ...item,
         devFramework: [...item.devFramework],
     })),
-    workExperiences: data.workExperiences.map(item => ({
+    workExperiences: data.workExperiences.map((item) => ({
         ...item,
         bulletSummary: [...item.bulletSummary],
     })),
-    personalProjects: data.personalProjects.map(item => ({
+    personalProjects: data.personalProjects.map((item) => ({
         ...item,
         bulletSummary: [...item.bulletSummary],
     })),
-    certificates: data.certificates.map(item => ({ ...item })),
-    achievements: data.achievements.map(item => ({ ...item })),
+    certificates: data.certificates.map((item) => ({ ...item })),
+    achievements: data.achievements.map((item) => ({ ...item })),
     configuration: { ...data.configuration },
     enableInRender: { ...data.enableInRender },
     template: {

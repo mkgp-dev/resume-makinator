@@ -25,7 +25,7 @@ export default function BulletList({ items, onChange, placeholder, addLabel }: B
 
     useEffect(() => {
         return () => {
-            removeTimersRef.current.forEach(timer => window.clearTimeout(timer))
+            removeTimersRef.current.forEach((timer) => window.clearTimeout(timer))
         }
     }, [])
 
@@ -41,27 +41,29 @@ export default function BulletList({ items, onChange, placeholder, addLabel }: B
 
     const add = () => {
         setRecentlyAddedIndex(items.length)
-        onChange([ ...items, "" ])
+        onChange([...items, ""])
     }
 
     const remove = (index: number) => {
         if (exitingIndexes.includes(index)) return
 
-        setExitingIndexes(current => [ ...current, index ])
+        setExitingIndexes((current) => [...current, index])
 
         const timer = window.setTimeout(() => {
-            const list = [ ...itemsRef.current ]
+            const list = [...itemsRef.current]
             if (index >= list.length) {
-                removeTimersRef.current = removeTimersRef.current.filter(current => current !== timer)
+                removeTimersRef.current = removeTimersRef.current.filter((current) => current !== timer)
                 return
             }
 
             list.splice(index, 1)
             onChange(list)
 
-            setExitingIndexes(current => current.filter(value => value !== index).map(value => value > index ? value - 1 : value))
-            setRecentlyAddedIndex(current => current !== null && current > index ? current - 1 : current)
-            removeTimersRef.current = removeTimersRef.current.filter(current => current !== timer)
+            setExitingIndexes((current) =>
+                current.filter((value) => value !== index).map((value) => (value > index ? value - 1 : value)),
+            )
+            setRecentlyAddedIndex((current) => (current !== null && current > index ? current - 1 : current))
+            removeTimersRef.current = removeTimersRef.current.filter((current) => current !== timer)
         }, EXIT_DURATION_MS)
 
         removeTimersRef.current.push(timer)
@@ -98,7 +100,7 @@ export default function BulletList({ items, onChange, placeholder, addLabel }: B
                             rows={2}
                             value={text}
                             placeholder={placeholder ?? "List of your achievements or experiences"}
-                            onChange={event => update(index, event.target.value)}
+                            onChange={(event) => update(index, event.target.value)}
                             isStretch={true}
                             isFlex={true}
                         />

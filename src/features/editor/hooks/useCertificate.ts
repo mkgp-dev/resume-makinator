@@ -4,7 +4,7 @@ import { useInterfaceStore } from "@/shared/store/useInterfaceStore"
 
 export function useCertificateHook() {
     const { add, modify } = useCommonHook()
-    const refresh = useInterfaceStore(state => state.updateItem)
+    const refresh = useInterfaceStore((state) => state.updateItem)
 
     const newCertificate = () => {
         const id = nanoid()

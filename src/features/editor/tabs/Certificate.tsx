@@ -9,7 +9,7 @@ export default function Certificate() {
         <SortableList
             header="Certificate"
             section="certificates"
-            renderItem={item => <CertificateForm item={item} />}
+            renderItem={(item) => <CertificateForm item={item} />}
             getItemSummary={(item) => ({
                 title: item.certificateName || "Untitled certificate",
                 subtitle: item.certificateIssuer || undefined,

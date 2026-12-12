@@ -12,7 +12,7 @@ type AchievementProps = {
 export default function Achievement({ items, config, variant, baseFontSize }: AchievementProps) {
     const isClassic = variant === "classic"
     const bulletIndent = Math.round(baseFontSize * 0.6) + 3
-    const itemSpacing = isClassic ? 6 : (config.bulletText ? 0 : 8)
+    const itemSpacing = isClassic ? 6 : config.bulletText ? 0 : 8
 
     const styles = StyleSheet.create({
         container: {
@@ -46,9 +46,7 @@ export default function Achievement({ items, config, variant, baseFontSize }: Ac
         },
         body: {
             marginTop: 0,
-            marginLeft: config.bulletText
-                ? (isClassic ? 10 : bulletIndent)
-                : 0,
+            marginLeft: config.bulletText ? (isClassic ? 10 : bulletIndent) : 0,
         },
         lastChild: {
             marginBottom: 0,
@@ -56,7 +54,10 @@ export default function Achievement({ items, config, variant, baseFontSize }: Ac
     })
 
     return items.map((item, index) => (
-        <View key={item.id} style={index === items.length - 1 ? [styles.container, styles.lastChild] : styles.container}>
+        <View
+            key={item.id}
+            style={index === items.length - 1 ? [styles.container, styles.lastChild] : styles.container}
+        >
             <View style={styles.header}>
                 {config.bulletText ? (
                     isClassic ? (

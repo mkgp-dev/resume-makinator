@@ -9,12 +9,7 @@ import Project from "@/features/viewer/templates/blocks/Project"
 import Reference from "@/features/viewer/templates/blocks/Reference"
 import SoftSkill from "@/features/viewer/templates/blocks/SoftSkill"
 import { normalizeTemplateSectionOrder } from "@/entities/resume/lib/templateSections"
-import type {
-    ResumePreviewData,
-    SharedTemplateConfig,
-    TemplateId,
-    TemplateSectionKey,
-} from "@/entities/resume/types"
+import type { ResumePreviewData, SharedTemplateConfig, TemplateId, TemplateSectionKey } from "@/entities/resume/types"
 import type { ReactNode } from "react"
 
 type SectionTitleMap = Record<TemplateSectionKey, string>
@@ -72,13 +67,17 @@ export const createTemplateSections = ({
             key: "certificates",
             title: titles.certificates,
             show: data.enableInRender.certificates && data.certificates.length > 0,
-            content: <Certificate items={data.certificates} config={config} variant={variant} baseFontSize={baseFontSize} />,
+            content: (
+                <Certificate items={data.certificates} config={config} variant={variant} baseFontSize={baseFontSize} />
+            ),
         },
         achievements: {
             key: "achievements",
             title: titles.achievements,
             show: data.enableInRender.achievements && data.achievements.length > 0,
-            content: <Achievement items={data.achievements} config={config} variant={variant} baseFontSize={baseFontSize} />,
+            content: (
+                <Achievement items={data.achievements} config={config} variant={variant} baseFontSize={baseFontSize} />
+            ),
         },
         softSkills: {
             key: "softSkills",
@@ -102,11 +101,9 @@ export const createTemplateSections = ({
             key: "references",
             title: titles.references,
             show: data.enableInRender.references && data.references.length > 0,
-            content: <Reference
-                items={data.references}
-                variant={variant}
-                modernLayout={modernLayoutBySection?.references}
-            />,
+            content: (
+                <Reference items={data.references} variant={variant} modernLayout={modernLayoutBySection?.references} />
+            ),
         },
     }
 

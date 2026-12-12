@@ -28,11 +28,11 @@ export default function Tab({ active }: TabProps) {
     return (
         <div key={active} className="h-full animate-fade-in">
             <Suspense
-                fallback={(
+                fallback={
                     <div className="flex h-full min-h-[18rem] items-center justify-center py-10">
                         <span className="loading loading-spinner loading-md text-primary" />
                     </div>
-                )}
+                }
             >
                 <ActiveTab />
             </Suspense>

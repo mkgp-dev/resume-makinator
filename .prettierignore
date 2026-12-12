@@ -1,0 +1,8 @@
+/.*/
+!/.github/
+package-lock.json
+playwright-report/
+test-results/
+test/fixtures/
+test/parked/
+src/features/chat-assistant/

@@ -58,28 +58,30 @@ export default function MultiSelect({
     const currentData = Array.isArray(value)
         ? value
         : typeof value === "string" && value.trim()
-            ? value
+          ? value
                 .split(",")
-                .map(item => item.trim())
+                .map((item) => item.trim())
                 .filter(Boolean)
-            : []
+          : []
 
     const properMappingValue = (text: string): Option | null => {
         if (!text) return null
-        const found = setOptions.find(item => item.label.toLowerCase() === text.toLowerCase() || String(item.value).toLowerCase() === text.toLowerCase())
+        const found = setOptions.find(
+            (item) =>
+                item.label.toLowerCase() === text.toLowerCase() ||
+                String(item.value).toLowerCase() === text.toLowerCase(),
+        )
         return found || { label: text, value: text }
     }
 
-    const multipleValue = currentData
-        .map(properMappingValue)
-        .filter((option): option is Option => Boolean(option))
+    const multipleValue = currentData.map(properMappingValue).filter((option): option is Option => Boolean(option))
 
     const singleValue = currentData.length > 0 ? properMappingValue(currentData[0]) : null
 
     const currentValue: PropsValue<Option> = allowMultiple ? multipleValue : singleValue
 
     const filteredOptions = setOptions
-        .filter(item => item.label.toLowerCase().includes(input.toLowerCase()))
+        .filter((item) => item.label.toLowerCase().includes(input.toLowerCase()))
         .slice(0, 25)
 
     const handleChange = (selected: OnChangeValue<Option, boolean>) => {
@@ -87,12 +89,12 @@ export default function MultiSelect({
 
         if (allowMultiple === false) {
             const option = selected as Option | null
-            (onChange as ((value: string) => void) | undefined)?.(option ? option.label : "")
+            ;(onChange as ((value: string) => void) | undefined)?.(option ? option.label : "")
             return
         }
 
         const selectedItems = (selected as MultiValue<Option>) || []
-        const items = Array.from(new Set(selectedItems.map(item => item.label)))
+        const items = Array.from(new Set(selectedItems.map((item) => item.label)))
         void (onChange as ((value: string[]) => void) | undefined)?.(items)
     }
 
@@ -105,14 +107,14 @@ export default function MultiSelect({
             const label = input.replace(/,$/, "").trim()
             if (!label) return
 
-            const exist = currentData.some(item => item.toLowerCase() === label.toLowerCase())
+            const exist = currentData.some((item) => item.toLowerCase() === label.toLowerCase())
 
             if (allowMultiple) {
                 if (!exist) {
-                    (onChange as ((value: string[]) => void) | undefined)?.([...currentData, label])
+                    ;(onChange as ((value: string[]) => void) | undefined)?.([...currentData, label])
                 }
             } else {
-                (onChange as ((value: string) => void) | undefined)?.(label)
+                ;(onChange as ((value: string) => void) | undefined)?.(label)
             }
 
             setInput("")
@@ -145,14 +147,20 @@ export default function MultiSelect({
         }
     }, [allowMultiple])
 
-    const selectComponents = useMemo(() => ({
-        Option: checkBoxOption,
-    }), [checkBoxOption])
+    const selectComponents = useMemo(
+        () => ({
+            Option: checkBoxOption,
+        }),
+        [checkBoxOption],
+    )
 
     return (
         <fieldset className="fieldset gap-1.5">
             {label ? (
-                <label htmlFor={inputId} className="fieldset-legend text-xs font-medium uppercase tracking-[0.18em] text-slate-400">
+                <label
+                    htmlFor={inputId}
+                    className="fieldset-legend text-xs font-medium uppercase tracking-[0.18em] text-slate-400"
+                >
                     {label}
                 </label>
             ) : null}
@@ -188,8 +196,8 @@ export default function MultiSelect({
                     const getNormalizedLabel = (option: { label?: string; value?: string }) =>
                         String(option.label ?? option.value ?? "").toLowerCase()
 
-                    const existsInOptions = selectOptions.some(option => getNormalizedLabel(option) === normalized)
-                    const existsInValue = selectValue.some(option => getNormalizedLabel(option) === normalized)
+                    const existsInOptions = selectOptions.some((option) => getNormalizedLabel(option) === normalized)
+                    const existsInValue = selectValue.some((option) => getNormalizedLabel(option) === normalized)
 
                     return !existsInOptions && !existsInValue
                 }}
@@ -197,22 +205,24 @@ export default function MultiSelect({
                 getOptionValue={(option) => option.label}
                 getOptionLabel={(option) => option.label}
                 classNames={{
-                    control: () => "editor-control flex min-h-11 w-full items-stretch gap-2 rounded-[var(--radius-field)] px-3 py-2",
+                    control: () =>
+                        "editor-control flex min-h-11 w-full items-stretch gap-2 rounded-[var(--radius-field)] px-3 py-2",
                     placeholder: () => "m-0 text-sm leading-none text-slate-500",
                     valueContainer: () => "flex min-h-8 flex-1 flex-wrap content-center items-center gap-1.5 py-0",
                     input: () => "m-0 p-0 text-sm leading-none text-slate-100",
                     singleValue: () => "m-0 text-sm leading-none text-slate-100",
-                    multiValue: () => "flex items-center gap-1 rounded-[0.2rem] bg-sky-300/16 px-2 py-0.5 ring-1 ring-sky-200/10",
+                    multiValue: () =>
+                        "flex items-center gap-1 rounded-[0.2rem] bg-sky-300/16 px-2 py-0.5 ring-1 ring-sky-200/10",
                     multiValueLabel: () => "text-xs text-slate-100",
                     multiValueRemove: () => "cursor-pointer text-slate-100 hover:bg-transparent",
-                    menu: () => "mt-1 w-full rounded-[var(--radius-field)] border border-slate-500/38 bg-slate-900/96 shadow-xl backdrop-blur-xl",
+                    menu: () =>
+                        "mt-1 w-full rounded-[var(--radius-field)] border border-slate-500/38 bg-slate-900/96 shadow-xl backdrop-blur-xl",
                     option: ({ isFocused }) =>
-                        clsx(
-                            "cursor-pointer px-3 py-1.5 text-sm",
-                            isFocused && "bg-primary/18 text-slate-100",
-                        ),
-                    noOptionsMessage: () => "rounded-[var(--radius-field)] border border-dashed border-slate-500/38 bg-slate-900/55 px-3 py-2 text-sm text-slate-500",
-                    indicatorsContainer: () => "flex min-h-8 shrink-0 items-center justify-center self-stretch border-l border-slate-500/34 pl-2",
+                        clsx("cursor-pointer px-3 py-1.5 text-sm", isFocused && "bg-primary/18 text-slate-100"),
+                    noOptionsMessage: () =>
+                        "rounded-[var(--radius-field)] border border-dashed border-slate-500/38 bg-slate-900/55 px-3 py-2 text-sm text-slate-500",
+                    indicatorsContainer: () =>
+                        "flex min-h-8 shrink-0 items-center justify-center self-stretch border-l border-slate-500/34 pl-2",
                     clearIndicator: () => "p-1 text-slate-400 hover:text-error",
                     dropdownIndicator: ({ isFocused }) =>
                         clsx(

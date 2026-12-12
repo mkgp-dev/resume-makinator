@@ -19,10 +19,7 @@ export const normalizeTemplateSectionOrder = (value?: TemplateSectionKey[]) => {
     return [...sanitized, ...missing]
 }
 
-export const isSameTemplateSectionOrder = (
-    current: TemplateSectionKey[] | undefined,
-    next: TemplateSectionKey[]
-) => {
+export const isSameTemplateSectionOrder = (current: TemplateSectionKey[] | undefined, next: TemplateSectionKey[]) => {
     if (!current || current.length !== next.length) return false
     return current.every((key, index) => key === next[index])
 }
@@ -54,11 +51,12 @@ const normalizeSectionZone = (value: TemplateSectionKey[] | undefined, defaults:
 
 export const normalizeModernSectionZones = (
     sidebarSections?: TemplateSectionKey[],
-    mainSections?: TemplateSectionKey[]
+    mainSections?: TemplateSectionKey[],
 ) => {
     const sidebar = normalizeSectionZone(sidebarSections, TEMPLATE_SECTION_ORDER_DEFAULT)
-    const main = normalizeSectionZone(mainSections, TEMPLATE_SECTION_ORDER_DEFAULT)
-        .filter((key) => !sidebar.includes(key))
+    const main = normalizeSectionZone(mainSections, TEMPLATE_SECTION_ORDER_DEFAULT).filter(
+        (key) => !sidebar.includes(key),
+    )
     const taken = new Set<TemplateSectionKey>([...sidebar, ...main])
 
     const defaultSidebar = MODERN_SIDEBAR_SECTIONS_DEFAULT.filter((key) => !taken.has(key))
@@ -78,8 +76,5 @@ export const isSameModernSectionZones = (
     currentSidebar: TemplateSectionKey[] | undefined,
     currentMain: TemplateSectionKey[] | undefined,
     nextSidebar: TemplateSectionKey[],
-    nextMain: TemplateSectionKey[]
-) => (
-    isSameTemplateSectionOrder(currentSidebar, nextSidebar) &&
-    isSameTemplateSectionOrder(currentMain, nextMain)
-)
+    nextMain: TemplateSectionKey[],
+) => isSameTemplateSectionOrder(currentSidebar, nextSidebar) && isSameTemplateSectionOrder(currentMain, nextMain)

@@ -9,7 +9,7 @@ export default function Education() {
         <SortableList
             header="Education"
             section="education"
-            renderItem={item => <EducationForm item={item} />}
+            renderItem={(item) => <EducationForm item={item} />}
             getItemSummary={(item) => ({
                 title: item.courseDegree || "Untitled education",
                 subtitle: item.schoolName || undefined,

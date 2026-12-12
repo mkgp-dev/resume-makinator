@@ -9,13 +9,7 @@ type EditorSectionProps = {
     className?: string
 }
 
-export default function EditorSection({
-    title,
-    children,
-    action,
-    testId,
-    className,
-}: EditorSectionProps) {
+export default function EditorSection({ title, children, action, testId, className }: EditorSectionProps) {
     return (
         <section data-testid={testId} className={clsx("space-y-4", className)}>
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -26,9 +20,7 @@ export default function EditorSection({
                 {action ? <div className="w-full sm:w-auto">{action}</div> : null}
             </div>
 
-            <div className="space-y-4">
-                {children}
-            </div>
+            <div className="space-y-4">{children}</div>
         </section>
     )
 }

@@ -20,12 +20,15 @@ const loadFrom = async (record: string | null, savedApiKey: string | null = null
 const KEY = "sk_" + "A".repeat(32)
 const FILE_KEY = "sk_" + "B".repeat(32)
 
-const withApiKey = (key: string) => ({ ...fixture, configuration: { ...fixture.configuration, pollinationsApiKey: key } })
+const withApiKey = (key: string) => ({
+    ...fixture,
+    configuration: { ...fixture.configuration, pollinationsApiKey: key },
+})
 
 const sentAuthorization = async () => {
-    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(
-        new Response(JSON.stringify({ action: "chat_reply", reply: "ok" }), { status: 200 }),
-    )
+    const fetchSpy = vi
+        .spyOn(globalThis, "fetch")
+        .mockResolvedValue(new Response(JSON.stringify({ action: "chat_reply", reply: "ok" }), { status: 200 }))
     await sendChatAssistantRequest({ service: "resume", mode: "chat", model: "gemini", message: "Hi" })
     return new Headers(fetchSpy.mock.calls[0][1]?.headers).get("Authorization")
 }
@@ -134,7 +137,10 @@ describe("useResumeStore", () => {
         it("holds a save issued during the backup write until the copy is stored", async () => {
             let finishBackup = () => {}
             vi.mocked(localforage.setItem).mockImplementationOnce(
-                () => new Promise((resolve) => { finishBackup = () => resolve(undefined) })
+                () =>
+                    new Promise((resolve) => {
+                        finishBackup = () => resolve(undefined)
+                    }),
             )
             await loadFrom(unreadable)
 
@@ -229,7 +235,11 @@ describe("useResumeStore", () => {
             expect(resumeData()).toMatchSnapshot()
             expect(state.hasHydrated).toBe(true)
             expect(state.hasAcknowledgedPrivacy).toBe(true)
-            expect(lastSaved().record.state).toEqual({ ...resumeData(), schemaVersion: 4, hasAcknowledgedPrivacy: true })
+            expect(lastSaved().record.state).toEqual({
+                ...resumeData(),
+                schemaVersion: 4,
+                hasAcknowledgedPrivacy: true,
+            })
         })
     })
 

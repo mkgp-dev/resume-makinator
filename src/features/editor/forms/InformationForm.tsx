@@ -11,7 +11,7 @@ export default function InformationForm() {
                 label="Address"
                 value={details.defaultAddress}
                 placeholder="Street, State, City, Zipcode, Country"
-                onChange={event => update("defaultAddress", event.target.value)}
+                onChange={(event) => update("defaultAddress", event.target.value)}
                 isStretch={true}
             />
 
@@ -19,7 +19,7 @@ export default function InformationForm() {
                 label="Email"
                 value={details.defaultEmail}
                 placeholder="mkgpdev@gmail.com"
-                onChange={event => update("defaultEmail", event.target.value)}
+                onChange={(event) => update("defaultEmail", event.target.value)}
                 isStretch={true}
             />
 
@@ -28,15 +28,15 @@ export default function InformationForm() {
                 label="Phone number"
                 value={details.defaultPhoneNumber}
                 placeholder="639123456789"
-                onChange={event => update("defaultPhoneNumber", event.target.value)}
+                onChange={(event) => update("defaultPhoneNumber", event.target.value)}
                 isStretch={true}
             />
-            
+
             <Input
                 label="Github (Optional)"
                 value={details.socialGithub}
                 placeholder="mkgp-dev"
-                onChange={event => update("socialGithub", event.target.value)}
+                onChange={(event) => update("socialGithub", event.target.value)}
                 isStretch={true}
             />
 
@@ -44,7 +44,7 @@ export default function InformationForm() {
                 label="Linkedin (Optional)"
                 value={details.socialLinkedin}
                 placeholder="mkgp-dev"
-                onChange={event => update("socialLinkedin", event.target.value)}
+                onChange={(event) => update("socialLinkedin", event.target.value)}
                 isStretch={true}
             />
         </>

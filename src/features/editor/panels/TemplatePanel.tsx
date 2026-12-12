@@ -42,19 +42,20 @@ export default function TemplatePanel() {
     const capabilities = TEMPLATE_CAPABILITIES[activeTemplateId]
     const supportsInlineInformation = activeTemplateId === "whitepaper" || activeTemplateId === "classic"
     const inlineTemplate = supportsInlineInformation ? template[activeTemplateId] : null
-    const colorField = activeTemplateId === "modern"
-        ? {
-            label: "Accent color",
-            value: template.modern.accentColor,
-            onChange: (value: string) => amendTemplate("modern", "accentColor", value),
-        }
-        : activeTemplateId === "modern-alt"
+    const colorField =
+        activeTemplateId === "modern"
             ? {
-                label: "Banner color",
-                value: template["modern-alt"].bannerColor,
-                onChange: (value: string) => amendTemplate("modern-alt", "bannerColor", value),
-            }
-            : null
+                  label: "Accent color",
+                  value: template.modern.accentColor,
+                  onChange: (value: string) => amendTemplate("modern", "accentColor", value),
+              }
+            : activeTemplateId === "modern-alt"
+              ? {
+                    label: "Banner color",
+                    value: template["modern-alt"].bannerColor,
+                    onChange: (value: string) => amendTemplate("modern-alt", "bannerColor", value),
+                }
+              : null
 
     useEffect(() => {
         if (activeTemplateId !== config.template) {
@@ -69,7 +70,7 @@ export default function TemplatePanel() {
                     label="Select your theme"
                     value={activeTemplateId}
                     options={templates}
-                    onChange={value => updateConfig("template", value as Configuration["template"])}
+                    onChange={(value) => updateConfig("template", value as Configuration["template"])}
                 />
 
                 <div className="space-y-2">
@@ -80,7 +81,9 @@ export default function TemplatePanel() {
                                     label="Enable profile picture"
                                     isChecked={activeTemplate.enablePicture}
                                     variant="framed"
-                                    onChange={event => amendTemplate(activeTemplateId, "enablePicture", event.target.checked)}
+                                    onChange={(event) =>
+                                        amendTemplate(activeTemplateId, "enablePicture", event.target.checked)
+                                    }
                                 />
                             ) : null}
 
@@ -89,7 +92,9 @@ export default function TemplatePanel() {
                                     label="Enable bullets"
                                     isChecked={activeTemplate.bulletText}
                                     variant="framed"
-                                    onChange={event => amendTemplate(activeTemplateId, "bulletText", event.target.checked)}
+                                    onChange={(event) =>
+                                        amendTemplate(activeTemplateId, "bulletText", event.target.checked)
+                                    }
                                 />
                             ) : null}
 
@@ -98,7 +103,7 @@ export default function TemplatePanel() {
                                     label="Inline information"
                                     isChecked={inlineTemplate?.inlineInformation}
                                     variant="framed"
-                                    onChange={event => {
+                                    onChange={(event) => {
                                         if (!supportsInlineInformation) return
                                         amendTemplate(activeTemplateId, "inlineInformation", event.target.checked)
                                     }}
@@ -116,7 +121,9 @@ export default function TemplatePanel() {
                             label="Component spacing"
                             value={activeTemplate.blockSpace}
                             placeholder="12 is recommended"
-                            onChange={event => updateTemplateNumber(activeTemplateId, "blockSpace", event.target.value)}
+                            onChange={(event) =>
+                                updateTemplateNumber(activeTemplateId, "blockSpace", event.target.value)
+                            }
                             isStretch={true}
                         />
 
@@ -125,7 +132,9 @@ export default function TemplatePanel() {
                                 label="Profile picture size"
                                 value={activeTemplate.pictureSize}
                                 placeholder="100 is 1x1"
-                                onChange={event => updateTemplateNumber(activeTemplateId, "pictureSize", event.target.value)}
+                                onChange={(event) =>
+                                    updateTemplateNumber(activeTemplateId, "pictureSize", event.target.value)
+                                }
                                 isStretch={true}
                                 isDisabled={!activeTemplate.enablePicture}
                             />
@@ -133,7 +142,10 @@ export default function TemplatePanel() {
 
                         {capabilities.accentColor && colorField ? (
                             <fieldset className="fieldset">
-                                <label className="fieldset-legend text-xs font-medium uppercase tracking-[0.18em] text-slate-400" htmlFor="template-color">
+                                <label
+                                    className="fieldset-legend text-xs font-medium uppercase tracking-[0.18em] text-slate-400"
+                                    htmlFor="template-color"
+                                >
                                     {colorField.label}
                                 </label>
                                 <div className="flex flex-wrap items-center gap-3 rounded-[0.35rem] border border-slate-500/38 bg-slate-900/42 px-3 py-3">
@@ -142,11 +154,13 @@ export default function TemplatePanel() {
                                         type="color"
                                         aria-label={colorField.label}
                                         value={colorField.value}
-                                        onChange={event => colorField.onChange(event.target.value)}
+                                        onChange={(event) => colorField.onChange(event.target.value)}
                                         className="h-10 w-14 shrink-0 cursor-pointer rounded-[0.25rem] border border-slate-500/38 bg-slate-900/42 p-1"
                                     />
                                     <div className="min-w-0 flex-1">
-                                        <div className="text-[11px] uppercase tracking-[0.18em] text-slate-400">Selected</div>
+                                        <div className="text-[11px] uppercase tracking-[0.18em] text-slate-400">
+                                            Selected
+                                        </div>
                                         <div className="font-mono text-sm text-slate-100">{colorField.value}</div>
                                     </div>
                                     <div
@@ -160,7 +174,6 @@ export default function TemplatePanel() {
                     </div>
                 )}
             </div>
-
         </div>
     )
 }

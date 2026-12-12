@@ -4,7 +4,7 @@ import { useCommonHook } from "@/features/editor/hooks/useCommon"
 
 export function useExperienceHook() {
     const { add, modify } = useCommonHook()
-    const refresh = useInterfaceStore(state => state.updateItem)
+    const refresh = useInterfaceStore((state) => state.updateItem)
 
     const newWork = () => {
         const id = nanoid()

@@ -16,7 +16,7 @@ export default function CertificateForm({ item }: CertificateFormProps) {
                 label="Name"
                 value={item.certificateName}
                 placeholder="CS50x: Introduction to Computer Science"
-                onChange={event => modify("certificates", item.id, { certificateName: event.target.value })}
+                onChange={(event) => modify("certificates", item.id, { certificateName: event.target.value })}
                 isStretch={true}
             />
 
@@ -25,7 +25,7 @@ export default function CertificateForm({ item }: CertificateFormProps) {
                     label="Institution"
                     value={item.certificateIssuer}
                     placeholder="Harvard University"
-                    onChange={event => modify("certificates", item.id, { certificateIssuer: event.target.value })}
+                    onChange={(event) => modify("certificates", item.id, { certificateIssuer: event.target.value })}
                     isStretch={true}
                 />
 
@@ -33,7 +33,7 @@ export default function CertificateForm({ item }: CertificateFormProps) {
                     label="Year issued"
                     value={item.yearIssued}
                     placeholder="January 2025"
-                    onChange={event => modify("certificates", item.id, { yearIssued: event.target.value })}
+                    onChange={(event) => modify("certificates", item.id, { yearIssued: event.target.value })}
                     isStretch={true}
                 />
             </div>
@@ -44,7 +44,9 @@ export default function CertificateForm({ item }: CertificateFormProps) {
                     rows={4}
                     value={item.certificateDescription}
                     placeholder="Completed coursework in algorithms, data structures, and programming in C, Python, and SQL."
-                    onChange={event => modify("certificates", item.id, { certificateDescription: event.target.value })}
+                    onChange={(event) =>
+                        modify("certificates", item.id, { certificateDescription: event.target.value })
+                    }
                     isStretch={true}
                 />
             </div>

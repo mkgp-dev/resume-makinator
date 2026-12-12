@@ -60,17 +60,24 @@ export default function Experience({ items, variant, baseFontSize }: ExperienceP
     })
 
     return items.map((item, index) => (
-        <View key={item.id} style={index === items.length - 1 ? [styles.container, styles.lastChild] : styles.container}>
+        <View
+            key={item.id}
+            style={index === items.length - 1 ? [styles.container, styles.lastChild] : styles.container}
+        >
             <View style={styles.header}>
                 <Text style={styles.title}>{item.jobTitle}</Text>
-                <Text style={styles.subheader}>{item.startYear} - {item.endYear}</Text>
+                <Text style={styles.subheader}>
+                    {item.startYear} - {item.endYear}
+                </Text>
             </View>
-            {item.companyName ? <Text style={isClassic ? styles.company : styles.subheader}>{item.companyName}</Text> : null}
+            {item.companyName ? (
+                <Text style={isClassic ? styles.company : styles.subheader}>{item.companyName}</Text>
+            ) : null}
             {item.bulletType ? (
                 <View style={styles.list}>
                     {item.bulletSummary
-                        .filter(line => line.trim().length > 0)
-                        .map((line, lineIndex) => (
+                        .filter((line) => line.trim().length > 0)
+                        .map((line, lineIndex) =>
                             isClassic ? (
                                 <View key={lineIndex} style={styles.listItem}>
                                     <Dot style={styles.dot} />
@@ -81,8 +88,8 @@ export default function Experience({ items, variant, baseFontSize }: ExperienceP
                                     <Text style={styles.bullet}>•</Text>
                                     <Text style={styles.listText}>{line}</Text>
                                 </View>
-                            )
-                        ))}
+                            ),
+                        )}
                 </View>
             ) : (
                 <Text>{item.briefSummary}</Text>

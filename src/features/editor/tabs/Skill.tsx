@@ -15,21 +15,20 @@ export default function Skill() {
                     mode="softskill"
                     value={common}
                     placeholder="Leadership, Teamwork, Management"
-                    onChange={softskill => update(softskill)}
+                    onChange={(softskill) => update(softskill)}
                 />
             </EditorSection>
 
             <SortableList
                 header="Developer"
                 section="coreSkills"
-                renderItem={item => <SkillForm item={item} />}
+                renderItem={(item) => <SkillForm item={item} />}
                 getItemSummary={(item) => ({
                     title: item.devLanguage || "Untitled core skill",
                     subtitle: item.devFramework.length > 0 ? item.devFramework.join(", ") : undefined,
                 })}
                 onClick={newCore}
             />
-
         </div>
     )
 }

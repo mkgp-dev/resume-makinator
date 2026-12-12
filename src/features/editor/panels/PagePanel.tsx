@@ -29,14 +29,14 @@ export default function PagePanel() {
                     label="Paper size"
                     value={config.pageSize}
                     options={pageSize}
-                    onChange={value => updateConfig("pageSize", value as Configuration["pageSize"])}
+                    onChange={(value) => updateConfig("pageSize", value as Configuration["pageSize"])}
                 />
 
                 <Select
                     label="Font style"
                     value={config.fontStyle}
                     options={fontStyle}
-                    onChange={value => updateConfig("fontStyle", value as Configuration["fontStyle"])}
+                    onChange={(value) => updateConfig("fontStyle", value as Configuration["fontStyle"])}
                 />
 
                 <Input
@@ -44,7 +44,7 @@ export default function PagePanel() {
                     label="Font size"
                     value={config.fontSize}
                     placeholder="11 is recommended"
-                    onChange={event => updateNumberConfig("fontSize", event.target.value)}
+                    onChange={(event) => updateNumberConfig("fontSize", event.target.value)}
                     isStretch={true}
                 />
             </div>

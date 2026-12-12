@@ -33,9 +33,7 @@ export const MAX_IMPORT_SIZE_BYTES = 5 * 1024 * 1024
 export const MAX_PROFILE_PICTURE_CHARS = 3 * 1024 * 1024
 
 export const isJsonFile = (file: File) =>
-    file.type === "application/json" ||
-    file.type === "text/json" ||
-    file.name.toLowerCase().endsWith(".json")
+    file.type === "application/json" || file.type === "text/json" || file.name.toLowerCase().endsWith(".json")
 
 const isPlainObject = (value: unknown): value is UnknownRecord =>
     typeof value === "object" && value !== null && !Array.isArray(value)
@@ -46,8 +44,7 @@ const isStringArray = (value: unknown): value is string[] => Array.isArray(value
 const hasKeys = (value: UnknownRecord, keys: string[]) => keys.every((key) => hasOwn(value, key))
 const isProfilePicture = (value: unknown): value is string =>
     isString(value) && value.length <= MAX_PROFILE_PICTURE_CHARS && (!value || value.startsWith("data:image/"))
-const isHexColor = (value: unknown): value is string =>
-    isString(value) && /^#[0-9A-Fa-f]{6}$/.test(value)
+const isHexColor = (value: unknown): value is string => isString(value) && /^#[0-9A-Fa-f]{6}$/.test(value)
 const isSectionKey = (value: unknown): value is TemplateSectionKey =>
     TEMPLATE_SECTION_ORDER_DEFAULT.some((key) => key === value)
 const toString = (value: unknown, fallback = "") => (isString(value) ? value : fallback)
@@ -61,7 +58,10 @@ const toHexColor = (value: unknown) => (isHexColor(value) ? value : undefined)
 const toSectionOrder = (value: unknown) => (Array.isArray(value) && value.every(isSectionKey) ? value : undefined)
 const toSectionList = (value: unknown) => (Array.isArray(value) ? value.filter(isSectionKey) : undefined)
 const toTemplateId = (value: unknown) => (isString(value) && isTemplateId(value) ? value : undefined)
-const oneOf = <T>(options: readonly T[]) => (value: unknown) => options.find((option) => option === value)
+const oneOf =
+    <T>(options: readonly T[]) =>
+    (value: unknown) =>
+        options.find((option) => option === value)
 const toFontStyle = oneOf<FontStyle>(["Lora", "Playfair-Display", "Helvetica", "Montserrat"])
 const toKnownPageSize = oneOf<PageSize>(["A4", "LETTER"])
 const toPageSize = (value: unknown) => (value === "Letter" ? "LETTER" : toKnownPageSize(value))
@@ -87,7 +87,8 @@ const readList = <T>(value: unknown, read: (item: unknown) => T | null): T[] | n
 
 type ReadSetting = <T>(key: string, parse: (value: unknown) => T | undefined, fallback: T, label: string) => T
 
-const settingReader = (source: UnknownRecord, onReplace: ReportReplaced): ReadSetting =>
+const settingReader =
+    (source: UnknownRecord, onReplace: ReportReplaced): ReadSetting =>
     (key, parse, fallback, label) => {
         if (!hasOwn(source, key)) return fallback
         const parsed = parse(source[key])
@@ -125,7 +126,7 @@ const templateSettingReader = (value: unknown, id: TemplateId, onReplace: Report
 const readSharedTemplate = (
     value: unknown,
     id: "whitepaper" | "classic",
-    onReplace: ReportReplaced
+    onReplace: ReportReplaced,
 ): SharedTemplateConfig => {
     const defaults = DEFAULT_TEMPLATE_CONFIG[id]
     const read = templateSettingReader(value, id, onReplace)
@@ -295,10 +296,7 @@ const normalizeProjectItem = (value: unknown): ProjectItem | null => {
     }
 }
 
-export const validateImportData = (
-    data: unknown,
-    onReplace: ReportReplaced = () => {}
-): ResumeImportData | null => {
+export const validateImportData = (data: unknown, onReplace: ReportReplaced = () => {}): ResumeImportData | null => {
     if (!isPlainObject(data)) return null
     if (!hasKeys(data, REQUIRED_DATA_KEYS)) return null
     if (data.activePage !== undefined && (!isString(data.activePage) || !isActivePage(data.activePage))) return null
@@ -314,9 +312,18 @@ export const validateImportData = (
     const achievements = readList(data.achievements, (item) => readRecord(item, ACHIEVEMENT_FIELDS))
     const enableInRender = normalizeRenderConfig(data.enableInRender)
     if (
-        !personalDetails || !education || !references || !softSkills || !coreSkills ||
-        !workExperiences || !personalProjects || !certificates || !achievements || !enableInRender
-    ) return null
+        !personalDetails ||
+        !education ||
+        !references ||
+        !softSkills ||
+        !coreSkills ||
+        !workExperiences ||
+        !personalProjects ||
+        !certificates ||
+        !achievements ||
+        !enableInRender
+    )
+        return null
 
     const configuration = readConfiguration(data.configuration, onReplace)
     if (!configuration) return null

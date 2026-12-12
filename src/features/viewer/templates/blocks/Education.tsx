@@ -35,12 +35,19 @@ export default function Education({ items, variant }: EducationProps) {
     })
 
     return items.map((item, index) => (
-        <View key={item.id} style={index === items.length - 1 ? [styles.container, styles.lastChild] : styles.container}>
+        <View
+            key={item.id}
+            style={index === items.length - 1 ? [styles.container, styles.lastChild] : styles.container}
+        >
             <View style={styles.header}>
                 <Text style={styles.title}>{item.courseDegree}</Text>
-                <Text style={styles.subheader}>{item.startYear} - {item.endYear}</Text>
+                <Text style={styles.subheader}>
+                    {item.startYear} - {item.endYear}
+                </Text>
             </View>
-            {item.schoolName ? <Text style={isClassic ? styles.school : styles.subheader}>{item.schoolName}</Text> : null}
+            {item.schoolName ? (
+                <Text style={isClassic ? styles.school : styles.subheader}>{item.schoolName}</Text>
+            ) : null}
         </View>
     ))
 }

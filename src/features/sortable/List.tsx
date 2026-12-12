@@ -30,39 +30,46 @@ export default function SortableList<K extends ItemSectionKey>({
     section,
     renderItem,
     getItemSummary,
-    onClick
+    onClick,
 }: SortableListProps<K>) {
     const { id, items, remove, handleDrag } = useSortHook({ section })
-    const sensors = useSensors(useSensor(PointerSensor, {
-        activationConstraint: {
-            distance: 8,
-        },
-    }))
+    const sensors = useSensors(
+        useSensor(PointerSensor, {
+            activationConstraint: {
+                distance: 8,
+            },
+        }),
+    )
     const [activeId, setActiveId] = useState<UniqueIdentifier | null>(null)
     const [overId, setOverId] = useState<UniqueIdentifier | null>(null)
     const [expandedId, setExpandedId] = useState<UniqueIdentifier | null>(null)
     const sortableListRef = useRef<HTMLDivElement | null>(null)
-    const sortableItems: UniqueIdentifier[] = items.map(item => item.id)
+    const sortableItems: UniqueIdentifier[] = items.map((item) => item.id)
     const activeIndex = activeId ? sortableItems.indexOf(activeId) : -1
-    const restrictToSortableListTop = useMemo<Modifier>(() => ({ draggingNodeRect, transform }) => {
-        const sortableListRect = sortableListRef.current?.getBoundingClientRect()
+    const restrictToSortableListTop = useMemo<Modifier>(
+        () =>
+            ({ draggingNodeRect, transform }) => {
+                const sortableListRect = sortableListRef.current?.getBoundingClientRect()
 
-        if (!draggingNodeRect || !sortableListRect) {
-            return transform
-        }
+                if (!draggingNodeRect || !sortableListRect) {
+                    return transform
+                }
 
-        const minY = sortableListRect.top - draggingNodeRect.top
+                const minY = sortableListRect.top - draggingNodeRect.top
 
-        return {
-            ...transform,
-            y: Math.max(transform.y, minY),
-        }
-    }, [])
-    const resolvedExpandedId = expandedId !== null && sortableItems.includes(expandedId)
+                return {
+                    ...transform,
+                    y: Math.max(transform.y, minY),
+                }
+            },
+        [],
+    )
+    const resolvedExpandedId =
+        expandedId !== null && sortableItems.includes(expandedId)
             ? expandedId
             : sortableItems.length === 1
-                ? sortableItems[0]
-                : null
+              ? sortableItems[0]
+              : null
 
     const handleAddItem = () => {
         onClick()
@@ -123,13 +130,18 @@ export default function SortableList<K extends ItemSectionKey>({
                                     isExpanded={resolvedExpandedId === item.id}
                                     isDragging={activeId === item.id}
                                     dropPosition={
-                                        activeId !== null && overId === item.id && activeId !== item.id && activeIndex !== -1
+                                        activeId !== null &&
+                                        overId === item.id &&
+                                        activeId !== item.id &&
+                                        activeIndex !== -1
                                             ? activeIndex < index
                                                 ? "after"
                                                 : "before"
                                             : null
                                     }
-                                    onToggleExpand={() => setExpandedId(current => current === item.id ? null : item.id)}
+                                    onToggleExpand={() =>
+                                        setExpandedId((current) => (current === item.id ? null : item.id))
+                                    }
                                     onDelete={() => remove(section, item.id)}
                                     isFadeIn={item.id === id}
                                 >

@@ -53,7 +53,9 @@ export function SortableSummaryHeader({
             <div className="min-w-0 flex-1">
                 <div className="truncate font-manrope text-sm font-semibold text-inherit">{summary.title}</div>
                 {summary.subtitle ? (
-                    <div className="truncate pt-0.5 text-xs uppercase tracking-[0.08em] text-slate-400">{summary.subtitle}</div>
+                    <div className="truncate pt-0.5 text-xs uppercase tracking-[0.08em] text-slate-400">
+                        {summary.subtitle}
+                    </div>
                 ) : null}
             </div>
         </button>
@@ -168,7 +170,6 @@ export default function SortableItem({
                     {children}
                 </div>
             ) : null}
-
         </div>
     )
 }

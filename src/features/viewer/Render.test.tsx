@@ -6,12 +6,12 @@ import { TEMPLATE_REGISTRY } from "@/features/viewer/templates"
 import { validateImportData } from "@/entities/resume/validation/import"
 
 const fixtures = Object.values(
-    import.meta.glob<unknown>("/test/fixtures/*.json", { eager: true, import: "default" })
+    import.meta.glob<unknown>("/test/fixtures/*.json", { eager: true, import: "default" }),
 ).map((fixture) => validateImportData(fixture))
 
 describe.each(Object.keys(TEMPLATE_REGISTRY))("the %s template", (templateId) => {
     it("renders its fixture to a non-empty PDF", async () => {
-        const data = fixtures.find(fixture => fixture?.configuration.template === templateId)
+        const data = fixtures.find((fixture) => fixture?.configuration.template === templateId)
         if (!data) throw new Error(`no fixture in test/fixtures uses the ${templateId} template`)
 
         const blob = await pdf(<Render data={data} />).toBlob()

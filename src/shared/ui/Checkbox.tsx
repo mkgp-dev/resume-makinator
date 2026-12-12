@@ -8,12 +8,7 @@ type CheckboxProps = {
     variant?: "inline" | "framed"
 }
 
-export default function Checkbox({
-    label,
-    isChecked,
-    onChange,
-    variant = "inline",
-}: CheckboxProps) {
+export default function Checkbox({ label, isChecked, onChange, variant = "inline" }: CheckboxProps) {
     const isFramed = variant === "framed"
 
     return (

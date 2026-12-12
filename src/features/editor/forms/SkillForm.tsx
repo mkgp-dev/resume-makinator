@@ -16,7 +16,7 @@ export default function SkillForm({ item }: SkillFormProps) {
                 mode="devLanguage"
                 value={item.devLanguage}
                 placeholder="JavaScript"
-                onChange={value => modify("coreSkills", item.id, { devLanguage: value })}
+                onChange={(value) => modify("coreSkills", item.id, { devLanguage: value })}
                 allowMultiple={false}
             />
 
@@ -26,7 +26,7 @@ export default function SkillForm({ item }: SkillFormProps) {
                     mode="framework"
                     value={item.devFramework}
                     placeholder="Webpack, React, Node.js, Express"
-                    onChange={value => modify("coreSkills", item.id, { devFramework: value })}
+                    onChange={(value) => modify("coreSkills", item.id, { devFramework: value })}
                 />
             </div>
         </div>

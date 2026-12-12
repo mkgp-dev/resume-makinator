@@ -9,7 +9,7 @@ export default function Project() {
         <SortableList
             header="Personal Project"
             section="personalProjects"
-            renderItem={item => <ProjectForm item={item} />}
+            renderItem={(item) => <ProjectForm item={item} />}
             getItemSummary={(item) => ({
                 title: item.projectName || "Untitled project",
                 subtitle: item.projectSubtitle || undefined,

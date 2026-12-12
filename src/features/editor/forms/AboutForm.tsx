@@ -14,7 +14,7 @@ export default function AboutForm() {
                 label="Name"
                 value={details.fullName}
                 placeholder="Mark Kenneth Pelayo"
-                onChange={event => update("fullName", event.target.value)}
+                onChange={(event) => update("fullName", event.target.value)}
                 isStretch={true}
             />
 
@@ -22,7 +22,7 @@ export default function AboutForm() {
                 label="Position (Optional)"
                 value={details.jobTitle}
                 placeholder="Web Developer"
-                onChange={event => update("jobTitle", event.target.value)}
+                onChange={(event) => update("jobTitle", event.target.value)}
                 isStretch={true}
             />
 
@@ -31,28 +31,31 @@ export default function AboutForm() {
                 mode="language"
                 value={details.knownLanguages}
                 placeholder="Tagalog, English"
-                onChange={value => update("knownLanguages", value)}
+                onChange={(value) => update("knownLanguages", value)}
             />
 
             <Textarea
                 label="Summary"
                 value={details.summary}
                 placeholder="Tell me something about yourself"
-                onChange={event => update("summary", event.target.value)}
+                onChange={(event) => update("summary", event.target.value)}
                 isStretch={true}
             />
-            
-            <Input
-                label="Profile picture"
-                type="file"
-                accept="image"
-                onChange={handleImage}
-                isStretch={true}
-            />
+
+            <Input label="Profile picture" type="file" accept="image" onChange={handleImage} isStretch={true} />
             {details.profilePicture ? (
-                <Alert text="You have uploaded your profile picture" icon={<CheckCircleIcon className="size-6" />} variant="success" isSoft={true} />
+                <Alert
+                    text="You have uploaded your profile picture"
+                    icon={<CheckCircleIcon className="size-6" />}
+                    variant="success"
+                    isSoft={true}
+                />
             ) : (
-                <Alert text="You have not yet uploaded your profile picture" icon={<XCircleIcon className="size-6" />} isSoft={true} />
+                <Alert
+                    text="You have not yet uploaded your profile picture"
+                    icon={<XCircleIcon className="size-6" />}
+                    isSoft={true}
+                />
             )}
         </>
     )

@@ -1,14 +1,19 @@
-import { DndContext, MouseSensor, closestCenter, pointerWithin, useDroppable, useSensor, useSensors } from "@dnd-kit/core"
+import {
+    DndContext,
+    MouseSensor,
+    closestCenter,
+    pointerWithin,
+    useDroppable,
+    useSensor,
+    useSensors,
+} from "@dnd-kit/core"
 import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable"
 import { CSS } from "@dnd-kit/utilities"
 import { ArrowLeftIcon, ArrowRightIcon, Bars3Icon } from "@heroicons/react/24/outline"
 import clsx from "clsx"
 import { useEffect, useState } from "react"
 import { TEMPLATE_SECTION_LABELS } from "@/entities/resume/constants/templateSections"
-import {
-    isSameModernSectionZones,
-    normalizeModernSectionZones,
-} from "@/entities/resume/lib/templateSections"
+import { isSameModernSectionZones, normalizeModernSectionZones } from "@/entities/resume/lib/templateSections"
 import { useConfigurationHook } from "@/features/editor/hooks/useConfiguration"
 import { useResumeStore } from "@/entities/resume/store/useResumeStore"
 import type { DragEndEvent, DragOverEvent, UniqueIdentifier } from "@dnd-kit/core"
@@ -48,14 +53,7 @@ const updateModernZones = (nextZones: SectionZones) => {
 }
 
 function SortableSectionItem({ id, container, onMove }: SortableSectionItemProps) {
-    const {
-        attributes,
-        listeners,
-        setNodeRef,
-        transform,
-        transition,
-        isDragging,
-    } = useSortable({
+    const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
         id,
         data: { container },
     })
@@ -118,7 +116,10 @@ function SectionColumn({ container, label, items, onMove }: SectionColumnProps) 
             <div
                 ref={setNodeRef}
                 data-testid={`modern-${container}-sections`}
-                className={clsx("space-y-2 rounded-[0.35rem] border border-slate-500/34 bg-slate-900/28 p-2", isOver && "bg-slate-800/56")}
+                className={clsx(
+                    "space-y-2 rounded-[0.35rem] border border-slate-500/34 bg-slate-900/28 p-2",
+                    isOver && "bg-slate-800/56",
+                )}
             >
                 <SortableContext items={items} strategy={verticalListSortingStrategy}>
                     <div className="space-y-2">
@@ -135,20 +136,19 @@ function SectionColumn({ container, label, items, onMove }: SectionColumnProps) 
 export default function ModernSectionLayout() {
     const { template } = useConfigurationHook()
     const sensors = useSensors(useSensor(MouseSensor))
-    const normalizedZones = normalizeModernSectionZones(
-        template.modern.sidebarSections,
-        template.modern.mainSections,
-    )
+    const normalizedZones = normalizeModernSectionZones(template.modern.sidebarSections, template.modern.mainSections)
     const [draftZones, setDraftZones] = useState<SectionZones | null>(null)
     const zones = draftZones ?? normalizedZones
 
     useEffect(() => {
-        if (!isSameModernSectionZones(
-            template.modern.sidebarSections,
-            template.modern.mainSections,
-            normalizedZones.sidebar,
-            normalizedZones.main,
-        )) {
+        if (
+            !isSameModernSectionZones(
+                template.modern.sidebarSections,
+                template.modern.mainSections,
+                normalizedZones.sidebar,
+                normalizedZones.main,
+            )
+        ) {
             updateModernZones(normalizedZones)
         }
     }, [template.modern.sidebarSections, template.modern.mainSections, normalizedZones])
@@ -175,9 +175,8 @@ export default function ModernSectionLayout() {
 
         sourceItems.splice(sourceIndex, 1)
 
-        const targetIndex = overId === overContainer
-            ? targetItems.length
-            : targetItems.indexOf(overId as TemplateSectionKey)
+        const targetIndex =
+            overId === overContainer ? targetItems.length : targetItems.indexOf(overId as TemplateSectionKey)
 
         if (targetIndex === -1) {
             targetItems.push(activeId)
@@ -213,13 +212,7 @@ export default function ModernSectionLayout() {
         if (!activeContainer || !overContainer) return
         if (activeContainer === overContainer) return
 
-        setDraftZones(moveBetweenContainers(
-            zones,
-            activeId,
-            activeContainer,
-            overContainer,
-            over.id,
-        ))
+        setDraftZones(moveBetweenContainers(zones, activeId, activeContainer, overContainer, over.id))
     }
 
     const handleDragEnd = ({ active, over }: DragEndEvent) => {
@@ -243,9 +236,7 @@ export default function ModernSectionLayout() {
         if (activeContainer === overContainer) {
             const items = currentZones[activeContainer]
             const oldIndex = items.indexOf(activeId)
-            const newIndex = over.id === overContainer
-                ? items.length - 1
-                : items.indexOf(over.id as TemplateSectionKey)
+            const newIndex = over.id === overContainer ? items.length - 1 : items.indexOf(over.id as TemplateSectionKey)
 
             if (oldIndex !== -1 && newIndex !== -1 && oldIndex !== newIndex) {
                 nextZones = {
@@ -254,13 +245,7 @@ export default function ModernSectionLayout() {
                 }
             }
         } else {
-            nextZones = moveBetweenContainers(
-                currentZones,
-                activeId,
-                activeContainer,
-                overContainer,
-                over.id,
-            )
+            nextZones = moveBetweenContainers(currentZones, activeId, activeContainer, overContainer, over.id)
         }
 
         persistZones(nextZones)
@@ -268,8 +253,13 @@ export default function ModernSectionLayout() {
     }
 
     return (
-        <fieldset className="fieldset rounded-[0.35rem] border border-slate-500/38 bg-slate-900/20 p-3 md:h-full" aria-label="Section layout">
-            <legend className="fieldset-legend text-xs font-medium uppercase tracking-[0.18em] text-slate-400">Section layout</legend>
+        <fieldset
+            className="fieldset rounded-[0.35rem] border border-slate-500/38 bg-slate-900/20 p-3 md:h-full"
+            aria-label="Section layout"
+        >
+            <legend className="fieldset-legend text-xs font-medium uppercase tracking-[0.18em] text-slate-400">
+                Section layout
+            </legend>
             <span className="text-xs text-slate-400">
                 Drag sections between the sidebar and the main content area, or use the move action inside each row.
             </span>
@@ -285,8 +275,18 @@ export default function ModernSectionLayout() {
                 onDragCancel={() => setDraftZones(null)}
             >
                 <div className="mt-2 space-y-3">
-                    <SectionColumn container="sidebar" label="Sidebar sections" items={zones.sidebar} onMove={moveSection} />
-                    <SectionColumn container="main" label="Main content sections" items={zones.main} onMove={moveSection} />
+                    <SectionColumn
+                        container="sidebar"
+                        label="Sidebar sections"
+                        items={zones.sidebar}
+                        onMove={moveSection}
+                    />
+                    <SectionColumn
+                        container="main"
+                        label="Main content sections"
+                        items={zones.main}
+                        onMove={moveSection}
+                    />
                 </div>
             </DndContext>
         </fieldset>

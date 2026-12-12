@@ -10,12 +10,7 @@ type AlertProps = {
     isSoft?: boolean
 }
 
-export default function Alert({
-    text,
-    icon,
-    variant = "info",
-    isSoft = false,
-}: AlertProps) {
+export default function Alert({ text, icon, variant = "info", isSoft = false }: AlertProps) {
     const styles = {
         info: "alert-info",
         success: "alert-success",

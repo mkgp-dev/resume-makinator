@@ -1,8 +1,4 @@
-import {
-    ArrowRightCircleIcon,
-    PencilSquareIcon,
-    RectangleStackIcon,
-} from "@heroicons/react/24/outline"
+import { ArrowRightCircleIcon, PencilSquareIcon, RectangleStackIcon } from "@heroicons/react/24/outline"
 import { useDefaultHook } from "@/features/editor/hooks/useDefault"
 
 const proofCards = [
@@ -24,10 +20,16 @@ export default function Default() {
     const { buttonStart } = useDefaultHook()
 
     return (
-        <main data-testid="landing-shell" className="landing-shell overflow-x-hidden px-4 py-4 sm:px-6 sm:py-5 lg:h-dvh lg:px-8 lg:py-6">
+        <main
+            data-testid="landing-shell"
+            className="landing-shell overflow-x-hidden px-4 py-4 sm:px-6 sm:py-5 lg:h-dvh lg:px-8 lg:py-6"
+        >
             <div className="mx-auto flex min-h-[calc(100dvh-2rem)] w-full max-w-[1380px] flex-col justify-center lg:h-[calc(100dvh-3rem)] lg:min-h-0">
                 <section className="landing-hero-grid flex-1 lg:pb-8">
-                    <div data-testid="landing-hero-copy" className="landing-rise-in flex max-w-3xl flex-col items-start">
+                    <div
+                        data-testid="landing-hero-copy"
+                        className="landing-rise-in flex max-w-3xl flex-col items-start"
+                    >
                         <h1
                             id="landing-title"
                             className="max-w-4xl font-manrope text-5xl font-semibold leading-[0.98] text-slate-50 sm:text-7xl lg:text-[6.4rem]"
@@ -65,14 +67,14 @@ export default function Default() {
                         </div>
                     </div>
 
-                    <div data-testid="landing-hero-visual" className="landing-rise-in-delay flex w-full justify-center lg:justify-end">
+                    <div
+                        data-testid="landing-hero-visual"
+                        className="landing-rise-in-delay flex w-full justify-center lg:justify-end"
+                    >
                         <div className="landing-hero-visual w-full max-w-[24rem] sm:max-w-[32rem] lg:max-w-[34rem]">
                             <div className="landing-hero-glow" aria-hidden="true" />
 
-                            <div
-                                data-testid="landing-proof-grid"
-                                className="grid gap-3"
-                            >
+                            <div data-testid="landing-proof-grid" className="grid gap-3">
                                 {proofCards.map(({ title, description, eyebrow, icon: Icon }) => (
                                     <article
                                         key={title}
@@ -90,9 +92,7 @@ export default function Default() {
                                         <h2 className="mt-4 font-manrope text-base font-semibold leading-6 text-slate-50 sm:text-lg">
                                             {title}
                                         </h2>
-                                        <p className="mt-2 text-sm leading-6 text-slate-400">
-                                            {description}
-                                        </p>
+                                        <p className="mt-2 text-sm leading-6 text-slate-400">{description}</p>
                                     </article>
                                 ))}
                             </div>

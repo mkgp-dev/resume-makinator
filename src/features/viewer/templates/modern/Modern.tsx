@@ -5,10 +5,7 @@ import Phone from "@/features/viewer/components/icons/Phone"
 import Github from "@/features/viewer/components/icons/Github"
 import Linkedin from "@/features/viewer/components/icons/Linkedin"
 import { createTemplateSections } from "@/features/viewer/templates/blocks/createSections"
-import type {
-    ModernTemplateConfig,
-    ResumePreviewData,
-} from "@/entities/resume/types"
+import type { ModernTemplateConfig, ResumePreviewData } from "@/entities/resume/types"
 import type { ReactElement, ReactNode } from "react"
 
 type ModernProps = {
@@ -30,7 +27,7 @@ const getContrastTextColor = (hex: string) => {
     const red = Number.parseInt(normalized.slice(0, 2), 16)
     const green = Number.parseInt(normalized.slice(2, 4), 16)
     const blue = Number.parseInt(normalized.slice(4, 6), 16)
-    const luminance = (0.299 * red) + (0.587 * green) + (0.114 * blue)
+    const luminance = 0.299 * red + 0.587 * green + 0.114 * blue
 
     return luminance > 160 ? "#111827" : "#FFFFFF"
 }
@@ -179,19 +176,19 @@ function ModernIdentityBlock({
         data.defaultPhoneNumber ? { key: "phone", icon: <Phone />, text: `+${data.defaultPhoneNumber}` } : null,
         data.socialGithub
             ? {
-                key: "github",
-                icon: <Github />,
-                text: data.socialGithub,
-                href: `https://github.com/${data.socialGithub}`,
-            }
+                  key: "github",
+                  icon: <Github />,
+                  text: data.socialGithub,
+                  href: `https://github.com/${data.socialGithub}`,
+              }
             : null,
         data.socialLinkedin
             ? {
-                key: "linkedin",
-                icon: <Linkedin />,
-                text: data.socialLinkedin,
-                href: `https://www.linkedin.com/in/${data.socialLinkedin}`,
-            }
+                  key: "linkedin",
+                  icon: <Linkedin />,
+                  text: data.socialLinkedin,
+                  href: `https://www.linkedin.com/in/${data.socialLinkedin}`,
+              }
             : null,
     ].filter((item): item is ContactItem => Boolean(item))
 
@@ -297,7 +294,11 @@ export default function Modern({ data }: ModernProps) {
     return (
         <View style={styles.page}>
             <View style={styles.sidebar}>
-                <ModernIdentityBlock data={data.personalDetails} config={templateConfig} accentColor={templateConfig.accentColor} />
+                <ModernIdentityBlock
+                    data={data.personalDetails}
+                    config={templateConfig}
+                    accentColor={templateConfig.accentColor}
+                />
 
                 {sidebarSections.map((section) => (
                     <ModernSidebarSection

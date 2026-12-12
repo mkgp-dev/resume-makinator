@@ -5,7 +5,9 @@ labels: enhancement, template request
 ---
 
 ## Template Style
+
 Describe the kind of template you’d like:
+
 - Minimal / modern / creative / corporate / ATS-friendly, etc.
 
 ## Use Case
