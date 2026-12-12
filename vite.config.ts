@@ -10,4 +10,7 @@ export default defineConfig({
             "@": fileURLToPath(new URL("./src", import.meta.url)),
         },
     },
+    build: {
+        assetsInlineLimit: (filePath) => (filePath.endsWith(".woff2") ? false : undefined),
+    },
 })

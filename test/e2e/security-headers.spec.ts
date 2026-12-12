@@ -76,7 +76,9 @@ test.describe("security headers", () => {
                     const src = await frame.getAttribute("src")
                     if (!src?.startsWith("blob:")) return ""
                     return page.evaluate(async (url) => {
-                        const bytes = new Uint8Array(await (await fetch(url)).arrayBuffer())
+                        const response = await fetch(url).catch(() => null)
+                        if (!response) return ""
+                        const bytes = new Uint8Array(await response.arrayBuffer())
                         return Array.from(bytes, (byte) => String.fromCharCode(byte)).join("")
                     }, src.split("#")[0])
                 },

@@ -9,7 +9,6 @@ import Footer from "@/widgets/layout/Footer"
 import { useInterfaceStore } from "@/shared/store/useInterfaceStore"
 import type { PageId } from "@/shared/lib/navigation"
 import "@/app/mantine.css"
-import "@/app/fonts.css"
 
 const Preview = lazy(() => import("@/features/viewer/Preview"))
 
