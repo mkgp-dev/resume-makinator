@@ -19,7 +19,6 @@ const SECTION_ORDER = [
 ]
 
 const TODAYS_DEFAULTS = {
-    activePage: "",
     personalDetails: {
         fullName: "",
         jobTitle: "",

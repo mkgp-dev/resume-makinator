@@ -1,4 +1,3 @@
-import { usePageHook } from "@/features/editor/hooks/usePage"
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react"
 import { ExclamationTriangleIcon } from "@heroicons/react/24/outline"
 import Tab from "@/widgets/layout/Tab"
@@ -10,6 +9,8 @@ import PrivacyModal from "@/widgets/modals/Privacy"
 import Footer from "@/widgets/layout/Footer"
 import { useInterfaceStore } from "@/shared/store/useInterfaceStore"
 import { getDocumentTitle } from "@/app/seo"
+import { useActivePage } from "@/shared/lib/navigation"
+import { useResumeStore } from "@/entities/resume/store/useResumeStore"
 
 const Preview = lazy(() => import("@/features/viewer/Preview"))
 
@@ -23,7 +24,8 @@ const downloadUnreadableRecord = (record: string) => {
 }
 
 export default function App() {
-    const { page, hasHydrated } = usePageHook()
+    const page = useActivePage()
+    const hasHydrated = useResumeStore((state) => state.hasHydrated)
     const hydrateNotice = useInterfaceStore((state) => state.hydrateNotice)
     const unreadableRecord = useInterfaceStore((state) => state.unreadableRecord)
     const setHydrateNotice = useInterfaceStore((state) => state.setHydrateNotice)

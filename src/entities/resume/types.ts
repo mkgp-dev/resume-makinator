@@ -1,5 +1,3 @@
-import type { ActivePage } from "@/shared/lib/navigation"
-
 export type TemplateId = "whitepaper" | "classic" | "modern" | "modern-alt"
 
 export type PageSize = "A4" | "LETTER"
@@ -167,7 +165,6 @@ export type SectionItemMap = {
 export type ItemSectionKey = keyof SectionItemMap
 
 export type ResumeData = {
-    activePage: ActivePage
     personalDetails: PersonalDetails
     education: EducationItem[]
     references: ReferenceItem[]
@@ -182,8 +179,6 @@ export type ResumeData = {
     template: TemplateConfig
 }
 
-export type ResumePreviewData = Omit<ResumeData, "activePage">
+export type ResumePreviewData = ResumeData
 
-export type ResumeImportData = Omit<ResumeData, "activePage"> & {
-    activePage?: ActivePage
-}
+export type ResumeImportData = ResumeData

@@ -8,13 +8,12 @@ export default function PrivacyModal() {
     const dialogRef = useRef<HTMLDialogElement | null>(null)
 
     const hydrate = useResumeStore((state) => state.hasHydrated)
-    const page = useResumeStore((state) => state.activePage)
     const privacy = useResumeStore((state) => state.hasAcknowledgedPrivacy)
     const set = useResumeStore((state) => state.setPrivacy)
 
     useEffect(() => {
-        if (!privacy && dialogRef.current && (hydrate || page)) dialogRef.current.showModal()
-    }, [hydrate, privacy, page])
+        if (!privacy && dialogRef.current && hydrate) dialogRef.current.showModal()
+    }, [hydrate, privacy])
 
     const handleCancel = (event: FormEvent<HTMLDialogElement>) => event.preventDefault()
 

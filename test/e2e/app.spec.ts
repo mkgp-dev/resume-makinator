@@ -568,6 +568,7 @@ test.describe("resume editor", () => {
         ).toBeVisible()
 
         await fileInput.setInputFiles(validImportPath)
+        await page.getByRole("button", { name: "About you" }).click()
         await expect(page.getByRole("textbox", { name: "Name" })).toHaveValue("Grace Hopper")
         await expect(page.getByRole("textbox", { name: "Position (Optional)" })).toHaveValue("Computer Scientist")
     })
@@ -727,6 +728,7 @@ test.describe("resume editor", () => {
 
         await page.getByRole("button", { name: "Data" }).click()
         await page.locator('input[type="file"]').setInputFiles(classicImportPath)
+        await page.getByRole("button", { name: "About you" }).click()
         await expect(page.getByRole("textbox", { name: "Name" })).toHaveValue("Katherine Johnson")
 
         await page.getByRole("button", { name: "Configuration" }).click()
@@ -783,6 +785,7 @@ test.describe("resume editor", () => {
 
         await page.getByRole("button", { name: "Data" }).click()
         await page.locator('input[type="file"]').setInputFiles(modernImportPath)
+        await page.getByRole("button", { name: "About you" }).click()
         await expect(page.getByRole("textbox", { name: "Name" })).toHaveValue("Dorothy Vaughan")
 
         await page.getByRole("button", { name: "Configuration" }).click()
@@ -878,6 +881,7 @@ test.describe("resume editor", () => {
 
         await page.getByRole("button", { name: "Data" }).click()
         await page.locator('input[type="file"]').setInputFiles(modernAltImportPath)
+        await page.getByRole("button", { name: "About you" }).click()
         await expect(page.getByRole("textbox", { name: "Name" })).toHaveValue("Harold Finch")
 
         await page.getByRole("button", { name: "Configuration" }).click()

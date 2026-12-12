@@ -1,9 +1,8 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`useResumeStore > reset > puts back today's defaults, opens the Data page and saves that 1`] = `
+exports[`useResumeStore > reset > puts back today's defaults and saves that 1`] = `
 {
   "achievements": [],
-  "activePage": "data",
   "certificates": [],
   "configuration": {
     "fontSize": 12,

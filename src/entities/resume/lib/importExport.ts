@@ -18,7 +18,6 @@ export const readResumeFile = (
 }
 
 export const createResumeImportData = (data: ResumeData): ResumeImportData => ({
-    activePage: data.activePage,
     personalDetails: {
         ...data.personalDetails,
         knownLanguages: [...data.personalDetails.knownLanguages],

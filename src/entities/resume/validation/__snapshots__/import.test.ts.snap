@@ -3,7 +3,6 @@
 exports[`validateImportData > /test/fixtures/resume-import-classic.json > accepts the file and returns the same sanitized data as today 1`] = `
 {
   "achievements": [],
-  "activePage": "about",
   "certificates": [],
   "configuration": {
     "fontSize": 12,
@@ -147,7 +146,6 @@ exports[`validateImportData > /test/fixtures/resume-import-modern.json > accepts
       "yearIssued": "1961",
     },
   ],
-  "activePage": "about",
   "certificates": [],
   "configuration": {
     "fontSize": 12,
@@ -323,7 +321,6 @@ exports[`validateImportData > /test/fixtures/resume-import-modern-alt.json > acc
       "yearIssued": "2004",
     },
   ],
-  "activePage": "about",
   "certificates": [],
   "configuration": {
     "fontSize": 12,
@@ -495,7 +492,6 @@ exports[`validateImportData > /test/fixtures/resume-import-modern-alt.json > acc
 exports[`validateImportData > /test/fixtures/resume-import-valid.json > accepts the file and returns the same sanitized data as today 1`] = `
 {
   "achievements": [],
-  "activePage": "about",
   "certificates": [],
   "configuration": {
     "fontSize": 12,

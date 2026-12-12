@@ -14,8 +14,6 @@ import type {
     TemplateSectionKey,
 } from "@/entities/resume/types"
 import { normalizeModernSectionZones } from "@/entities/resume/lib/templateSections"
-import { isActivePage } from "@/shared/lib/navigation"
-import type { ActivePage } from "@/shared/lib/navigation"
 import { DEFAULT_RESUME } from "@/entities/resume/constants/defaultResume"
 import { validateImportData } from "@/entities/resume/validation/import"
 import { SCHEMA_VERSION, migrateResume } from "@/entities/resume/lib/migrateResume"
@@ -28,7 +26,6 @@ export type ResumeStore = ResumeData & {
     hasUnmovedApiKey: boolean
     setHasHydrated: () => void
     setPrivacy: () => void
-    updatePage: (value: ActivePage) => void
     updateDetails: <K extends keyof PersonalDetails>(field: K, value: PersonalDetails[K]) => void
     updateSkills: (value: string[]) => void
     updateConfig: <K extends keyof Configuration>(key: K, value: Configuration[K]) => void
@@ -161,7 +158,6 @@ export const useResumeStore = create<ResumeStore>()(
             ...INITIAL_STATE,
             setHasHydrated: () => set({ hasHydrated: true }),
             setPrivacy: () => set({ hasAcknowledgedPrivacy: true }),
-            updatePage: (value) => set({ activePage: value }),
             updateDetails: (field, value) =>
                 set((state) => ({ personalDetails: { ...state.personalDetails, [field]: value } })),
             updateSkills: (value) => set({ softSkills: value }),
@@ -216,7 +212,7 @@ export const useResumeStore = create<ResumeStore>()(
                 saveGate = { kind: "open" }
                 void localforage.removeItem(BACKUP_NAME)
                 useInterfaceStore.getState().setHydrateNotice(null)
-                set(() => ({ ...INITIAL_STATE, activePage: "data", hasHydrated: true, hasAcknowledgedPrivacy: true }))
+                set(() => ({ ...INITIAL_STATE, hasHydrated: true, hasAcknowledgedPrivacy: true }))
                 void localforage.removeItem(API_KEY_ENTRY)
             },
         }),
@@ -225,7 +221,6 @@ export const useResumeStore = create<ResumeStore>()(
             storage: createJSONStorage(() => resumeStorage),
             partialize: (state): PersistedResumeState => ({
                 schemaVersion: SCHEMA_VERSION,
-                activePage: state.activePage,
                 personalDetails: state.personalDetails,
                 education: state.education,
                 references: state.references,
@@ -297,18 +292,12 @@ export const useResumeStore = create<ResumeStore>()(
                                 ...modernAltTemplate,
                             },
                         },
-                        ...(state.activePage !== undefined ? { activePage: state.activePage } : {}),
                     })
 
                     if (!sanitizedData) {
                         keepUnreadableRecord()
                         return currentState
                     }
-
-                    const nextActivePage =
-                        typeof state.activePage === "string" && isActivePage(state.activePage)
-                            ? state.activePage
-                            : currentState.activePage
 
                     const legacyApiKey =
                         typeof configuration.pollinationsApiKey === "string" ? configuration.pollinationsApiKey : ""
@@ -318,7 +307,6 @@ export const useResumeStore = create<ResumeStore>()(
                         ...sanitizedData,
                         pollinationsApiKey: legacyApiKey,
                         hasUnmovedApiKey: legacyApiKey !== "",
-                        activePage: nextActivePage,
                         hasAcknowledgedPrivacy: isBoolean(state.hasAcknowledgedPrivacy)
                             ? state.hasAcknowledgedPrivacy
                             : currentState.hasAcknowledgedPrivacy,
