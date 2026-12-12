@@ -1,6 +1,6 @@
+import { Checkbox, TextInput } from "@mantine/core"
 import { useSectionItems } from "@/features/editor/hooks/useSectionItems"
-import Checkbox from "@/shared/ui/Checkbox"
-import Input from "@/shared/ui/Input"
+import classes from "@/features/editor/forms/EntryForm.module.css"
 import type { EducationItem } from "@/entities/resume/types"
 
 type EducationFormProps = {
@@ -11,44 +11,40 @@ export default function EducationForm({ item }: EducationFormProps) {
     const { edit } = useSectionItems("education")
 
     return (
-        <div className="flex flex-col">
-            <Input
+        <div className={classes.fields}>
+            <TextInput
                 label="Degree"
                 value={item.courseDegree}
                 placeholder="Bachelor of Science in Computer Science"
                 onChange={(event) => edit(item.id, { courseDegree: event.target.value })}
-                isStretch={true}
             />
 
-            <Input
+            <TextInput
                 label="School name"
                 value={item.schoolName}
                 placeholder="Harvard University"
                 onChange={(event) => edit(item.id, { schoolName: event.target.value })}
-                isStretch={true}
             />
 
-            <div className="grid grid-cols-1 md:grid-cols-2 md:gap-4">
-                <Input
+            <div className={classes.pair}>
+                <TextInput
                     label="Year started"
                     value={item.startYear}
                     placeholder="June 2018"
                     onChange={(event) => edit(item.id, { startYear: event.target.value })}
-                    isStretch={true}
                 />
-                <div className="flex flex-col">
-                    <Input
+                <div className={classes.endYear}>
+                    <TextInput
                         label="Year ended"
                         value={item.endYear}
                         placeholder="October 2021"
                         onChange={(event) => edit(item.id, { endYear: event.target.value })}
-                        isStretch={true}
-                        isDisabled={item.currentEnrolled}
+                        disabled={item.currentEnrolled}
                     />
 
                     <Checkbox
                         label="Present"
-                        isChecked={item.currentEnrolled}
+                        checked={item.currentEnrolled}
                         onChange={(event) =>
                             edit(item.id, {
                                 currentEnrolled: event.target.checked,
