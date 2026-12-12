@@ -33,7 +33,7 @@ export default function Editor({ page }: { page: PageId }) {
     const previewInline = useMediaQuery("(min-width: 75em)", undefined, { getInitialValueInEffect: false })
     const title = PAGE_NAMES[page]
 
-    const preview = (
+    const preview = (onClose?: () => void) => (
         <Suspense
             fallback={
                 <div className="flex flex-1 items-center justify-center">
@@ -41,7 +41,7 @@ export default function Editor({ page }: { page: PageId }) {
                 </div>
             }
         >
-            <Preview />
+            <Preview onClose={onClose} />
         </Suspense>
     )
 
@@ -102,7 +102,7 @@ export default function Editor({ page }: { page: PageId }) {
                 </main>
                 {previewInline ? (
                     <section data-testid="editor-preview-panel" aria-label="Resume preview" className={classes.preview}>
-                        {preview}
+                        {preview()}
                     </section>
                 ) : (
                     <Drawer
@@ -114,12 +114,12 @@ export default function Editor({ page }: { page: PageId }) {
                         classNames={{
                             root: classes.drawerRoot,
                             content: classes.drawerContent,
-                            header: classes.drawerHeader,
+                            header: `${classes.drawerHeader} ${classes.previewHeader}`,
                             title: classes.drawerTitle,
                             body: `${classes.drawerBody} ${classes.previewBody}`,
                         }}
                     >
-                        {preview}
+                        {preview(() => setPreviewOpened(false))}
                     </Drawer>
                 )}
             </div>

@@ -1,5 +1,5 @@
 import { spawn, spawnSync } from "node:child_process"
-import { existsSync, readFileSync } from "node:fs"
+import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { gzipSync } from "node:zlib"
 import { chromium } from "@playwright/test"
 import { launch } from "chrome-launcher"
@@ -11,6 +11,8 @@ const MAIN_LIGHTHOUSE_FLOORS = {
     mobile: { performance: 0.82, accessibility: 1, "best-practices": 1, seo: 1 },
     desktop: { performance: 0.99, accessibility: 1, "best-practices": 1, seo: 1 },
 }
+const VIEWER_GZIP_BYTES = 700_000
+const VIEWER_CHUNKS = [/^Preview-[\w-]+\.(?:js|css)$/, /^pdf-[\w-]+\.js$/, /^pdf\.worker\.min-[\w-]+\.mjs$/]
 const MAIN_ADVISORIES = [
     "https://github.com/advisories/GHSA-px8p-9vwx-vf98",
     "https://github.com/advisories/GHSA-28wg-ghj8-5hjv",
@@ -24,10 +26,33 @@ const PREVIEW_URL = `http://127.0.0.1:${PREVIEW_PORT}/`
 const run = (command, env = {}) =>
     spawnSync(command, { shell: true, stdio: "inherit", env: { ...process.env, ...env } }).status === 0
 
+const gzippedBytes = (assets) =>
+    assets.reduce((total, asset) => total + gzipSync(readFileSync(`dist${asset}`)).length, 0)
+
+const firstLoadAssets = () =>
+    [...readFileSync("dist/index.html", "utf8").matchAll(/(?:src|href)="(\/assets\/[^"]+\.(?:js|css))"/g)].map(
+        ([, asset]) => asset,
+    )
+
+const checkViewerChunks = () => {
+    const files = readdirSync("dist/assets")
+    const groups = VIEWER_CHUNKS.map((pattern) =>
+        files.filter((file) => pattern.test(file)).map((file) => `/assets/${file}`),
+    )
+    const missing = VIEWER_CHUNKS.filter((_, index) => groups[index].length === 0)
+    for (const pattern of missing) console.error(`No viewer chunk matches ${pattern}`)
+    const chunks = groups.flat()
+    const bytes = gzippedBytes(chunks)
+    console.log(`Viewer chunks: ${bytes} bytes gzipped in ${chunks.length} files, limit ${VIEWER_GZIP_BYTES}`)
+    const firstLoad = firstLoadAssets()
+    const inFirstLoad = chunks.filter((chunk) => firstLoad.includes(chunk))
+    for (const chunk of inFirstLoad) console.error(`Viewer chunk in the first load: ${chunk}`)
+    return missing.length === 0 && bytes <= VIEWER_GZIP_BYTES && inFirstLoad.length === 0
+}
+
 const checkFirstLoad = () => {
-    const html = readFileSync("dist/index.html", "utf8")
-    const assets = [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+\.(?:js|css))"/g)].map(([, asset]) => asset)
-    const bytes = assets.reduce((total, asset) => total + gzipSync(readFileSync(`dist${asset}`)).length, 0)
+    const assets = firstLoadAssets()
+    const bytes = gzippedBytes(assets)
     console.log(`First load: ${bytes} bytes gzipped in ${assets.length} files, limit ${MAIN_FIRST_LOAD_GZIP_BYTES}`)
     const reactPdfAssets = assets.filter((asset) => asset.includes("react-pdf"))
     for (const asset of reactPdfAssets) console.error(`react-pdf in the first load: ${asset}`)
@@ -140,6 +165,7 @@ const steps = [
     ["Unit tests with the line-coverage floor", () => run("npm run test:unit -- --coverage")],
     ["Production build", () => run("npm run build")],
     ["First-load size budget", checkFirstLoad],
+    ["PDF viewer chunk budget", checkViewerChunks],
     ["E2E tests and axe scans against the build", () => run("npm run test:e2e", { E2E_BUILD: "1" })],
     ["Lighthouse on mobile and desktop", checkLighthouse],
     ["npm audit --omit=dev", checkAudit],

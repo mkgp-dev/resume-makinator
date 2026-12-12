@@ -39,7 +39,7 @@ const expectNoNewViolations = async (page: Page) => {
                 .map((animation) => animation.finished),
         ),
     )
-    const { violations } = await new AxeBuilder({ page }).exclude('iframe[title="Resume Preview"]').analyze()
+    const { violations } = await new AxeBuilder({ page }).analyze()
     const overLimit = violations
         .filter(({ id, nodes }) => nodes.length > (allowed[id] ?? 0))
         .map(
@@ -99,6 +99,20 @@ test.describe("accessibility", () => {
         await openEditor(page)
         await page.getByRole("button", { name: "Open sections" }).click()
         await expect(page.getByRole("dialog", { name: "Resume Makinator" })).toBeVisible()
+        await expectNoNewViolations(page)
+    })
+
+    test("preview panel with a two-page resume and the zoom menu open", async ({ page }) => {
+        await openEditor(page)
+        await page.getByRole("textbox", { name: "Name" }).fill("Ada Lovelace")
+        await page.getByRole("textbox", { name: "Summary" }).fill("Built booking tools for travel teams.\n".repeat(60))
+        const panel = page.getByTestId("editor-preview-panel")
+        await expect(panel.getByRole("toolbar", { name: "Preview controls" })).toContainText("1 / 2", {
+            timeout: 15_000,
+        })
+        await expect(panel.getByRole("progressbar")).toHaveCount(0)
+        await panel.getByRole("button", { name: "Zoom: Fit page" }).click()
+        await expect(page.getByRole("menu")).toBeVisible()
         await expectNoNewViolations(page)
     })
 
