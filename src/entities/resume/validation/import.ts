@@ -24,7 +24,7 @@ import type {
     TemplateSectionKey,
     WorkExperienceItem,
 } from "@/entities/resume/types"
-import { isActivePage } from "@/app/navigation"
+import { isActivePage } from "@/shared/lib/navigation"
 
 type UnknownRecord = Record<string, unknown>
 type ReportReplaced = (setting: string) => void

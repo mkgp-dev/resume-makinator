@@ -17,7 +17,7 @@ import { usePageHook } from "@/features/editor/hooks/usePage"
 import clsx from "clsx"
 import { useState } from "react"
 import type { ReactNode } from "react"
-import type { ActivePage, PageId } from "@/app/navigation"
+import type { ActivePage, PageId } from "@/shared/lib/navigation"
 
 type NavigationProps = {
     active: ActivePage

@@ -1,4 +1,4 @@
-import type { ActivePage, PageId } from "@/app/navigation"
+import type { ActivePage, PageId } from "@/shared/lib/navigation"
 
 export const SITE_TITLE = "Resume Makinator | Free Online Resume Builder"
 
