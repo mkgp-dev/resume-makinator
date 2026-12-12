@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react"
+import { Suspense, lazy } from "react"
 import { ExclamationTriangleIcon } from "@heroicons/react/24/outline"
 import Tab from "@/widgets/layout/Tab"
 import Navigation from "@/widgets/layout/Navigation"
@@ -25,63 +25,6 @@ export default function Editor({ page }: { page: PageId }) {
     const hydrateNotice = useInterfaceStore((state) => state.hydrateNotice)
     const unreadableRecord = useInterfaceStore((state) => state.unreadableRecord)
     const setHydrateNotice = useInterfaceStore((state) => state.setHydrateNotice)
-    const editorScrollRef = useRef<HTMLDivElement | null>(null)
-    const [scrollFadeState, setScrollFadeState] = useState({ top: false, bottom: false })
-    const scrollMaskClass =
-        scrollFadeState.top && scrollFadeState.bottom
-            ? "editor-scroll-mask-both"
-            : scrollFadeState.top
-              ? "editor-scroll-mask-top"
-              : scrollFadeState.bottom
-                ? "editor-scroll-mask-bottom"
-                : ""
-
-    const syncEditorScrollFade = useCallback(() => {
-        const element = editorScrollRef.current
-        if (!element) return
-
-        const hasOverflow = element.scrollHeight > element.clientHeight + 2
-
-        setScrollFadeState({
-            top: hasOverflow && element.scrollTop > 2,
-            bottom: hasOverflow && element.scrollTop + element.clientHeight < element.scrollHeight - 2,
-        })
-    }, [])
-
-    useEffect(() => {
-        const element = editorScrollRef.current
-        if (!element) return
-
-        let animationFrameId = 0
-        const requestFadeSync = () => {
-            window.cancelAnimationFrame(animationFrameId)
-            animationFrameId = window.requestAnimationFrame(() => {
-                syncEditorScrollFade()
-            })
-        }
-
-        requestFadeSync()
-
-        const handleResize = () => requestFadeSync()
-        const resizeObserver = new ResizeObserver(() => requestFadeSync())
-        const mutationObserver = new MutationObserver(() => requestFadeSync())
-        const contentElement = element.firstElementChild
-
-        resizeObserver.observe(element)
-        if (contentElement instanceof HTMLElement) {
-            resizeObserver.observe(contentElement)
-        }
-        mutationObserver.observe(element, { childList: true, subtree: true })
-        window.addEventListener("resize", handleResize)
-
-        return () => {
-            window.cancelAnimationFrame(animationFrameId)
-            resizeObserver.disconnect()
-            mutationObserver.disconnect()
-            window.removeEventListener("resize", handleResize)
-        }
-    }, [page, syncEditorScrollFade])
-
     return (
         <div className="editor-app-shell">
             <div className="mx-auto flex min-h-screen w-full max-w-[1700px] flex-col px-4 pb-5 pt-4 sm:px-6 lg:h-screen lg:gap-4 lg:pl-28 lg:pr-6 lg:pt-6 xl:pl-32">
@@ -112,17 +55,7 @@ export default function Editor({ page }: { page: PageId }) {
                 <main className="flex flex-1 flex-col gap-5 lg:min-h-0 lg:flex-row lg:gap-6">
                     <section className="editor-panel-surface editor-left-pane relative overflow-hidden rounded-[0.65rem] px-4 py-4 sm:px-5 lg:min-h-0 lg:w-[min(44vw,37rem)] lg:flex-none lg:px-6 lg:py-5">
                         <div className="relative lg:h-full">
-                            <div
-                                className={`editor-scroll-fade editor-scroll-fade-top hidden lg:block ${scrollFadeState.top ? "opacity-100" : "opacity-0"}`}
-                            />
-                            <div
-                                className={`editor-scroll-fade editor-scroll-fade-bottom hidden lg:block ${scrollFadeState.bottom ? "opacity-100" : "opacity-0"}`}
-                            />
-                            <div
-                                ref={editorScrollRef}
-                                onScroll={syncEditorScrollFade}
-                                className={`primary-scroll -mx-1 px-1 overflow-visible lg:h-full lg:overflow-x-hidden lg:overflow-y-auto lg:pb-6 lg:pr-3 ${scrollMaskClass}`}
-                            >
+                            <div className="primary-scroll -mx-1 px-1 overflow-visible lg:h-full lg:overflow-x-hidden lg:overflow-y-auto lg:pb-6 lg:pr-3">
                                 <Tab active={page} />
                             </div>
                         </div>

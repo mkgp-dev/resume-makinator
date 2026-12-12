@@ -203,45 +203,6 @@
         @apply h-px flex-1 bg-slate-500;
     }
 
-    .editor-scroll-fade {
-        @apply absolute inset-x-0 z-10 h-8 pointer-events-none transition-opacity duration-200;
-    }
-
-    .editor-scroll-fade-top {
-        @apply top-0 rounded-t-[0.45rem] bg-linear-to-b from-slate-950/18 via-slate-950/7 to-transparent;
-    }
-
-    .editor-scroll-fade-bottom {
-        @apply bottom-0 rounded-b-[0.45rem] bg-linear-to-t from-slate-950/20 via-slate-950/7 to-transparent;
-    }
-
-    .editor-scroll-mask-top {
-        -webkit-mask-image: linear-gradient(to bottom, transparent 0, black 1.35rem, black 100%);
-        mask-image: linear-gradient(to bottom, transparent 0, black 1.35rem, black 100%);
-    }
-
-    .editor-scroll-mask-bottom {
-        -webkit-mask-image: linear-gradient(to bottom, black 0, black calc(100% - 1.45rem), transparent 100%);
-        mask-image: linear-gradient(to bottom, black 0, black calc(100% - 1.45rem), transparent 100%);
-    }
-
-    .editor-scroll-mask-both {
-        -webkit-mask-image: linear-gradient(
-            to bottom,
-            transparent 0,
-            black 1.35rem,
-            black calc(100% - 1.45rem),
-            transparent 100%
-        );
-        mask-image: linear-gradient(
-            to bottom,
-            transparent 0,
-            black 1.35rem,
-            black calc(100% - 1.45rem),
-            transparent 100%
-        );
-    }
-
     .editor-panel-enter {
         animation: var(--animate-panel-in);
         transform-origin: top;

@@ -92,28 +92,6 @@ test.describe("resume editor", () => {
         await expect(page.getByRole("textbox", { name: "Degree" })).toBeVisible()
     })
 
-    test("desktop editor fade appears as soon as repeated-entry content starts overflowing", async ({ page }) => {
-        await page.setViewportSize({ width: 1440, height: 900 })
-        await page.goto("/")
-        await page.getByRole("button", { name: "Get started" }).click()
-        await page.getByRole("button", { name: "I understand" }).click()
-
-        await page.getByRole("button", { name: "Personal Projects" }).click()
-
-        const addButton = page.getByRole("button", { name: "Add an item" })
-        for (let index = 0; index < 4; index += 1) {
-            await addButton.click()
-        }
-
-        const bottomFade = page.locator(".editor-scroll-fade-bottom")
-
-        await expect
-            .poll(async () => {
-                return bottomFade.evaluate((element) => getComputedStyle(element).opacity)
-            })
-            .toBe("1")
-    })
-
     test("editor shows no chat assistant and no API key field", async ({ page }) => {
         await page.goto("/")
         await page.getByRole("button", { name: "Get started" }).click()
