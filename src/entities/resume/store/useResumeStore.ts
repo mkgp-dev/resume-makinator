@@ -14,8 +14,8 @@ import type {
     TemplateSectionKey,
 } from "@/entities/resume/types"
 import { normalizeModernSectionZones } from "@/entities/resume/lib/templateSections"
-import { isActivePage } from "@/app/navigation"
-import type { ActivePage } from "@/app/navigation"
+import { isActivePage } from "@/shared/lib/navigation"
+import type { ActivePage } from "@/shared/lib/navigation"
 import { DEFAULT_RESUME } from "@/entities/resume/constants/defaultResume"
 import { validateImportData } from "@/entities/resume/validation/import"
 import { SCHEMA_VERSION, migrateResume } from "@/entities/resume/lib/migrateResume"

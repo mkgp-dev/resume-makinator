@@ -1,4 +1,4 @@
-import type { ActivePage } from "@/app/navigation"
+import type { ActivePage } from "@/shared/lib/navigation"
 
 export type TemplateId = "whitepaper" | "classic" | "modern" | "modern-alt"
 

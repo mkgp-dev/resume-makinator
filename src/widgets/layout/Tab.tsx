@@ -1,6 +1,6 @@
 import { Suspense, lazy } from "react"
-import type { ActivePage } from "@/app/navigation"
-import type { PageId } from "@/app/navigation"
+import type { ActivePage } from "@/shared/lib/navigation"
+import type { PageId } from "@/shared/lib/navigation"
 
 type TabProps = {
     active: ActivePage
