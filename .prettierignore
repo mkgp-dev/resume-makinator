@@ -6,3 +6,4 @@ test-results/
 test/fixtures/
 test/parked/
 src/features/chat-assistant/
+src/app/theme.css

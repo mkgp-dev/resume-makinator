@@ -5,16 +5,26 @@ import reactRefresh from "eslint-plugin-react-refresh"
 import tseslint from "typescript-eslint"
 import { defineConfig, globalIgnores } from "eslint/config"
 
-const banLayers = (layers) => ({
+const mantineStyleInjectors = {
+    name: "@mantine/core",
+    importNames: ["MantineProvider", "InlineStyles", "AppShell", "Flex", "Grid", "GridCol", "SimpleGrid"],
+    message:
+        "These Mantine exports write a <style> element at runtime. The theme's CSS variables ship in src/app/theme.css and the one MantineProvider lives in src/app/main.tsx; lay out with Group, Stack or CSS.",
+}
+
+const banImports = (layers = []) => ({
     "no-restricted-imports": [
         "error",
         {
-            patterns: [
-                {
-                    regex: `^(@/|(\\.\\./)+)(${layers.join("|")})(/|$)`,
-                    message: `Imports go down the layers (app and widgets, features, entities, shared): this file may not import from ${layers.join(", ")}.`,
-                },
-            ],
+            paths: [mantineStyleInjectors],
+            patterns: layers.length
+                ? [
+                      {
+                          regex: `^(@/|(\\.\\./)+)(${layers.join("|")})(/|$)`,
+                          message: `Imports go down the layers (app and widgets, features, entities, shared): this file may not import from ${layers.join(", ")}.`,
+                      },
+                  ]
+                : [],
         },
     ],
 })
@@ -57,7 +67,8 @@ export default defineConfig([
             globals: globals.node,
         },
     },
-    { files: ["src/shared/**/*.{ts,tsx}"], rules: banLayers(["entities", "features", "widgets", "app"]) },
-    { files: ["src/entities/**/*.{ts,tsx}"], rules: banLayers(["features", "widgets", "app"]) },
-    { files: ["src/features/**/*.{ts,tsx}"], rules: banLayers(["widgets", "app"]) },
+    { files: ["src/**/*.{ts,tsx}"], ignores: ["src/app/main.tsx"], rules: banImports() },
+    { files: ["src/shared/**/*.{ts,tsx}"], rules: banImports(["entities", "features", "widgets", "app"]) },
+    { files: ["src/entities/**/*.{ts,tsx}"], rules: banImports(["features", "widgets", "app"]) },
+    { files: ["src/features/**/*.{ts,tsx}"], rules: banImports(["widgets", "app"]) },
 ])

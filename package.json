@@ -23,6 +23,8 @@
         "@fontsource-variable/inter": "^5.2.8",
         "@fontsource-variable/manrope": "^5.2.8",
         "@heroicons/react": "^2.2.0",
+        "@mantine/core": "^9.9.1",
+        "@mantine/hooks": "^9.9.1",
         "@react-pdf/renderer": "^4.3.2",
         "buffer": "^6.0.3",
         "clsx": "^2.1.1",

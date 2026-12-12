@@ -1,0 +1,45 @@
+import { createTheme } from "@mantine/core"
+
+export const theme = createTheme({
+    fontFamily: '"Inter Variable", sans-serif',
+    fontFamilyMonospace: '"JetBrains Mono", monospace',
+    headings: { fontFamily: '"JetBrains Mono", monospace' },
+    defaultRadius: 0,
+    primaryColor: "accent",
+    colors: {
+        accent: [
+            "#eafcff",
+            "#d3f5fd",
+            "#a8ebfb",
+            "#7dd3fc",
+            "#5cc2f5",
+            "#38bdf8",
+            "#1fa8e0",
+            "#0f8fc4",
+            "#0576a3",
+            "#004f75",
+        ],
+        dark: [
+            "#e8ebf1",
+            "#b5b9c0",
+            "#848a92",
+            "#54585f",
+            "#2d333d",
+            "#1a2028",
+            "#0b1016",
+            "#06090f",
+            "#060a11",
+            "#04060a",
+        ],
+    },
+    components: {
+        Button: { defaultProps: { radius: 0 } },
+        TextInput: { defaultProps: { radius: 0 } },
+        Textarea: { defaultProps: { radius: 0 } },
+        Select: { defaultProps: { radius: 0 } },
+        Switch: { styles: { track: { borderRadius: 0 }, thumb: { borderRadius: 0 } } },
+        Checkbox: { styles: { input: { borderRadius: 0 } } },
+        Modal: { defaultProps: { radius: 0 } },
+        Drawer: { defaultProps: { radius: 0 } },
+    },
+})
