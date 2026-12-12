@@ -4,7 +4,8 @@ import { createResumeImportData } from "@/entities/resume/lib/importExport"
 import { useResumeStore } from "@/entities/resume/store/useResumeStore"
 import { validateImportData } from "@/entities/resume/validation/import"
 import { useInterfaceStore } from "@/shared/store/useInterfaceStore"
-import type { ItemSectionKey, SectionItemMap } from "@/entities/resume/types"
+import type { ItemSectionKey, SectionItemMap, TemplateSectionKey } from "@/entities/resume/types"
+import { TEMPLATE_SECTION_ORDER_DEFAULT } from "@/entities/resume/constants/templateSections"
 import { sendChatAssistantRequest } from "@/features/chat-assistant/api/sendChatAssistantRequest"
 import fixture from "../../../../test/fixtures/resume-import-valid.json"
 
@@ -348,6 +349,44 @@ describe("useResumeStore", () => {
             useResumeStore.getState().updateItemOrder(section, [b, a])
 
             expect(entries().map((entry) => entry.id)).toEqual([second, first])
+        })
+    })
+
+    describe("modern section zones", () => {
+        it("saves a section moved from the sidebar to the main column", () => {
+            const sidebar: TemplateSectionKey[] = ["summary", "knownLanguages", "softSkills", "references"]
+            const main: TemplateSectionKey[] = [
+                "achievements",
+                "coreSkills",
+                "workExperiences",
+                "personalProjects",
+                "certificates",
+                "education",
+            ]
+
+            useResumeStore.getState().updateModernSections({ sidebar, main })
+
+            expect(useResumeStore.getState().template.modern).toMatchObject({
+                sidebarSections: sidebar,
+                mainSections: main,
+            })
+            expect(lastSavedResume().state.template.modern).toMatchObject({
+                sidebarSections: sidebar,
+                mainSections: main,
+            })
+        })
+
+        it("keeps a section listed in both zones in the sidebar only and adds the sections left out", () => {
+            useResumeStore.getState().updateModernSections({
+                sidebar: ["summary", "education"],
+                main: ["education", "coreSkills"],
+            })
+
+            const { sidebarSections, mainSections } = useResumeStore.getState().template.modern
+            expect(sidebarSections.slice(0, 2)).toEqual(["summary", "education"])
+            expect(mainSections[0]).toBe("coreSkills")
+            expect(mainSections).not.toContain("education")
+            expect([...sidebarSections, ...mainSections].sort()).toEqual([...TEMPLATE_SECTION_ORDER_DEFAULT].sort())
         })
     })
 

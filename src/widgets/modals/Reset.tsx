@@ -1,10 +1,10 @@
-import { useConfigurationHook } from "@/features/editor/hooks/useConfiguration"
+import { useDataTransferHook } from "@/features/editor/hooks/useDataTransfer"
 import { ExclamationTriangleIcon } from "@heroicons/react/24/outline"
 import Button from "@/shared/ui/Button"
 import Modal from "@/shared/ui/Modal"
 
 export default function ResetModal() {
-    const { reset } = useConfigurationHook()
+    const { reset } = useDataTransferHook()
     const id = "reset-modal"
     const closeDialog = () => {
         const dialog = document.getElementById(id) as HTMLDialogElement | null

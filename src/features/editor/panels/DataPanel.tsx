@@ -5,7 +5,7 @@ import {
     InformationCircleIcon,
     XCircleIcon,
 } from "@heroicons/react/24/outline"
-import { useConfigurationHook } from "@/features/editor/hooks/useConfiguration"
+import { useDataTransferHook } from "@/features/editor/hooks/useDataTransfer"
 import { useEffect, useRef } from "react"
 import Alert from "@/shared/ui/Alert"
 import Button from "@/shared/ui/Button"
@@ -24,7 +24,7 @@ export default function DataPanel() {
         hasPendingImport,
         confirmImportData,
         cancelImportData,
-    } = useConfigurationHook()
+    } = useDataTransferHook()
     const importWarningRef = useRef<HTMLDialogElement>(null)
 
     useEffect(() => {

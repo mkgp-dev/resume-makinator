@@ -19,11 +19,6 @@ export const normalizeTemplateSectionOrder = (value?: TemplateSectionKey[]) => {
     return [...sanitized, ...missing]
 }
 
-export const isSameTemplateSectionOrder = (current: TemplateSectionKey[] | undefined, next: TemplateSectionKey[]) => {
-    if (!current || current.length !== next.length) return false
-    return current.every((key, index) => key === next[index])
-}
-
 export const TEMPLATE_SECTION_TOGGLE_KEYS: Record<TemplateSectionKey, keyof RenderConfig> = {
     summary: "summary",
     coreSkills: "coreSkills",
@@ -71,10 +66,3 @@ export const normalizeModernSectionZones = (
         main: [...main, ...defaultMain],
     }
 }
-
-export const isSameModernSectionZones = (
-    currentSidebar: TemplateSectionKey[] | undefined,
-    currentMain: TemplateSectionKey[] | undefined,
-    nextSidebar: TemplateSectionKey[],
-    nextMain: TemplateSectionKey[],
-) => isSameTemplateSectionOrder(currentSidebar, nextSidebar) && isSameTemplateSectionOrder(currentMain, nextMain)

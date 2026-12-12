@@ -11,9 +11,8 @@ import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy } 
 import { CSS } from "@dnd-kit/utilities"
 import { ArrowLeftIcon, ArrowRightIcon, Bars3Icon } from "@heroicons/react/24/outline"
 import clsx from "clsx"
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { TEMPLATE_SECTION_LABELS } from "@/entities/resume/constants/templateSections"
-import { isSameModernSectionZones, normalizeModernSectionZones } from "@/entities/resume/lib/templateSections"
 import { useConfigurationHook } from "@/features/editor/hooks/useConfiguration"
 import { useResumeStore } from "@/entities/resume/store/useResumeStore"
 import type { DragEndEvent, DragOverEvent, UniqueIdentifier } from "@dnd-kit/core"
@@ -37,19 +36,6 @@ type SectionColumnProps = {
 type SectionZones = {
     sidebar: TemplateSectionKey[]
     main: TemplateSectionKey[]
-}
-
-const updateModernZones = (nextZones: SectionZones) => {
-    useResumeStore.setState((state) => ({
-        template: {
-            ...state.template,
-            modern: {
-                ...state.template.modern,
-                sidebarSections: nextZones.sidebar,
-                mainSections: nextZones.main,
-            },
-        },
-    }))
 }
 
 function SortableSectionItem({ id, container, onMove }: SortableSectionItemProps) {
@@ -135,23 +121,10 @@ function SectionColumn({ container, label, items, onMove }: SectionColumnProps) 
 
 export default function ModernSectionLayout() {
     const { template } = useConfigurationHook()
+    const updateModernSections = useResumeStore((state) => state.updateModernSections)
     const sensors = useSensors(useSensor(MouseSensor))
-    const normalizedZones = normalizeModernSectionZones(template.modern.sidebarSections, template.modern.mainSections)
     const [draftZones, setDraftZones] = useState<SectionZones | null>(null)
-    const zones = draftZones ?? normalizedZones
-
-    useEffect(() => {
-        if (
-            !isSameModernSectionZones(
-                template.modern.sidebarSections,
-                template.modern.mainSections,
-                normalizedZones.sidebar,
-                normalizedZones.main,
-            )
-        ) {
-            updateModernZones(normalizedZones)
-        }
-    }, [template.modern.sidebarSections, template.modern.mainSections, normalizedZones])
+    const zones = draftZones ?? { sidebar: template.modern.sidebarSections, main: template.modern.mainSections }
 
     const findContainer = (id: UniqueIdentifier, currentZones: SectionZones): SectionZone | null => {
         if (id === "sidebar" || id === "main") return id
@@ -191,14 +164,9 @@ export default function ModernSectionLayout() {
         }
     }
 
-    const persistZones = (nextZones: SectionZones) => {
-        updateModernZones(nextZones)
-    }
-
     const moveSection = (id: TemplateSectionKey, container: SectionZone) => {
         const targetContainer = container === "sidebar" ? "main" : "sidebar"
-        const nextZones = moveBetweenContainers(zones, id, container, targetContainer, targetContainer)
-        persistZones(nextZones)
+        updateModernSections(moveBetweenContainers(zones, id, container, targetContainer, targetContainer))
         setDraftZones(null)
     }
 
@@ -248,7 +216,7 @@ export default function ModernSectionLayout() {
             nextZones = moveBetweenContainers(currentZones, activeId, activeContainer, overContainer, over.id)
         }
 
-        persistZones(nextZones)
+        updateModernSections(nextZones)
         setDraftZones(null)
     }
 
