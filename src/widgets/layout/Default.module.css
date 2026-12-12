@@ -1,0 +1,99 @@
+.page {
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 16px 48px;
+    background-color: var(--mantine-color-body);
+    background-image: radial-gradient(var(--rm-bg-surface) 1px, transparent 1px);
+    background-size: 18px 18px;
+    color: var(--mantine-color-text);
+    font-family: var(--mantine-font-family);
+    font-size: 13px;
+}
+
+.copy {
+    container-type: inline-size;
+    width: min(100%, 46.5rem);
+}
+
+.title {
+    margin: 0;
+    font-family: var(--mantine-font-family-monospace);
+    font-weight: 600;
+    font-size: min(10.6cqi, 5rem);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+}
+
+.name {
+    display: block;
+    white-space: nowrap;
+    color: var(--mantine-color-accent-3);
+}
+
+.pitch {
+    margin: 20px 0 0;
+    max-width: 34rem;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--mantine-color-dimmed);
+}
+
+.start {
+    margin-top: 28px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 44px;
+    padding: 0 20px;
+    border: 0;
+    border-radius: 0;
+    background: var(--rm-accent-strong);
+    color: var(--rm-accent-text);
+    font-family: var(--mantine-font-family-monospace);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+.start:hover {
+    background: var(--mantine-color-accent-3);
+}
+
+.start:focus-visible {
+    outline: 2px solid var(--mantine-color-accent-3);
+    outline-offset: 2px;
+}
+
+.arrow {
+    width: 16px;
+    height: 16px;
+}
+
+.facts {
+    margin: 22px 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    list-style: none;
+}
+
+.facts li {
+    padding: 5px 10px;
+    border: 1px solid var(--mantine-color-default-border);
+    font-family: var(--mantine-font-family-monospace);
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--mantine-color-dimmed);
+}
+
+@media (min-width: 48em) {
+    .page {
+        padding: 56px 32px;
+    }
+}
