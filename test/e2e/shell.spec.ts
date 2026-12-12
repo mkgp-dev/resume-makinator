@@ -106,7 +106,9 @@ test.describe("resume editor", () => {
 
         await openEditor(page, 390)
         await page.getByRole("textbox", { name: "Name" }).fill("Ada Lovelace")
-        await page.getByLabel("Profile picture", { exact: true }).setInputFiles(profilePicturePath)
+        const fileChooser = page.waitForEvent("filechooser")
+        await page.getByLabel("Profile picture", { exact: true }).click()
+        await (await fileChooser).setFiles(profilePicturePath)
         await expect(page.getByText("You have uploaded your profile picture")).toBeVisible()
         await page.getByRole("button", { name: "Preview", exact: true }).click()
         const generate = page.getByRole("button", { name: "Generate preview" })

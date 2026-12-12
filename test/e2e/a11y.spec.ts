@@ -80,6 +80,16 @@ test.describe("accessibility", () => {
         })
     }
 
+    test("About You tab with languages chosen and the language list open", async ({ page }) => {
+        await openEditor(page)
+        const languages = page.getByRole("combobox", { name: "Languages" })
+        await languages.fill("English")
+        await languages.press("Enter")
+        await languages.fill("Tag")
+        await expect(page.getByRole("option", { name: "Tagalog" })).toBeVisible()
+        await expectNoNewViolations(page)
+    })
+
     test("Work Experience tab with a filled entry", async ({ page }) => {
         await openEditor(page)
         await page.getByRole("button", { name: "Work Experience" }).click()
