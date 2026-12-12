@@ -1,0 +1,10 @@
+.profiles {
+    display: grid;
+    gap: 1rem;
+}
+
+@media (min-width: 30em) {
+    .profiles {
+        grid-template-columns: 1fr 1fr;
+    }
+}

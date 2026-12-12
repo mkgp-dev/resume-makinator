@@ -1,52 +1,51 @@
+import { TextInput, Textarea } from "@mantine/core"
 import { useBackgroundHook } from "@/features/editor/hooks/useBackground"
-import Input from "@/shared/ui/Input"
-import Textarea from "@/shared/ui/Textarea"
+import SectionCard from "@/shared/ui/SectionCard"
+import classes from "@/features/editor/forms/InformationForm.module.css"
 
 export default function InformationForm() {
     const { details, update } = useBackgroundHook()
 
     return (
-        <>
+        <SectionCard>
             <Textarea
                 label="Address"
                 value={details.defaultAddress}
                 placeholder="Street, State, City, Zipcode, Country"
                 onChange={(event) => update("defaultAddress", event.target.value)}
-                isStretch={true}
+                rows={2}
             />
 
-            <Input
+            <TextInput
                 label="Email"
                 value={details.defaultEmail}
                 placeholder="mkgpdev@gmail.com"
                 onChange={(event) => update("defaultEmail", event.target.value)}
-                isStretch={true}
             />
 
-            <Input
+            <TextInput
                 type="number"
                 label="Phone number"
                 value={details.defaultPhoneNumber}
                 placeholder="639123456789"
                 onChange={(event) => update("defaultPhoneNumber", event.target.value)}
-                isStretch={true}
             />
 
-            <Input
-                label="Github (Optional)"
-                value={details.socialGithub}
-                placeholder="mkgp-dev"
-                onChange={(event) => update("socialGithub", event.target.value)}
-                isStretch={true}
-            />
+            <div className={classes.profiles}>
+                <TextInput
+                    label="Github (Optional)"
+                    value={details.socialGithub}
+                    placeholder="mkgp-dev"
+                    onChange={(event) => update("socialGithub", event.target.value)}
+                />
 
-            <Input
-                label="Linkedin (Optional)"
-                value={details.socialLinkedin}
-                placeholder="mkgp-dev"
-                onChange={(event) => update("socialLinkedin", event.target.value)}
-                isStretch={true}
-            />
-        </>
+                <TextInput
+                    label="Linkedin (Optional)"
+                    value={details.socialLinkedin}
+                    placeholder="mkgp-dev"
+                    onChange={(event) => update("socialLinkedin", event.target.value)}
+                />
+            </div>
+        </SectionCard>
     )
 }

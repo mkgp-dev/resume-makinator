@@ -1,4 +1,5 @@
-import { createTheme } from "@mantine/core"
+import { createTheme, defaultVariantColorsResolver } from "@mantine/core"
+import classes from "@/app/theme.module.css"
 
 export const theme = createTheme({
     fontFamily: '"Inter Variable", sans-serif',
@@ -32,13 +33,35 @@ export const theme = createTheme({
             "#04060a",
         ],
     },
+    variantColorResolver: (input) => {
+        const colors = defaultVariantColorsResolver(input)
+        const isPrimary = (input.color ?? input.theme.primaryColor) === input.theme.primaryColor
+        if (input.variant !== "filled" || !isPrimary) return colors
+        return {
+            ...colors,
+            background: "var(--rm-accent-strong)",
+            hover: "var(--mantine-color-accent-4)",
+            color: "var(--rm-accent-text)",
+            hoverColor: "var(--rm-accent-text)",
+        }
+    },
     components: {
-        Button: { defaultProps: { radius: 0 } },
+        Button: { defaultProps: { radius: 0, variant: "filled" }, classNames: { root: classes.button } },
+        Input: { classNames: { input: classes.input } },
+        InputWrapper: { classNames: { label: classes.label } },
         TextInput: { defaultProps: { radius: 0 } },
         Textarea: { defaultProps: { radius: 0 } },
         Select: { defaultProps: { radius: 0 } },
-        Switch: { styles: { track: { borderRadius: 0 }, thumb: { borderRadius: 0 } } },
-        Checkbox: { styles: { input: { borderRadius: 0 } } },
+        Switch: {
+            defaultProps: { withThumbIndicator: false },
+            classNames: { track: classes.switchTrack, thumb: classes.switchThumb, label: classes.switchLabel },
+        },
+        Checkbox: {
+            classNames: { input: classes.checkboxInput, icon: classes.checkboxIcon, label: classes.checkboxLabel },
+        },
+        Alert: {
+            classNames: { root: classes.alert, title: classes.alertTitle, message: classes.alertMessage },
+        },
         Modal: { defaultProps: { radius: 0, lockScroll: false } },
         Drawer: { defaultProps: { radius: 0, lockScroll: false } },
     },
