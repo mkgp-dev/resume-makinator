@@ -11,6 +11,7 @@ const DEBOUNCE_MS = 300
 const DESKTOP_MEDIA_QUERY = "(min-width: 768px)"
 
 const loadPdfModules = async () => {
+    globalThis.Buffer = (await import("buffer")).Buffer
     await import("@/features/viewer/components/fonts/FontRegister")
 
     const [{ pdf }, { default: Render }] = await Promise.all([

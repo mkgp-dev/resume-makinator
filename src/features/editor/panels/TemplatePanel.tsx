@@ -2,8 +2,7 @@ import { useConfigurationHook } from "@/features/editor/hooks/useConfiguration"
 import Checkbox from "@/shared/ui/Checkbox"
 import Input from "@/shared/ui/Input"
 import Select from "@/shared/ui/Select"
-import { templateOptions } from "@/features/viewer/templates"
-import { normalizeTemplateId } from "@/entities/resume/validation/template"
+import { normalizeTemplateId, TEMPLATE_OPTIONS } from "@/entities/resume/validation/template"
 import type { Configuration } from "@/entities/resume/types"
 
 const TEMPLATE_CAPABILITIES = {
@@ -35,7 +34,6 @@ const TEMPLATE_CAPABILITIES = {
 
 export default function TemplatePanel() {
     const { config, template, updateConfig, amendTemplate, updateTemplateNumber } = useConfigurationHook()
-    const templates = templateOptions
     const activeTemplateId = normalizeTemplateId(config.template)
     const activeTemplate = template[activeTemplateId] || template.whitepaper
     const capabilities = TEMPLATE_CAPABILITIES[activeTemplateId]
@@ -62,7 +60,7 @@ export default function TemplatePanel() {
                 <Select
                     label="Select your theme"
                     value={activeTemplateId}
-                    options={templates}
+                    options={TEMPLATE_OPTIONS}
                     onChange={(value) => updateConfig("template", value as Configuration["template"])}
                 />
 

@@ -6,7 +6,7 @@ import { launch } from "chrome-launcher"
 import lighthouse from "lighthouse"
 import desktopConfig from "lighthouse/core/config/desktop-config.js"
 
-const MAIN_FIRST_LOAD_GZIP_BYTES = 609740
+const MAIN_FIRST_LOAD_GZIP_BYTES = 124278
 const MAIN_LIGHTHOUSE_FLOORS = {
     mobile: { performance: 0.82, accessibility: 1, "best-practices": 1, seo: 1 },
     desktop: { performance: 0.99, accessibility: 1, "best-practices": 1, seo: 1 },
@@ -29,7 +29,9 @@ const checkFirstLoad = () => {
     const assets = [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+\.(?:js|css))"/g)].map(([, asset]) => asset)
     const bytes = assets.reduce((total, asset) => total + gzipSync(readFileSync(`dist${asset}`)).length, 0)
     console.log(`First load: ${bytes} bytes gzipped in ${assets.length} files, limit ${MAIN_FIRST_LOAD_GZIP_BYTES}`)
-    return bytes <= MAIN_FIRST_LOAD_GZIP_BYTES
+    const reactPdfAssets = assets.filter((asset) => asset.includes("react-pdf"))
+    for (const asset of reactPdfAssets) console.error(`react-pdf in the first load: ${asset}`)
+    return bytes <= MAIN_FIRST_LOAD_GZIP_BYTES && reactPdfAssets.length === 0
 }
 
 const waitForPreview = async () => {

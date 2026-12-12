@@ -4,7 +4,6 @@ import { defineConfig } from "vite"
 import react from "@vitejs/plugin-react"
 
 const manualChunks = (id: string) => {
-    if (id.includes("/node_modules/@react-pdf/renderer/")) return "vendor-react-pdf"
     if (id.includes("/node_modules/react-select/")) return "vendor-react-select"
     if (id.includes("/node_modules/@dnd-kit/")) return "vendor-dnd"
     return undefined
