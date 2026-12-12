@@ -4,7 +4,6 @@ import SortableList from "@/features/sortable/List"
 export default function Project() {
     return (
         <SortableList
-            header="Personal Project"
             section="personalProjects"
             renderItem={(item) => <ProjectForm item={item} />}
             getItemSummary={(item) => ({

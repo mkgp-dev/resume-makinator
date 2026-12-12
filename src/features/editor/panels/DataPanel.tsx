@@ -40,7 +40,7 @@ export default function DataPanel() {
     }, [hasPendingImport])
 
     return (
-        <EditorSection title="Transfer data">
+        <EditorSection>
             <Modal
                 ref={importWarningRef}
                 size="md"

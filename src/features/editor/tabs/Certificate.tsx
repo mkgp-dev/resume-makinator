@@ -4,7 +4,6 @@ import SortableList from "@/features/sortable/List"
 export default function Certificate() {
     return (
         <SortableList
-            header="Certificate"
             section="certificates"
             renderItem={(item) => <CertificateForm item={item} />}
             getItemSummary={(item) => ({

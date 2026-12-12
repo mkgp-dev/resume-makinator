@@ -4,7 +4,6 @@ import SortableList from "@/features/sortable/List"
 export default function Achievement() {
     return (
         <SortableList
-            header="Achievement"
             section="achievements"
             renderItem={(item) => <AchievementForm item={item} />}
             getItemSummary={(item) => ({

@@ -16,7 +16,7 @@ import {
 import clsx from "clsx"
 import { useState } from "react"
 import type { ReactNode } from "react"
-import { navigate } from "@/shared/lib/navigation"
+import { PAGE_NAMES, navigate } from "@/shared/lib/navigation"
 import type { ActivePage, PageId } from "@/shared/lib/navigation"
 
 type NavigationProps = {
@@ -25,25 +25,24 @@ type NavigationProps = {
 
 type NavigationTab = {
     id: PageId
-    label: string
     icon: ReactNode
 }
 
 const mainTabs: NavigationTab[] = [
-    { id: "about", label: "About you", icon: <UserIcon className="size-4 shrink-0" /> },
-    { id: "information", label: "Information", icon: <IdentificationIcon className="size-4 shrink-0" /> },
-    { id: "education", label: "Education", icon: <AcademicCapIcon className="size-4 shrink-0" /> },
-    { id: "skill", label: "Skill", icon: <WrenchScrewdriverIcon className="size-4 shrink-0" /> },
-    { id: "work", label: "Work Experience", icon: <BriefcaseIcon className="size-4 shrink-0" /> },
-    { id: "project", label: "Personal Project", icon: <CodeBracketIcon className="size-4 shrink-0" /> },
-    { id: "certificate", label: "Certificate", icon: <DocumentTextIcon className="size-4 shrink-0" /> },
-    { id: "achievement", label: "Achievement", icon: <StarIcon className="size-4 shrink-0" /> },
-    { id: "reference", label: "Reference", icon: <UsersIcon className="size-4 shrink-0" /> },
+    { id: "about", icon: <UserIcon className="size-4 shrink-0" /> },
+    { id: "information", icon: <IdentificationIcon className="size-4 shrink-0" /> },
+    { id: "education", icon: <AcademicCapIcon className="size-4 shrink-0" /> },
+    { id: "skill", icon: <WrenchScrewdriverIcon className="size-4 shrink-0" /> },
+    { id: "work", icon: <BriefcaseIcon className="size-4 shrink-0" /> },
+    { id: "project", icon: <CodeBracketIcon className="size-4 shrink-0" /> },
+    { id: "certificate", icon: <DocumentTextIcon className="size-4 shrink-0" /> },
+    { id: "achievement", icon: <StarIcon className="size-4 shrink-0" /> },
+    { id: "reference", icon: <UsersIcon className="size-4 shrink-0" /> },
 ]
 
 const secondaryTabs: NavigationTab[] = [
-    { id: "config", label: "Configuration", icon: <Cog8ToothIcon className="size-4 shrink-0" /> },
-    { id: "data", label: "Data", icon: <ArchiveBoxIcon className="size-4 shrink-0" /> },
+    { id: "config", icon: <Cog8ToothIcon className="size-4 shrink-0" /> },
+    { id: "data", icon: <ArchiveBoxIcon className="size-4 shrink-0" /> },
 ]
 
 function NavigationButton({
@@ -57,12 +56,14 @@ function NavigationButton({
     onClick: () => void
     showLabel?: boolean
 }) {
+    const label = PAGE_NAMES[item.id]
+
     return (
-        <div className={clsx(!showLabel && "tooltip tooltip-right")} data-tip={item.label}>
+        <div className={clsx(!showLabel && "tooltip tooltip-right")} data-tip={label}>
             <button
                 type="button"
                 onClick={onClick}
-                aria-label={item.label}
+                aria-label={label}
                 aria-current={active ? "page" : undefined}
                 className={clsx(
                     "group relative flex h-11 items-center gap-3 rounded-[0.35rem] border px-3 text-sm transition-colors duration-150",
@@ -73,7 +74,7 @@ function NavigationButton({
                 )}
             >
                 {item.icon}
-                <span className={clsx(showLabel ? "inline" : "sr-only")}>{item.label}</span>
+                <span className={clsx(showLabel ? "inline" : "sr-only")}>{label}</span>
             </button>
         </div>
     )
@@ -81,7 +82,6 @@ function NavigationButton({
 
 export default function Navigation({ active }: NavigationProps) {
     const [isMobileOpen, setIsMobileOpen] = useState(false)
-    const activeItem = [...mainTabs, ...secondaryTabs].find((item) => item.id === active) ?? mainTabs[0]
 
     const handleSelect = (pageId: PageId) => {
         navigate(pageId)
@@ -93,7 +93,7 @@ export default function Navigation({ active }: NavigationProps) {
             <div className="editor-panel-surface sticky top-3 z-30 mb-4 flex items-center justify-between rounded-[0.45rem] px-3 py-2 lg:hidden">
                 <div className="min-w-0">
                     <div className="truncate font-manrope text-base font-semibold text-slate-100">
-                        {activeItem.label}
+                        {PAGE_NAMES[active || "about"]}
                     </div>
                 </div>
 

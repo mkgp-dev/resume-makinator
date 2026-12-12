@@ -15,9 +15,9 @@ test.describe("resume editor", () => {
 
         const nav = page.getByTestId("editor-sidebar-desktop")
         await expect(nav).toBeVisible()
-        await expect(page.getByTestId("editor-sidebar-main-group")).toContainText("About you")
-        await expect(page.getByTestId("editor-sidebar-secondary-group")).toContainText("Configuration")
-        await expect(page.getByTestId("editor-sidebar-secondary-group")).toContainText("Data")
+        await expect(page.getByTestId("editor-sidebar-main-group")).toContainText("About You")
+        await expect(page.getByTestId("editor-sidebar-secondary-group")).toContainText("Template Settings")
+        await expect(page.getByTestId("editor-sidebar-secondary-group")).toContainText("Transfer Data")
         await expect(page.getByTestId("editor-preview-panel")).toBeVisible()
         await expect(page.getByText("Resume editor")).toHaveCount(0)
 
@@ -98,7 +98,7 @@ test.describe("resume editor", () => {
         await page.getByRole("button", { name: "Get started" }).click()
         await page.getByRole("button", { name: "I understand" }).click()
 
-        await page.getByRole("button", { name: "Personal Project" }).click()
+        await page.getByRole("button", { name: "Personal Projects" }).click()
 
         const addButton = page.getByRole("button", { name: "Add an item" })
         for (let index = 0; index < 4; index += 1) {
@@ -119,7 +119,7 @@ test.describe("resume editor", () => {
         await page.getByRole("button", { name: "Get started" }).click()
         await page.getByRole("button", { name: "I understand" }).click()
 
-        await page.getByRole("button", { name: "Configuration" }).click()
+        await page.getByRole("button", { name: "Template Settings" }).click()
         await expect(page.getByRole("checkbox", { name: "Enable profile picture" })).toBeVisible()
 
         await expect(page.getByTestId("chat-assistant-trigger")).toHaveCount(0)

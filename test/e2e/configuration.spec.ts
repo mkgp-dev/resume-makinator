@@ -15,7 +15,7 @@ test.describe("resume editor", () => {
         await page.getByRole("button", { name: "Get started" }).click()
         await page.getByRole("button", { name: "I understand" }).click()
 
-        await page.getByRole("button", { name: "Configuration" }).click()
+        await page.getByRole("button", { name: "Template Settings" }).click()
         const templateCheckboxFrame = page.getByRole("checkbox", { name: "Enable profile picture" }).locator("..")
 
         await expect(templateCheckboxFrame).toBeVisible()
@@ -35,7 +35,7 @@ test.describe("resume editor", () => {
         await page.getByRole("button", { name: "Get started" }).click()
         await page.getByRole("button", { name: "I understand" }).click()
 
-        await page.getByRole("button", { name: "Configuration" }).click()
+        await page.getByRole("button", { name: "Template Settings" }).click()
 
         const themeField = page
             .getByRole("group")
@@ -55,7 +55,7 @@ test.describe("resume editor", () => {
 
         await expectSaved(page, { configuration: { template: "classic" } })
         await page.reload()
-        await page.getByRole("button", { name: "Configuration" }).click()
+        await page.getByRole("button", { name: "Template Settings" }).click()
 
         await expect(themeField).toContainText("Classic")
         await expect(page.getByRole("group", { name: "Modify components" })).toBeVisible()
@@ -66,12 +66,12 @@ test.describe("resume editor", () => {
         await page.getByRole("button", { name: "Get started" }).click()
         await page.getByRole("button", { name: "I understand" }).click()
 
-        await page.getByRole("button", { name: "Data" }).click()
+        await page.getByRole("button", { name: "Transfer Data" }).click()
         await page.locator('input[type="file"]').setInputFiles(classicImportPath)
-        await page.getByRole("button", { name: "About you" }).click()
+        await page.getByRole("button", { name: "About You" }).click()
         await expect(page.getByRole("textbox", { name: "Name" })).toHaveValue("Katherine Johnson")
 
-        await page.getByRole("button", { name: "Configuration" }).click()
+        await page.getByRole("button", { name: "Template Settings" }).click()
 
         await expect(
             page
@@ -93,7 +93,7 @@ test.describe("resume editor", () => {
         await page.getByRole("button", { name: "Get started" }).click()
         await page.getByRole("button", { name: "I understand" }).click()
 
-        await page.getByRole("button", { name: "Configuration" }).click()
+        await page.getByRole("button", { name: "Template Settings" }).click()
 
         await page.getByLabel("Select your theme").click()
         await page.getByText("Modern", { exact: true }).click()
@@ -111,7 +111,7 @@ test.describe("resume editor", () => {
 
         await expectSaved(page, { configuration: { template: "modern" }, template: { modern: { bulletText: true } } })
         await page.reload()
-        await page.getByRole("button", { name: "Configuration" }).click()
+        await page.getByRole("button", { name: "Template Settings" }).click()
 
         await expect(page.getByLabel("Accent color")).toBeVisible()
         await expect(page.getByRole("checkbox", { name: "Enable bullets" })).toBeChecked()
@@ -123,12 +123,12 @@ test.describe("resume editor", () => {
         await page.getByRole("button", { name: "Get started" }).click()
         await page.getByRole("button", { name: "I understand" }).click()
 
-        await page.getByRole("button", { name: "Data" }).click()
+        await page.getByRole("button", { name: "Transfer Data" }).click()
         await page.locator('input[type="file"]').setInputFiles(modernImportPath)
-        await page.getByRole("button", { name: "About you" }).click()
+        await page.getByRole("button", { name: "About You" }).click()
         await expect(page.getByRole("textbox", { name: "Name" })).toHaveValue("Dorothy Vaughan")
 
-        await page.getByRole("button", { name: "Configuration" }).click()
+        await page.getByRole("button", { name: "Template Settings" }).click()
 
         await expect(
             page
@@ -151,7 +151,7 @@ test.describe("resume editor", () => {
         await page.getByRole("button", { name: "Get started" }).click()
         await page.getByRole("button", { name: "I understand" }).click()
 
-        await page.getByRole("button", { name: "Configuration" }).click()
+        await page.getByRole("button", { name: "Template Settings" }).click()
         await page.getByLabel("Select your theme").click()
         await page.getByText("Modern", { exact: true }).click()
 
@@ -162,7 +162,7 @@ test.describe("resume editor", () => {
 
         await expectSaved(page, { template: { modern: { mainSections: expect.arrayContaining(["achievements"]) } } })
         await page.reload()
-        await page.getByRole("button", { name: "Configuration" }).click()
+        await page.getByRole("button", { name: "Template Settings" }).click()
 
         await expect(page.getByTestId("modern-main-sections")).toContainText("Achievements")
     })
@@ -173,7 +173,7 @@ test.describe("resume editor", () => {
         await page.getByRole("button", { name: "Get started" }).click()
         await page.getByRole("button", { name: "I understand" }).click()
 
-        await page.getByRole("button", { name: "Configuration" }).click()
+        await page.getByRole("button", { name: "Template Settings" }).click()
         await page.getByLabel("Select your theme").click()
         await page.getByText("Modern", { exact: true }).click()
 
@@ -197,7 +197,7 @@ test.describe("resume editor", () => {
         await page.getByRole("button", { name: "Get started" }).click()
         await page.getByRole("button", { name: "I understand" }).click()
 
-        await page.getByRole("button", { name: "Configuration" }).click()
+        await page.getByRole("button", { name: "Template Settings" }).click()
         await page.getByLabel("Select your theme").click()
         await page.getByText("Modern Alt", { exact: true }).click()
 
@@ -208,7 +208,7 @@ test.describe("resume editor", () => {
 
         await expectSaved(page, { configuration: { template: "modern-alt" } })
         await page.reload()
-        await page.getByRole("button", { name: "Configuration" }).click()
+        await page.getByRole("button", { name: "Template Settings" }).click()
 
         await expect(page.getByLabel("Banner color")).toBeVisible()
         await expect(page.getByRole("group", { name: "Modify components" })).toBeVisible()
@@ -219,12 +219,12 @@ test.describe("resume editor", () => {
         await page.getByRole("button", { name: "Get started" }).click()
         await page.getByRole("button", { name: "I understand" }).click()
 
-        await page.getByRole("button", { name: "Data" }).click()
+        await page.getByRole("button", { name: "Transfer Data" }).click()
         await page.locator('input[type="file"]').setInputFiles(modernAltImportPath)
-        await page.getByRole("button", { name: "About you" }).click()
+        await page.getByRole("button", { name: "About You" }).click()
         await expect(page.getByRole("textbox", { name: "Name" })).toHaveValue("Harold Finch")
 
-        await page.getByRole("button", { name: "Configuration" }).click()
+        await page.getByRole("button", { name: "Template Settings" }).click()
 
         await expect(
             page
@@ -244,7 +244,7 @@ test.describe("resume editor", () => {
         await page.getByRole("button", { name: "Get started" }).click()
         await page.getByRole("button", { name: "I understand" }).click()
 
-        await page.getByRole("button", { name: "Configuration" }).click()
+        await page.getByRole("button", { name: "Template Settings" }).click()
         await page.getByLabel("Select your theme").click()
         await page.getByText("Modern Alt", { exact: true }).click()
 

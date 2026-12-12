@@ -14,7 +14,7 @@ test.describe("resume editor", () => {
         await page.getByRole("button", { name: "Get started" }).click()
         await page.getByRole("button", { name: "I understand" }).click()
 
-        await page.getByRole("button", { name: "Data" }).click()
+        await page.getByRole("button", { name: "Transfer Data" }).click()
         const fileInput = page.locator('input[type="file"]')
 
         await fileInput.setInputFiles({
@@ -28,7 +28,7 @@ test.describe("resume editor", () => {
         ).toBeVisible()
 
         await fileInput.setInputFiles(validImportPath)
-        await page.getByRole("button", { name: "About you" }).click()
+        await page.getByRole("button", { name: "About You" }).click()
         await expect(page.getByRole("textbox", { name: "Name" })).toHaveValue("Grace Hopper")
         await expect(page.getByRole("textbox", { name: "Position (Optional)" })).toHaveValue("Computer Scientist")
     })
@@ -37,7 +37,7 @@ test.describe("resume editor", () => {
         await page.goto("/")
         await page.getByRole("button", { name: "Get started" }).click()
         await page.getByRole("button", { name: "I understand" }).click()
-        await page.getByRole("button", { name: "Data" }).click()
+        await page.getByRole("button", { name: "Transfer Data" }).click()
 
         const { activePage: _activePage, ...data } = JSON.parse(readFileSync(modernAltImportPath, "utf8"))
         data.configuration.fontStyle = "Comic Sans"
@@ -58,7 +58,7 @@ test.describe("resume editor", () => {
         await page.getByRole("button", { name: "Get started" }).click()
         await page.getByRole("button", { name: "I understand" }).click()
 
-        await page.getByRole("button", { name: "Data" }).click()
+        await page.getByRole("button", { name: "Transfer Data" }).click()
 
         const downloadPromise = page.waitForEvent("download", (download) =>
             download.suggestedFilename().endsWith(".json"),
@@ -84,13 +84,13 @@ test.describe("resume editor", () => {
         await page.getByRole("button", { name: "Get started" }).click()
         await page.getByRole("button", { name: "I understand" }).click()
 
-        await page.getByRole("button", { name: "Configuration" }).click()
+        await page.getByRole("button", { name: "Template Settings" }).click()
         await page.getByLabel("Select your theme").click()
         await page.getByText("Modern", { exact: true }).click()
         await page.getByRole("checkbox", { name: "Enable bullets" }).click()
         await expect(page.getByRole("checkbox", { name: "Enable bullets" })).toBeChecked()
 
-        await page.getByRole("button", { name: "Data" }).click()
+        await page.getByRole("button", { name: "Transfer Data" }).click()
 
         const downloadPromise = page.waitForEvent("download", (download) =>
             download.suggestedFilename().endsWith(".json"),
@@ -104,7 +104,7 @@ test.describe("resume editor", () => {
         await page.getByRole("button", { name: "Reset" }).click()
         await page.getByRole("button", { name: "Reset" }).nth(1).click()
 
-        await page.getByRole("button", { name: "Configuration" }).click()
+        await page.getByRole("button", { name: "Template Settings" }).click()
         await expect(
             page
                 .getByRole("group")
@@ -114,12 +114,12 @@ test.describe("resume editor", () => {
                 .first(),
         ).toContainText("Simple Whitepaper")
 
-        await page.getByRole("button", { name: "Data" }).click()
+        await page.getByRole("button", { name: "Transfer Data" }).click()
         await page.locator('input[type="file"]').setInputFiles(exportedPath)
 
         await expect(page.getByRole("alert").filter({ hasText: "Data import completed without issues" })).toBeVisible()
 
-        await page.getByRole("button", { name: "Configuration" }).click()
+        await page.getByRole("button", { name: "Template Settings" }).click()
         await expect(
             page
                 .getByRole("group")
@@ -136,7 +136,7 @@ test.describe("resume editor", () => {
         await page.getByRole("button", { name: "Get started" }).click()
         await page.getByRole("button", { name: "I understand" }).click()
 
-        await page.getByRole("button", { name: "Data" }).click()
+        await page.getByRole("button", { name: "Transfer Data" }).click()
         await page.getByRole("button", { name: "Reset" }).click()
 
         const dialog = page.getByRole("dialog")

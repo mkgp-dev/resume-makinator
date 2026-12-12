@@ -2,11 +2,11 @@ import { expect, test, type Page } from "@playwright/test"
 
 type Section = { path: string; label: string; title: string }
 
-const ABOUT: Section = { path: "/about", label: "About you", title: "About You | Resume Makinator" }
+const ABOUT: Section = { path: "/about", label: "About You", title: "About You | Resume Makinator" }
 const EDUCATION: Section = { path: "/education", label: "Education", title: "Education | Resume Makinator" }
 const WORK: Section = { path: "/work", label: "Work Experience", title: "Work Experience | Resume Makinator" }
-const SKILL: Section = { path: "/skill", label: "Skill", title: "Skills | Resume Makinator" }
-const CERTIFICATE: Section = { path: "/certificate", label: "Certificate", title: "Certificates | Resume Makinator" }
+const SKILL: Section = { path: "/skill", label: "Skills", title: "Skills | Resume Makinator" }
+const CERTIFICATE: Section = { path: "/certificate", label: "Certificates", title: "Certificates | Resume Makinator" }
 
 const sidebarButton = (page: Page, label: string) =>
     page.getByTestId("editor-sidebar-desktop").getByRole("button", { name: label, exact: true })
@@ -30,13 +30,13 @@ test.describe("section paths", () => {
 
         await sidebarButton(page, EDUCATION.label).click()
         await expectSection(page, EDUCATION)
-        await expect(page.getByRole("heading", { level: 2, name: "Education" })).toBeVisible()
+        await expect(page.getByRole("heading", { level: 1, name: "Education" })).toBeVisible()
         await sidebarButton(page, WORK.label).click()
         await expectSection(page, WORK)
 
         await page.goBack()
         await expectSection(page, EDUCATION)
-        await expect(page.getByRole("heading", { level: 2, name: "Education" })).toBeVisible()
+        await expect(page.getByRole("heading", { level: 1, name: "Education" })).toBeVisible()
         await page.goBack()
         await expectSection(page, ABOUT)
         await expect(page.getByRole("textbox", { name: "Name" })).toBeVisible()
@@ -70,7 +70,7 @@ test.describe("section paths", () => {
         await tab.goto(CERTIFICATE.path)
 
         await expectSection(tab, CERTIFICATE)
-        await expect(tab.getByRole("heading", { level: 2, name: "Certificate" })).toBeVisible()
+        await expect(tab.getByRole("heading", { level: 1, name: "Certificates" })).toBeVisible()
         await expectSection(page, ABOUT)
     })
 })
