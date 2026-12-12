@@ -20,5 +20,11 @@ export default defineConfig({
         include: ["test/unit/**/*.test.ts", "src/**/*.test.{ts,tsx}"],
         restoreMocks: true,
         setupFiles: ["./test/unit/setup.ts"],
+        coverage: {
+            include: ["src/**/*.{ts,tsx}"],
+            exclude: ["src/**/*.test.{ts,tsx}"],
+            reporter: ["text-summary"],
+            thresholds: { lines: 83.61 },
+        },
     },
 })

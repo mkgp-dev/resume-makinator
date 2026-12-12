@@ -1,0 +1,101 @@
+import AxeBuilder from "@axe-core/playwright"
+import { expect, test, type Page } from "@playwright/test"
+import { fileURLToPath } from "url"
+import path from "path"
+
+const validImportPath = path.join(
+    path.dirname(fileURLToPath(import.meta.url)),
+    "..",
+    "fixtures",
+    "resume-import-valid.json",
+)
+
+const EDITOR_TABS = [
+    "About you",
+    "Information",
+    "Education",
+    "Skill",
+    "Work Experience",
+    "Personal Project",
+    "Certificate",
+    "Achievement",
+    "Reference",
+    "Configuration",
+    "Data",
+]
+
+const MAIN_EDITOR_VIOLATIONS = { "page-has-heading-one": 1 }
+const MAIN_VIOLATIONS: Record<string, Record<string, number>> = {
+    "landing page": { "label-content-name-mismatch": 1 },
+    ...Object.fromEntries(EDITOR_TABS.map((tab) => [`${tab} tab`, MAIN_EDITOR_VIOLATIONS])),
+    "Configuration tab": { ...MAIN_EDITOR_VIOLATIONS, "aria-command-name": 10, label: 10 },
+}
+
+const expectNoNewViolations = async (page: Page) => {
+    const allowed = MAIN_VIOLATIONS[test.info().title] ?? {}
+    await page.evaluate(() =>
+        Promise.allSettled(
+            document
+                .getAnimations()
+                .filter((animation) => animation.effect?.getComputedTiming().endTime !== Infinity)
+                .map((animation) => animation.finished),
+        ),
+    )
+    const { violations } = await new AxeBuilder({ page }).exclude('iframe[title="Resume Preview"]').analyze()
+    const overLimit = violations
+        .filter(({ id, nodes }) => nodes.length > (allowed[id] ?? 0))
+        .map(
+            ({ id, nodes }) =>
+                `${id}: ${nodes.length} > ${allowed[id] ?? 0} (${nodes.map((node) => node.target.join(" ")).join(", ")})`,
+        )
+    expect(overLimit).toEqual([])
+}
+
+const openEditor = async (page: Page) => {
+    await page.goto("/")
+    await page.getByRole("button", { name: "Get started" }).click()
+    await page.getByRole("button", { name: "I understand" }).click()
+    await expect(page.getByRole("dialog")).toHaveCount(0)
+}
+
+test.describe("accessibility", () => {
+    test("landing page", async ({ page }) => {
+        await page.goto("/")
+        await expect(page.getByText("This is Resume Makinator")).toBeVisible()
+        await expectNoNewViolations(page)
+    })
+
+    test("privacy dialog", async ({ page }) => {
+        await page.goto("/")
+        await page.getByRole("button", { name: "Get started" }).click()
+        await expect(page.getByRole("button", { name: "I understand" })).toBeVisible()
+        await expectNoNewViolations(page)
+    })
+
+    for (const tab of EDITOR_TABS) {
+        test(`${tab} tab`, async ({ page }) => {
+            await openEditor(page)
+            await page.getByRole("button", { name: tab }).click()
+            await expect(page.getByRole("button", { name: tab })).toHaveAttribute("aria-current", "page")
+            await expect(page.getByRole("heading", { level: 2 }).first()).toBeVisible()
+            await expectNoNewViolations(page)
+        })
+    }
+
+    test("reset dialog", async ({ page }) => {
+        await openEditor(page)
+        await page.getByRole("button", { name: "Data" }).click()
+        await page.getByRole("button", { name: "Reset" }).click()
+        await expect(page.getByRole("dialog")).toBeVisible()
+        await expectNoNewViolations(page)
+    })
+
+    test("import warning dialog", async ({ page }) => {
+        await openEditor(page)
+        await page.getByRole("textbox", { name: "Name" }).fill("Ada Lovelace")
+        await page.getByRole("button", { name: "Data" }).click()
+        await page.locator('input[type="file"]').setInputFiles(validImportPath)
+        await expect(page.getByRole("heading", { name: "Replace current resume data?" })).toBeVisible()
+        await expectNoNewViolations(page)
+    })
+})

@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test"
+import { expect, test, type Page } from "@playwright/test"
 import { fileURLToPath } from "url"
 import path from "path"
 import { readFileSync } from "fs"
@@ -9,6 +9,32 @@ const validImportPath = path.join(__dirname, "..", "fixtures", "resume-import-va
 const classicImportPath = path.join(__dirname, "..", "fixtures", "resume-import-classic.json")
 const modernImportPath = path.join(__dirname, "..", "fixtures", "resume-import-modern.json")
 const modernAltImportPath = path.join(__dirname, "..", "fixtures", "resume-import-modern-alt.json")
+
+const readSavedResume = (page: Page) =>
+    page.evaluate(
+        () =>
+            new Promise<unknown>((resolve, reject) => {
+                const request = indexedDB.open("rmLocalData")
+                request.onerror = () => reject(request.error)
+                request.onsuccess = () => {
+                    const db = request.result
+                    if (!db.objectStoreNames.contains("rmStorage")) {
+                        db.close()
+                        resolve(null)
+                        return
+                    }
+                    const read = db.transaction("rmStorage").objectStore("rmStorage").get("resumeData")
+                    read.onerror = () => reject(read.error)
+                    read.onsuccess = () => {
+                        db.close()
+                        resolve(typeof read.result === "string" ? JSON.parse(read.result).state : null)
+                    }
+                }
+            }),
+    )
+
+const expectSaved = (page: Page, state: Record<string, unknown>) =>
+    expect.poll(() => readSavedResume(page)).toMatchObject(state)
 
 test.describe("resume editor", () => {
     test("landing page uses a two-part hero with builder-inspired proof on desktop", async ({ page }) => {
@@ -78,7 +104,7 @@ test.describe("resume editor", () => {
         await page.getByRole("button", { name: "I understand" }).click()
         await expect(page.getByRole("button", { name: "I understand" })).toHaveCount(0)
 
-        await page.waitForTimeout(300)
+        await expectSaved(page, { hasAcknowledgedPrivacy: true })
         await page.reload()
         await expect(page.getByRole("button", { name: "I understand" })).toHaveCount(0, { timeout: 10000 })
     })
@@ -91,7 +117,7 @@ test.describe("resume editor", () => {
         await page.getByRole("textbox", { name: "Name" }).fill("Ada Lovelace")
         await page.getByRole("textbox", { name: "Position (Optional)" }).fill("Analyst")
 
-        await page.waitForTimeout(300)
+        await expectSaved(page, { personalDetails: { fullName: "Ada Lovelace", jobTitle: "Analyst" } })
         await page.reload()
 
         await expect(page.getByRole("textbox", { name: "Name" })).toHaveValue("Ada Lovelace")
@@ -711,6 +737,7 @@ test.describe("resume editor", () => {
         await expect(page.getByRole("textbox", { name: "Profile picture size" })).toBeVisible()
         await expect(page.getByRole("group", { name: "Modify components" })).toBeVisible()
 
+        await expectSaved(page, { configuration: { template: "classic" } })
         await page.reload()
         await page.getByRole("button", { name: "Configuration" }).click()
 
@@ -765,7 +792,7 @@ test.describe("resume editor", () => {
         await bulletsToggle.click()
         await expect(bulletsToggle).toBeChecked()
 
-        await page.waitForTimeout(300)
+        await expectSaved(page, { configuration: { template: "modern" }, template: { modern: { bulletText: true } } })
         await page.reload()
         await page.getByRole("button", { name: "Configuration" }).click()
 
@@ -815,6 +842,7 @@ test.describe("resume editor", () => {
         await expect(page.getByTestId("modern-sidebar-sections")).not.toContainText("Achievements")
         await expect(page.getByTestId("modern-main-sections")).toContainText("Achievements")
 
+        await expectSaved(page, { template: { modern: { mainSections: expect.arrayContaining(["achievements"]) } } })
         await page.reload()
         await page.getByRole("button", { name: "Configuration" }).click()
 
@@ -860,6 +888,7 @@ test.describe("resume editor", () => {
         await expect(page.getByRole("group", { name: "Modify components" })).toBeVisible()
         await expect(page.getByRole("group", { name: "Section layout" })).toHaveCount(0)
 
+        await expectSaved(page, { configuration: { template: "modern-alt" } })
         await page.reload()
         await page.getByRole("button", { name: "Configuration" }).click()
 
