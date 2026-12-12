@@ -4,6 +4,7 @@ import { createResumeImportData } from "@/entities/resume/lib/importExport"
 import { useResumeStore } from "@/entities/resume/store/useResumeStore"
 import { validateImportData } from "@/entities/resume/validation/import"
 import { useInterfaceStore } from "@/shared/store/useInterfaceStore"
+import type { ItemSectionKey, SectionItemMap } from "@/entities/resume/types"
 import { sendChatAssistantRequest } from "@/features/chat-assistant/api/sendChatAssistantRequest"
 import fixture from "../../../../test/fixtures/resume-import-valid.json"
 
@@ -45,6 +46,14 @@ const lastSavedResume = () => {
 }
 
 const resumeData = () => createResumeImportData(useResumeStore.getState())
+
+type SectionCase = {
+    [K in ItemSectionKey]: {
+        section: K
+        empty: Omit<SectionItemMap[K], "id">
+        patch: Partial<SectionItemMap[K]>
+    }
+}[ItemSectionKey]
 
 beforeEach(() => {
     useResumeStore.setState({ ...initialState, hasHydrated: false }, true)
@@ -240,6 +249,105 @@ describe("useResumeStore", () => {
                 schemaVersion: 4,
                 hasAcknowledgedPrivacy: true,
             })
+        })
+    })
+
+    describe.each<SectionCase>([
+        {
+            section: "education",
+            empty: { schoolName: "", courseDegree: "", startYear: "", endYear: "", currentEnrolled: false },
+            patch: { schoolName: "MIT" },
+        },
+        {
+            section: "references",
+            empty: { fullName: "", jobTitle: "", companyName: "", defaultPhoneNumber: "", defaultEmail: "" },
+            patch: { fullName: "Grace Hopper" },
+        },
+        {
+            section: "coreSkills",
+            empty: { devLanguage: "", devFramework: [] },
+            patch: { devLanguage: "TypeScript", devFramework: ["React"] },
+        },
+        {
+            section: "workExperiences",
+            empty: {
+                companyName: "",
+                jobTitle: "",
+                briefSummary: "",
+                startYear: "",
+                endYear: "",
+                currentlyHired: false,
+                bulletType: false,
+                bulletSummary: [],
+            },
+            patch: { jobTitle: "Engineer", bulletSummary: ["Shipped"] },
+        },
+        {
+            section: "personalProjects",
+            empty: {
+                projectName: "",
+                projectSubtitle: "",
+                preview: "",
+                briefSummary: "",
+                bulletType: false,
+                bulletSummary: [],
+            },
+            patch: { projectName: "Makinator" },
+        },
+        {
+            section: "certificates",
+            empty: { certificateName: "", certificateIssuer: "", yearIssued: "", certificateDescription: "" },
+            patch: { certificateName: "CS50x" },
+        },
+        {
+            section: "achievements",
+            empty: { achievementName: "", achievementIssuer: "", yearIssued: "", achievementDescription: "" },
+            patch: { achievementName: "Dean's list" },
+        },
+    ])("$section entries", ({ section, empty, patch }) => {
+        const entries = () => useResumeStore.getState()[section]
+
+        it("addItem appends an empty entry, returns its id and saves it", () => {
+            const first = useResumeStore.getState().addItem(section)
+            const second = useResumeStore.getState().addItem(section)
+
+            expect(first).not.toBe(second)
+            expect(entries()).toEqual([
+                { ...empty, id: first },
+                { ...empty, id: second },
+            ])
+            expect(lastSavedResume().state[section]).toEqual(entries())
+        })
+
+        it("updateItem changes only the entry with that id", () => {
+            const first = useResumeStore.getState().addItem(section)
+            const second = useResumeStore.getState().addItem(section)
+
+            useResumeStore.getState().updateItem(section, second, patch)
+
+            expect(entries()).toEqual([
+                { ...empty, id: first },
+                { ...empty, ...patch, id: second },
+            ])
+        })
+
+        it("removeItem drops only the entry with that id", () => {
+            const first = useResumeStore.getState().addItem(section)
+            const second = useResumeStore.getState().addItem(section)
+
+            useResumeStore.getState().removeItem(section, first)
+
+            expect(entries()).toEqual([{ ...empty, id: second }])
+        })
+
+        it("updateItemOrder stores the entries in the order given", () => {
+            const first = useResumeStore.getState().addItem(section)
+            const second = useResumeStore.getState().addItem(section)
+            const [a, b] = entries()
+
+            useResumeStore.getState().updateItemOrder(section, [b, a])
+
+            expect(entries().map((entry) => entry.id)).toEqual([second, first])
         })
     })
 
