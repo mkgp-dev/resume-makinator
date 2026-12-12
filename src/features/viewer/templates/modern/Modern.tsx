@@ -1,22 +1,11 @@
 import { Image, Link, Text, View, StyleSheet } from "@react-pdf/renderer"
-import Home from "@/features/viewer/components/icons/Home"
-import Mail from "@/features/viewer/components/icons/Mail"
-import Phone from "@/features/viewer/components/icons/Phone"
-import Github from "@/features/viewer/components/icons/Github"
-import Linkedin from "@/features/viewer/components/icons/Linkedin"
 import { createTemplateSections } from "@/features/viewer/templates/blocks/createSections"
+import { getContactItems } from "@/features/viewer/templates/contactItems"
 import type { ModernTemplateConfig, ResumePreviewData } from "@/entities/resume/types"
-import type { ReactElement, ReactNode } from "react"
+import type { ReactNode } from "react"
 
 type ModernProps = {
     data: ResumePreviewData
-}
-
-type ContactItem = {
-    key: string
-    icon: ReactElement
-    text: string
-    href?: string
 }
 
 const SIDEBAR_WIDTH = "31%"
@@ -170,27 +159,7 @@ function ModernIdentityBlock({
         },
     })
 
-    const contactItems = [
-        data.defaultAddress ? { key: "address", icon: <Home />, text: data.defaultAddress } : null,
-        data.defaultEmail ? { key: "email", icon: <Mail />, text: data.defaultEmail } : null,
-        data.defaultPhoneNumber ? { key: "phone", icon: <Phone />, text: `+${data.defaultPhoneNumber}` } : null,
-        data.socialGithub
-            ? {
-                  key: "github",
-                  icon: <Github />,
-                  text: data.socialGithub,
-                  href: `https://github.com/${data.socialGithub}`,
-              }
-            : null,
-        data.socialLinkedin
-            ? {
-                  key: "linkedin",
-                  icon: <Linkedin />,
-                  text: data.socialLinkedin,
-                  href: `https://www.linkedin.com/in/${data.socialLinkedin}`,
-              }
-            : null,
-    ].filter((item): item is ContactItem => Boolean(item))
+    const contactItems = getContactItems(data)
 
     return (
         <View style={styles.container}>

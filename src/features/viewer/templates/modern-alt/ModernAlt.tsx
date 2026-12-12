@@ -1,22 +1,11 @@
 import { Image, Link, Text, View, StyleSheet } from "@react-pdf/renderer"
-import Home from "@/features/viewer/components/icons/Home"
-import Mail from "@/features/viewer/components/icons/Mail"
-import Phone from "@/features/viewer/components/icons/Phone"
-import Github from "@/features/viewer/components/icons/Github"
-import Linkedin from "@/features/viewer/components/icons/Linkedin"
 import { createTemplateSections } from "@/features/viewer/templates/blocks/createSections"
+import { getContactItems } from "@/features/viewer/templates/contactItems"
 import type { ModernAltTemplateConfig, ResumePreviewData } from "@/entities/resume/types"
-import type { ReactElement, ReactNode } from "react"
+import type { ReactNode } from "react"
 
 type ModernAltProps = {
     data: ResumePreviewData
-}
-
-type ContactItem = {
-    key: string
-    icon: ReactElement
-    text: string
-    href?: string
 }
 
 const getContrastTextColor = (hex: string) => {
@@ -138,31 +127,10 @@ function ModernAltBanner({
         },
     })
 
-    const contactItems = [
-        data.defaultEmail ? { key: "email", icon: <Mail color={contrastColor} />, text: data.defaultEmail } : null,
-        data.defaultPhoneNumber
-            ? { key: "phone", icon: <Phone color={contrastColor} />, text: `+${data.defaultPhoneNumber}` }
-            : null,
-        data.defaultAddress
-            ? { key: "address", icon: <Home color={contrastColor} />, text: data.defaultAddress }
-            : null,
-        data.socialLinkedin
-            ? {
-                  key: "linkedin",
-                  icon: <Linkedin color={contrastColor} />,
-                  text: data.socialLinkedin,
-                  href: `https://www.linkedin.com/in/${data.socialLinkedin}`,
-              }
-            : null,
-        data.socialGithub
-            ? {
-                  key: "github",
-                  icon: <Github color={contrastColor} />,
-                  text: data.socialGithub,
-                  href: `https://github.com/${data.socialGithub}`,
-              }
-            : null,
-    ].filter((item): item is ContactItem => Boolean(item))
+    const contactItems = getContactItems(data, {
+        color: contrastColor,
+        order: ["email", "phone", "address", "linkedin", "github"],
+    })
 
     return (
         <View style={styles.banner}>

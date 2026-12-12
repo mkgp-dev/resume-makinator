@@ -1,22 +1,10 @@
 import { View, Text, StyleSheet, Image, Link } from "@react-pdf/renderer"
-import Home from "@/features/viewer/components/icons/Home"
-import Mail from "@/features/viewer/components/icons/Mail"
-import Phone from "@/features/viewer/components/icons/Phone"
-import Github from "@/features/viewer/components/icons/Github"
-import Linkedin from "@/features/viewer/components/icons/Linkedin"
-import type { ReactElement } from "react"
+import { getContactItems } from "@/features/viewer/templates/contactItems"
 import type { PersonalDetails, SharedTemplateConfig } from "@/entities/resume/types"
 
 type HeaderProps = {
     data: PersonalDetails
     config: SharedTemplateConfig
-}
-
-type ContactItem = {
-    key: string
-    icon: ReactElement
-    text: string
-    href?: string
 }
 
 export default function Header({ data, config }: HeaderProps) {
@@ -70,27 +58,7 @@ export default function Header({ data, config }: HeaderProps) {
         },
     })
 
-    const contactItems = [
-        data.defaultAddress ? { key: "address", icon: <Home />, text: data.defaultAddress } : null,
-        data.defaultEmail ? { key: "email", icon: <Mail />, text: data.defaultEmail } : null,
-        data.defaultPhoneNumber ? { key: "phone", icon: <Phone />, text: `+${data.defaultPhoneNumber}` } : null,
-        data.socialGithub
-            ? {
-                  key: "github",
-                  icon: <Github />,
-                  text: data.socialGithub,
-                  href: `https://github.com/${data.socialGithub}`,
-              }
-            : null,
-        data.socialLinkedin
-            ? {
-                  key: "linkedin",
-                  icon: <Linkedin />,
-                  text: data.socialLinkedin,
-                  href: `https://www.linkedin.com/in/${data.socialLinkedin}`,
-              }
-            : null,
-    ].filter((item): item is ContactItem => Boolean(item))
+    const contactItems = getContactItems(data)
 
     return (
         <View style={styles.container}>

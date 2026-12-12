@@ -1,9 +1,5 @@
 import { View, Text, StyleSheet, Image, Link } from "@react-pdf/renderer"
-import Home from "@/features/viewer/components/icons/Home"
-import Mail from "@/features/viewer/components/icons/Mail"
-import Phone from "@/features/viewer/components/icons/Phone"
-import Github from "@/features/viewer/components/icons/Github"
-import Linkedin from "@/features/viewer/components/icons/Linkedin"
+import { getContactItems } from "@/features/viewer/templates/contactItems"
 import type { PersonalDetails, SharedTemplateConfig } from "@/entities/resume/types"
 
 type HeaderProps = {
@@ -66,44 +62,18 @@ export default function Header({ data, config, baseFontSize }: HeaderProps) {
                     {data.jobTitle ? <Text style={styles.title}>{data.jobTitle}</Text> : null}
 
                     <View style={config.inlineInformation ? styles.row : styles.column}>
-                        {data.defaultAddress ? (
-                            <View style={styles.item}>
-                                <Home />
-                                <Text>{data.defaultAddress}</Text>
+                        {getContactItems(data).map((item) => (
+                            <View key={item.key} style={styles.item}>
+                                {item.icon}
+                                {item.href ? (
+                                    <Link src={item.href} style={styles.link}>
+                                        {item.text}
+                                    </Link>
+                                ) : (
+                                    <Text>{item.text}</Text>
+                                )}
                             </View>
-                        ) : null}
-
-                        {data.defaultEmail ? (
-                            <View style={styles.item}>
-                                <Mail />
-                                <Text>{data.defaultEmail}</Text>
-                            </View>
-                        ) : null}
-
-                        {data.defaultPhoneNumber ? (
-                            <View style={styles.item}>
-                                <Phone />
-                                <Text>+{data.defaultPhoneNumber}</Text>
-                            </View>
-                        ) : null}
-
-                        {data.socialGithub ? (
-                            <View style={styles.item}>
-                                <Github />
-                                <Link src={`https://github.com/${data.socialGithub}`} style={styles.link}>
-                                    {data.socialGithub}
-                                </Link>
-                            </View>
-                        ) : null}
-
-                        {data.socialLinkedin ? (
-                            <View style={styles.item}>
-                                <Linkedin />
-                                <Link src={`https://www.linkedin.com/in/${data.socialLinkedin}`} style={styles.link}>
-                                    {data.socialLinkedin}
-                                </Link>
-                            </View>
-                        ) : null}
+                        ))}
                     </View>
                 </View>
 
