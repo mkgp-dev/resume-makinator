@@ -19,7 +19,7 @@ export default function ResetPanel() {
                     alignCenter={true}
                 />
 
-                <div className="flex items-center gap-2 mt-2 text-xs text-slate-500">
+                <div className="flex items-center gap-2 mt-2 text-xs text-slate-400">
                     <ExclamationTriangleIcon className="size-6 shrink-0" />
                     <span>This action will delete all your saved data and cannot be undone.</span>
                 </div>

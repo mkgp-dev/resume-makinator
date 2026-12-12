@@ -17,7 +17,7 @@ export default defineConfig({
     },
     test: {
         environment: "node",
-        include: ["test/unit/**/*.test.ts", "src/**/*.test.{ts,tsx}"],
+        include: ["test/unit/**/*.test.{ts,tsx}", "src/**/*.test.{ts,tsx}"],
         restoreMocks: true,
         setupFiles: ["./test/unit/setup.ts"],
         coverage: {

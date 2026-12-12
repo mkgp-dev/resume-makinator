@@ -1,8 +1,6 @@
 import { Suspense, lazy } from "react"
-import { PAGE_NAMES } from "@/shared/lib/navigation"
 import type { ActivePage } from "@/shared/lib/navigation"
 import type { PageId } from "@/shared/lib/navigation"
-import EditorSection from "@/shared/ui/EditorSection"
 
 type TabProps = {
     active: ActivePage
@@ -28,18 +26,16 @@ export default function Tab({ active }: TabProps) {
     const ActiveTab = TAB_COMPONENTS[active]
 
     return (
-        <div key={active} className="h-full animate-fade-in">
-            <EditorSection title={PAGE_NAMES[active]} heading="h1">
-                <Suspense
-                    fallback={
-                        <div className="flex h-full min-h-[18rem] items-center justify-center py-10">
-                            <span className="loading loading-spinner loading-md text-primary" />
-                        </div>
-                    }
-                >
-                    <ActiveTab />
-                </Suspense>
-            </EditorSection>
+        <div key={active} className="space-y-4 animate-fade-in">
+            <Suspense
+                fallback={
+                    <div className="flex h-full min-h-[18rem] items-center justify-center py-10">
+                        <span className="loading loading-spinner loading-md text-primary" />
+                    </div>
+                }
+            >
+                <ActiveTab />
+            </Suspense>
         </div>
     )
 }

@@ -24,10 +24,8 @@ const EDITOR_TABS = [
     "Transfer Data",
 ]
 
-const MAIN_EDITOR_VIOLATIONS = { "page-has-heading-one": 1 }
 const MAIN_VIOLATIONS: Record<string, Record<string, number>> = {
-    ...Object.fromEntries(EDITOR_TABS.map((tab) => [`${tab} tab`, MAIN_EDITOR_VIOLATIONS])),
-    "Template Settings tab": { ...MAIN_EDITOR_VIOLATIONS, "aria-command-name": 10, label: 10 },
+    "Template Settings tab": { "aria-command-name": 10, label: 10 },
 }
 
 const expectNoNewViolations = async (page: Page) => {

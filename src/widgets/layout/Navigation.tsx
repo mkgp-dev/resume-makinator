@@ -1,7 +1,6 @@
 import {
     ArchiveBoxIcon,
     AcademicCapIcon,
-    Bars3Icon,
     BriefcaseIcon,
     CodeBracketIcon,
     Cog8ToothIcon,
@@ -11,199 +10,127 @@ import {
     UserIcon,
     UsersIcon,
     WrenchScrewdriverIcon,
-    XMarkIcon,
 } from "@heroicons/react/24/solid"
-import clsx from "clsx"
-import { useState } from "react"
-import type { ReactNode } from "react"
+import { Drawer, Tooltip } from "@mantine/core"
+import type { ComponentType, SVGProps } from "react"
 import { PAGE_NAMES, navigate } from "@/shared/lib/navigation"
 import type { ActivePage, PageId } from "@/shared/lib/navigation"
+import classes from "@/widgets/layout/Shell.module.css"
 
 type NavigationProps = {
     active: ActivePage
+    opened: boolean
+    onClose: () => void
 }
 
 type NavigationTab = {
     id: PageId
-    icon: ReactNode
+    Icon: ComponentType<SVGProps<SVGSVGElement>>
 }
 
 const mainTabs: NavigationTab[] = [
-    { id: "about", icon: <UserIcon className="size-4 shrink-0" /> },
-    { id: "information", icon: <IdentificationIcon className="size-4 shrink-0" /> },
-    { id: "education", icon: <AcademicCapIcon className="size-4 shrink-0" /> },
-    { id: "skill", icon: <WrenchScrewdriverIcon className="size-4 shrink-0" /> },
-    { id: "work", icon: <BriefcaseIcon className="size-4 shrink-0" /> },
-    { id: "project", icon: <CodeBracketIcon className="size-4 shrink-0" /> },
-    { id: "certificate", icon: <DocumentTextIcon className="size-4 shrink-0" /> },
-    { id: "achievement", icon: <StarIcon className="size-4 shrink-0" /> },
-    { id: "reference", icon: <UsersIcon className="size-4 shrink-0" /> },
+    { id: "about", Icon: UserIcon },
+    { id: "information", Icon: IdentificationIcon },
+    { id: "education", Icon: AcademicCapIcon },
+    { id: "skill", Icon: WrenchScrewdriverIcon },
+    { id: "work", Icon: BriefcaseIcon },
+    { id: "project", Icon: CodeBracketIcon },
+    { id: "certificate", Icon: DocumentTextIcon },
+    { id: "achievement", Icon: StarIcon },
+    { id: "reference", Icon: UsersIcon },
 ]
 
 const secondaryTabs: NavigationTab[] = [
-    { id: "config", icon: <Cog8ToothIcon className="size-4 shrink-0" /> },
-    { id: "data", icon: <ArchiveBoxIcon className="size-4 shrink-0" /> },
+    { id: "config", Icon: Cog8ToothIcon },
+    { id: "data", Icon: ArchiveBoxIcon },
 ]
 
-function NavigationButton({
-    item,
-    active,
-    onClick,
-    showLabel,
-}: {
-    item: NavigationTab
-    active: boolean
-    onClick: () => void
-    showLabel?: boolean
-}) {
-    const label = PAGE_NAMES[item.id]
+const Brand = () => (
+    <span className={classes.brand} aria-hidden="true">
+        RM
+    </span>
+)
 
-    return (
-        <div className={clsx(!showLabel && "tooltip tooltip-right")} data-tip={label}>
+export default function Navigation({ active, opened, onClose }: NavigationProps) {
+    const railItem = ({ id, Icon }: NavigationTab) => (
+        <Tooltip
+            key={id}
+            label={PAGE_NAMES[id]}
+            position="right"
+            openDelay={150}
+            events={{ hover: true, focus: true, touch: false }}
+            withinPortal={false}
+            floatingStrategy="fixed"
+            classNames={{ tooltip: classes.tooltip }}
+        >
             <button
                 type="button"
-                onClick={onClick}
-                aria-label={label}
-                aria-current={active ? "page" : undefined}
-                className={clsx(
-                    "group relative flex h-11 items-center gap-3 rounded-[0.35rem] border px-3 text-sm transition-colors duration-150",
-                    showLabel ? "w-full justify-start" : "w-11 justify-center px-0",
-                    active
-                        ? "border-primary/50 bg-primary/16 text-slate-50 shadow-[0_0_0_1px_rgba(125,138,255,0.12)]"
-                        : "border-slate-500/10 bg-transparent text-slate-400 hover:border-sky-300/55 hover:bg-slate-800/92 hover:text-slate-50 hover:shadow-[0_0_0_1px_rgba(125,211,252,0.22),0_10px_28px_rgba(2,6,23,0.22)]",
-                )}
+                className={classes.railItem}
+                aria-label={PAGE_NAMES[id]}
+                aria-current={active === id ? "page" : undefined}
+                onClick={() => navigate(id)}
             >
-                {item.icon}
-                <span className={clsx(showLabel ? "inline" : "sr-only")}>{label}</span>
+                <Icon className={classes.icon} aria-hidden="true" />
             </button>
-        </div>
+        </Tooltip>
     )
-}
 
-export default function Navigation({ active }: NavigationProps) {
-    const [isMobileOpen, setIsMobileOpen] = useState(false)
-
-    const handleSelect = (pageId: PageId) => {
-        navigate(pageId)
-        setIsMobileOpen(false)
-    }
+    const listItem = ({ id, Icon }: NavigationTab) => (
+        <button
+            key={id}
+            type="button"
+            className={classes.listItem}
+            aria-current={active === id ? "page" : undefined}
+            onClick={() => {
+                navigate(id)
+                onClose()
+            }}
+        >
+            <Icon className={classes.icon} aria-hidden="true" />
+            {PAGE_NAMES[id]}
+        </button>
+    )
 
     return (
         <>
-            <div className="editor-panel-surface sticky top-3 z-30 mb-4 flex items-center justify-between rounded-[0.45rem] px-3 py-2 lg:hidden">
-                <div className="min-w-0">
-                    <div className="truncate font-manrope text-base font-semibold text-slate-100">
-                        {PAGE_NAMES[active || "about"]}
-                    </div>
+            <nav data-testid="editor-sidebar-desktop" aria-label="Sections" className={classes.rail}>
+                <div className={classes.brandRow}>
+                    <Brand />
                 </div>
+                <div data-testid="editor-sidebar-main-group" className={classes.railMain}>
+                    {mainTabs.map(railItem)}
+                </div>
+                <div className={classes.divider} />
+                <div data-testid="editor-sidebar-secondary-group" className={classes.railBottom}>
+                    {secondaryTabs.map(railItem)}
+                </div>
+            </nav>
 
-                <button
-                    type="button"
-                    className="btn btn-sm rounded-[0.35rem] border border-base-300 bg-base-200/80 text-slate-100 shadow-none"
-                    aria-label="Open navigation"
-                    onClick={() => setIsMobileOpen(true)}
-                >
-                    <Bars3Icon className="size-5" />
-                </button>
-            </div>
-
-            <div
-                className={clsx(
-                    "fixed inset-0 z-40 lg:hidden",
-                    isMobileOpen ? "pointer-events-auto" : "pointer-events-none",
-                )}
-                aria-hidden={!isMobileOpen}
+            <Drawer
+                opened={opened}
+                onClose={onClose}
+                position="left"
+                title={
+                    <>
+                        <Brand />
+                        Resume Makinator
+                    </>
+                }
+                closeButtonProps={{ "aria-label": "Close sections" }}
+                classNames={{
+                    root: classes.navDrawerRoot,
+                    content: classes.drawerContent,
+                    header: classes.drawerHeader,
+                    title: classes.drawerTitle,
+                    body: classes.drawerBody,
+                }}
             >
-                <div
-                    className={clsx(
-                        "absolute inset-0 bg-slate-950/70 backdrop-blur-sm transition-opacity duration-150",
-                        isMobileOpen ? "opacity-100" : "opacity-0",
-                    )}
-                    onClick={() => setIsMobileOpen(false)}
-                />
-                <aside
-                    data-testid="editor-sidebar-mobile"
-                    className={clsx(
-                        "editor-panel-surface absolute inset-y-0 left-0 flex w-[min(88vw,22rem)] flex-col gap-5 rounded-r-[0.65rem] border-l-0 px-4 py-4 transition-transform duration-200",
-                        isMobileOpen ? "translate-x-0" : "-translate-x-full",
-                    )}
-                >
-                    <div className="flex items-center justify-between">
-                        <div>
-                            <div className="text-[11px] uppercase tracking-[0.22em] text-slate-500">Navigation</div>
-                            <div className="font-manrope text-lg font-semibold text-slate-100">Resume sections</div>
-                        </div>
-                        <button
-                            type="button"
-                            className="btn btn-square btn-sm rounded-[0.35rem] border border-base-300 bg-base-200/80 text-slate-200 shadow-none"
-                            aria-label="Close navigation"
-                            onClick={() => setIsMobileOpen(false)}
-                        >
-                            <XMarkIcon className="size-5" />
-                        </button>
-                    </div>
-
-                    <div className="space-y-2">
-                        {mainTabs.map((item) => (
-                            <NavigationButton
-                                key={item.id}
-                                item={item}
-                                active={active === item.id}
-                                showLabel={true}
-                                onClick={() => handleSelect(item.id)}
-                            />
-                        ))}
-                    </div>
-
-                    <div className="h-px bg-slate-500/55" />
-
-                    <div className="space-y-2">
-                        {secondaryTabs.map((item) => (
-                            <NavigationButton
-                                key={item.id}
-                                item={item}
-                                active={active === item.id}
-                                showLabel={true}
-                                onClick={() => handleSelect(item.id)}
-                            />
-                        ))}
-                    </div>
-                </aside>
-            </div>
-
-            <div className="pointer-events-none fixed left-4 top-1/2 z-30 hidden -translate-y-1/2 lg:block xl:left-6">
-                <nav
-                    data-testid="editor-sidebar-desktop"
-                    className="editor-glass-surface pointer-events-auto flex w-16 flex-col items-center gap-3 rounded-[0.9rem] px-2 py-3"
-                >
-                    <div data-testid="editor-sidebar-main-group" className="flex w-full flex-col items-center gap-2">
-                        {mainTabs.map((item) => (
-                            <NavigationButton
-                                key={item.id}
-                                item={item}
-                                active={active === item.id}
-                                onClick={() => handleSelect(item.id)}
-                            />
-                        ))}
-                    </div>
-
-                    <div className="h-px w-full bg-slate-500/55" />
-
-                    <div
-                        data-testid="editor-sidebar-secondary-group"
-                        className="flex w-full flex-col items-center gap-2"
-                    >
-                        {secondaryTabs.map((item) => (
-                            <NavigationButton
-                                key={item.id}
-                                item={item}
-                                active={active === item.id}
-                                onClick={() => handleSelect(item.id)}
-                            />
-                        ))}
-                    </div>
+                <nav aria-label="Sections" className={classes.navList}>
+                    {mainTabs.map(listItem)}
+                    <div className={classes.divider} />
+                    {secondaryTabs.map(listItem)}
                 </nav>
-            </div>
+            </Drawer>
         </>
     )
 }
