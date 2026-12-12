@@ -39,7 +39,7 @@ export type ResumeStore = ResumeData & {
     updateItemOrder: <K extends ItemSectionKey>(section: K, items: Array<SectionItemMap[K]>) => void
     updateItem: <K extends ItemSectionKey>(section: K, id: string, data: Partial<SectionItemMap[K]>) => void
     removeItem: <K extends ItemSectionKey>(section: K, id: string) => void
-    addItem: <K extends ItemSectionKey>(section: K, data: Omit<SectionItemMap[K], "id"> & { id?: string }) => void
+    addItem: (section: ItemSectionKey) => string
     toggleRender: <K extends keyof RenderConfig>(key: K) => void
     setData: (data: ResumeImportData) => void
     resetData: () => void
@@ -60,6 +60,32 @@ const INITIAL_STATE: ResumeData &
     hasAcknowledgedPrivacy: false,
     pollinationsApiKey: "",
     hasUnmovedApiKey: false,
+}
+
+const EMPTY_ITEMS: { [K in ItemSectionKey]: () => Omit<SectionItemMap[K], "id"> } = {
+    education: () => ({ schoolName: "", courseDegree: "", startYear: "", endYear: "", currentEnrolled: false }),
+    references: () => ({ fullName: "", jobTitle: "", companyName: "", defaultPhoneNumber: "", defaultEmail: "" }),
+    coreSkills: () => ({ devLanguage: "", devFramework: [] }),
+    workExperiences: () => ({
+        companyName: "",
+        jobTitle: "",
+        briefSummary: "",
+        startYear: "",
+        endYear: "",
+        currentlyHired: false,
+        bulletType: false,
+        bulletSummary: [],
+    }),
+    personalProjects: () => ({
+        projectName: "",
+        projectSubtitle: "",
+        preview: "",
+        briefSummary: "",
+        bulletType: false,
+        bulletSummary: [],
+    }),
+    certificates: () => ({ certificateName: "", certificateIssuer: "", yearIssued: "", certificateDescription: "" }),
+    achievements: () => ({ achievementName: "", achievementIssuer: "", yearIssued: "", achievementDescription: "" }),
 }
 
 type UnknownRecord = Record<string, unknown>
@@ -158,11 +184,14 @@ export const useResumeStore = create<ResumeStore>()(
                     const items = state[section] as Array<SectionItemMap[typeof section]>
                     return { [section]: items.filter((item) => item.id !== id) } as Partial<ResumeStore>
                 }),
-            addItem: (section, data) =>
+            addItem: (section) => {
+                const id = nanoid()
                 set((state) => {
                     const items = state[section] as Array<SectionItemMap[typeof section]>
-                    return { [section]: [...items, { id: nanoid(), ...data }] } as Partial<ResumeStore>
-                }),
+                    return { [section]: [...items, { ...EMPTY_ITEMS[section](), id }] } as Partial<ResumeStore>
+                })
+                return id
+            },
             toggleRender: (key) =>
                 set((state) => ({ enableInRender: { ...state.enableInRender, [key]: !state.enableInRender[key] } })),
             setData: (data) => set(() => data as Partial<ResumeStore>),

@@ -1,4 +1,4 @@
-import { useExperienceHook } from "@/features/editor/hooks/useExperience"
+import { useSectionItems } from "@/features/editor/hooks/useSectionItems"
 import BulletList from "@/shared/ui/Bullet"
 import Checkbox from "@/shared/ui/Checkbox"
 import Input from "@/shared/ui/Input"
@@ -10,7 +10,7 @@ type WorkFormProps = {
 }
 
 export default function WorkForm({ item }: WorkFormProps) {
-    const { modify } = useExperienceHook()
+    const { edit } = useSectionItems("workExperiences")
 
     return (
         <div className="flex flex-col">
@@ -19,7 +19,7 @@ export default function WorkForm({ item }: WorkFormProps) {
                     label="Position"
                     value={item.jobTitle}
                     placeholder="Junior Web Developer"
-                    onChange={(event) => modify("workExperiences", item.id, { jobTitle: event.target.value })}
+                    onChange={(event) => edit(item.id, { jobTitle: event.target.value })}
                     isStretch={true}
                 />
 
@@ -27,7 +27,7 @@ export default function WorkForm({ item }: WorkFormProps) {
                     label="Company"
                     value={item.companyName}
                     placeholder="Google"
-                    onChange={(event) => modify("workExperiences", item.id, { companyName: event.target.value })}
+                    onChange={(event) => edit(item.id, { companyName: event.target.value })}
                     isStretch={true}
                 />
             </div>
@@ -36,7 +36,7 @@ export default function WorkForm({ item }: WorkFormProps) {
                 <Checkbox
                     label="Use bullet points"
                     isChecked={item.bulletType}
-                    onChange={(event) => modify("workExperiences", item.id, { bulletType: event.target.checked })}
+                    onChange={(event) => edit(item.id, { bulletType: event.target.checked })}
                 />
             </div>
             <div key={item.bulletType ? "bullets" : "summary"} className="editor-panel-enter">
@@ -46,13 +46,13 @@ export default function WorkForm({ item }: WorkFormProps) {
                         rows={4}
                         value={item.briefSummary}
                         placeholder="Tell me something about your achievements or experiences"
-                        onChange={(event) => modify("workExperiences", item.id, { briefSummary: event.target.value })}
+                        onChange={(event) => edit(item.id, { briefSummary: event.target.value })}
                         isStretch={true}
                     />
                 ) : (
                     <BulletList
                         items={item.bulletSummary}
-                        onChange={(bulletSummary) => modify("workExperiences", item.id, { bulletSummary })}
+                        onChange={(bulletSummary) => edit(item.id, { bulletSummary })}
                     />
                 )}
             </div>
@@ -62,7 +62,7 @@ export default function WorkForm({ item }: WorkFormProps) {
                     label="Year started"
                     value={item.startYear}
                     placeholder="October 2021"
-                    onChange={(event) => modify("workExperiences", item.id, { startYear: event.target.value })}
+                    onChange={(event) => edit(item.id, { startYear: event.target.value })}
                     isStretch={true}
                 />
                 <div className="flex flex-col">
@@ -70,7 +70,7 @@ export default function WorkForm({ item }: WorkFormProps) {
                         label="Year ended"
                         value={item.endYear}
                         placeholder="November 2022"
-                        onChange={(event) => modify("workExperiences", item.id, { endYear: event.target.value })}
+                        onChange={(event) => edit(item.id, { endYear: event.target.value })}
                         isStretch={true}
                         isDisabled={item.currentlyHired}
                     />
@@ -79,7 +79,7 @@ export default function WorkForm({ item }: WorkFormProps) {
                         label="Present"
                         isChecked={item.currentlyHired}
                         onChange={(event) =>
-                            modify("workExperiences", item.id, {
+                            edit(item.id, {
                                 currentlyHired: event.target.checked,
                                 endYear: event.target.checked ? "Present" : "",
                             })

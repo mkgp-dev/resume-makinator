@@ -1,10 +1,7 @@
-import { useBackgroundHook } from "@/features/editor/hooks/useBackground"
 import EducationForm from "@/features/editor/forms/EducationForm"
 import SortableList from "@/features/sortable/List"
 
 export default function Education() {
-    const { newEducation } = useBackgroundHook()
-
     return (
         <SortableList
             header="Education"
@@ -14,7 +11,6 @@ export default function Education() {
                 title: item.courseDegree || "Untitled education",
                 subtitle: item.schoolName || undefined,
             })}
-            onClick={newEducation}
         />
     )
 }

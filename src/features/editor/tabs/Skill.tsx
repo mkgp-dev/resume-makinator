@@ -5,7 +5,7 @@ import SkillForm from "@/features/editor/forms/SkillForm"
 import EditorSection from "@/shared/ui/EditorSection"
 
 export default function Skill() {
-    const { common, update, newCore } = useSkillHook()
+    const { common, update } = useSkillHook()
 
     return (
         <div className="space-y-8">
@@ -27,7 +27,6 @@ export default function Skill() {
                     title: item.devLanguage || "Untitled core skill",
                     subtitle: item.devFramework.length > 0 ? item.devFramework.join(", ") : undefined,
                 })}
-                onClick={newCore}
             />
         </div>
     )

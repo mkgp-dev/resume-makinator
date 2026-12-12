@@ -1,4 +1,4 @@
-import { useCommonHook } from "@/features/editor/hooks/useCommon"
+import { useSectionItems } from "@/features/editor/hooks/useSectionItems"
 import Input from "@/shared/ui/Input"
 import Textarea from "@/shared/ui/Textarea"
 import type { AchievementItem } from "@/entities/resume/types"
@@ -8,7 +8,7 @@ type AchievementFormProps = {
 }
 
 export default function AchievementForm({ item }: AchievementFormProps) {
-    const { modify } = useCommonHook()
+    const { edit } = useSectionItems("achievements")
 
     return (
         <div className="flex flex-col">
@@ -16,7 +16,7 @@ export default function AchievementForm({ item }: AchievementFormProps) {
                 label="Name"
                 value={item.achievementName}
                 placeholder="Academic Excellence Award"
-                onChange={(event) => modify("achievements", item.id, { achievementName: event.target.value })}
+                onChange={(event) => edit(item.id, { achievementName: event.target.value })}
                 isStretch={true}
             />
 
@@ -25,7 +25,7 @@ export default function AchievementForm({ item }: AchievementFormProps) {
                     label="Institution"
                     value={item.achievementIssuer}
                     placeholder="Maritime Studies"
-                    onChange={(event) => modify("achievements", item.id, { achievementIssuer: event.target.value })}
+                    onChange={(event) => edit(item.id, { achievementIssuer: event.target.value })}
                     isStretch={true}
                 />
 
@@ -33,7 +33,7 @@ export default function AchievementForm({ item }: AchievementFormProps) {
                     label="Year issued"
                     value={item.yearIssued}
                     placeholder="October 2021"
-                    onChange={(event) => modify("achievements", item.id, { yearIssued: event.target.value })}
+                    onChange={(event) => edit(item.id, { yearIssued: event.target.value })}
                     isStretch={true}
                 />
             </div>
@@ -44,9 +44,7 @@ export default function AchievementForm({ item }: AchievementFormProps) {
                     rows={4}
                     value={item.achievementDescription}
                     placeholder="Honored for outstanding scholastic performance, ranking within the Top 8 of the class."
-                    onChange={(event) =>
-                        modify("achievements", item.id, { achievementDescription: event.target.value })
-                    }
+                    onChange={(event) => edit(item.id, { achievementDescription: event.target.value })}
                     isStretch={true}
                 />
             </div>
