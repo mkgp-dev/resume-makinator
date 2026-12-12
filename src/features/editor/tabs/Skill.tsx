@@ -1,8 +1,12 @@
 import { useSkillHook } from "@/features/editor/hooks/useSkill"
-import MultiSelect from "@/features/multiselect/MultiSelect"
+import { SOFT_SKILL_OPTIONS } from "@/features/multiselect/constants/SoftSkills"
 import SortableList from "@/features/sortable/List"
 import SkillForm from "@/features/editor/forms/SkillForm"
 import EditorSection from "@/shared/ui/EditorSection"
+import SectionCard from "@/shared/ui/SectionCard"
+import TagsField from "@/shared/ui/TagsField"
+
+const SOFT_SKILLS = SOFT_SKILL_OPTIONS.map((option) => option.label)
 
 export default function Skill() {
     const { common, update } = useSkillHook()
@@ -10,13 +14,15 @@ export default function Skill() {
     return (
         <div className="space-y-8">
             <EditorSection title="Common">
-                <MultiSelect
-                    label="Soft skills"
-                    mode="softskill"
-                    value={common}
-                    placeholder="Leadership, Teamwork, Management"
-                    onChange={(softskill) => update(softskill)}
-                />
+                <SectionCard>
+                    <TagsField
+                        label="Soft skills"
+                        value={common}
+                        data={SOFT_SKILLS}
+                        placeholder="Leadership, Teamwork, Management"
+                        onChange={(softskill) => update(softskill)}
+                    />
+                </SectionCard>
             </EditorSection>
 
             <SortableList

@@ -66,7 +66,9 @@ test.describe("security headers", () => {
         await page.getByRole("button", { name: "Get started" }).click()
         await page.getByRole("button", { name: "I understand" }).click()
         await page.getByRole("textbox", { name: "Name" }).fill("Ada Lovelace")
-        await page.getByLabel("Profile picture", { exact: true }).setInputFiles(transparentPngPath)
+        const fileChooser = page.waitForEvent("filechooser")
+        await page.getByLabel("Profile picture", { exact: true }).click()
+        await (await fileChooser).setFiles(transparentPngPath)
         await expect(page.getByText("You have uploaded your profile picture")).toBeVisible()
 
         const download = page.getByRole("link", { name: "Download PDF" })

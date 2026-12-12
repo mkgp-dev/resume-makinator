@@ -1,35 +1,35 @@
+import { Alert, FileInput, Textarea, TextInput } from "@mantine/core"
+import { CheckCircleIcon, XCircleIcon } from "@heroicons/react/24/outline"
 import { useBackgroundHook } from "@/features/editor/hooks/useBackground"
-import { XCircleIcon, CheckCircleIcon } from "@heroicons/react/24/outline"
-import Alert from "@/shared/ui/Alert"
-import Input from "@/shared/ui/Input"
-import MultiSelect from "@/features/multiselect/MultiSelect"
-import Textarea from "@/shared/ui/Textarea"
+import { LANGUAGE_OPTIONS } from "@/features/multiselect/constants/Languages"
+import SectionCard from "@/shared/ui/SectionCard"
+import TagsField from "@/shared/ui/TagsField"
+
+const LANGUAGES = LANGUAGE_OPTIONS.map((option) => option.label)
 
 export default function AboutForm() {
     const { details, update, handleImage } = useBackgroundHook()
 
     return (
-        <>
-            <Input
+        <SectionCard>
+            <TextInput
                 label="Name"
                 value={details.fullName}
                 placeholder="Mark Kenneth Pelayo"
                 onChange={(event) => update("fullName", event.target.value)}
-                isStretch={true}
             />
 
-            <Input
+            <TextInput
                 label="Position (Optional)"
                 value={details.jobTitle}
                 placeholder="Web Developer"
                 onChange={(event) => update("jobTitle", event.target.value)}
-                isStretch={true}
             />
 
-            <MultiSelect
+            <TagsField
                 label="Languages"
-                mode="language"
                 value={details.knownLanguages}
+                data={LANGUAGES}
                 placeholder="Tagalog, English"
                 onChange={(value) => update("knownLanguages", value)}
             />
@@ -39,24 +39,29 @@ export default function AboutForm() {
                 value={details.summary}
                 placeholder="Tell me something about yourself"
                 onChange={(event) => update("summary", event.target.value)}
-                isStretch={true}
+                rows={2}
             />
 
-            <Input label="Profile picture" type="file" accept="image" onChange={handleImage} isStretch={true} />
-            {details.profilePicture ? (
-                <Alert
-                    text="You have uploaded your profile picture"
-                    icon={<CheckCircleIcon className="size-6" />}
-                    variant="success"
-                    isSoft={true}
-                />
-            ) : (
-                <Alert
-                    text="You have not yet uploaded your profile picture"
-                    icon={<XCircleIcon className="size-6" />}
-                    isSoft={true}
-                />
-            )}
-        </>
+            <FileInput
+                label="Profile picture"
+                placeholder="Choose an image"
+                accept="image/png,image/jpeg,image/webp"
+                onChange={handleImage}
+            />
+            <Alert
+                color="gray"
+                icon={
+                    details.profilePicture ? (
+                        <CheckCircleIcon width={20} height={20} />
+                    ) : (
+                        <XCircleIcon width={20} height={20} />
+                    )
+                }
+            >
+                {details.profilePicture
+                    ? "You have uploaded your profile picture"
+                    : "You have not yet uploaded your profile picture"}
+            </Alert>
+        </SectionCard>
     )
 }
