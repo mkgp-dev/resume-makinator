@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client"
 import { MantineProvider } from "@mantine/core"
 import "@/app/index.css"
 import "@/app/theme.css"
+import "@/app/tokens.css"
 import App from "@/app/App"
 import { theme } from "@/app/theme"
 
