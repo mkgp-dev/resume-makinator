@@ -10,6 +10,7 @@ const validImportPath = path.join(__dirname, "..", "fixtures", "resume-import-va
 const classicImportPath = path.join(__dirname, "..", "fixtures", "resume-import-classic.json")
 const modernImportPath = path.join(__dirname, "..", "fixtures", "resume-import-modern.json")
 const modernAltImportPath = path.join(__dirname, "..", "fixtures", "resume-import-modern-alt.json")
+const profilePicturePath = path.join(__dirname, "..", "fixtures", "profile-transparent.png")
 
 test.describe("resume editor", () => {
     test("landing page uses a two-part hero with builder-inspired proof on desktop", async ({ page }) => {
@@ -124,6 +125,37 @@ test.describe("resume editor", () => {
 
         expect(previewBox.x).toBeGreaterThan(navBox.x + navBox.width)
         expect(previewFrameBox.height).toBeGreaterThanOrEqual(previewBox.height - 24)
+    })
+
+    test("on a phone, react-pdf and the Buffer polyfill load only when the preview is generated", async ({ page }) => {
+        await page.setViewportSize({ width: 390, height: 844 })
+        const pdfRequests: string[] = []
+        page.on("request", (request) => {
+            if (/react-pdf|\/buffer[.-]/.test(request.url())) pdfRequests.push(request.url())
+        })
+
+        await page.goto("/")
+        await page.getByRole("button", { name: "Get started" }).click()
+        await page.getByRole("button", { name: "I understand" }).click()
+        await page.getByRole("textbox", { name: "Name" }).fill("Ada Lovelace")
+        await page.getByLabel("Profile picture", { exact: true }).setInputFiles(profilePicturePath)
+        await expect(page.getByText("You have uploaded your profile picture")).toBeVisible()
+        const generate = page.getByRole("button", { name: "Generate preview" })
+        await expect(generate).toBeVisible()
+        expect(pdfRequests).toEqual([])
+
+        await generate.click()
+        await expect(page.getByRole("button", { name: "Open preview" })).toBeVisible({ timeout: 15_000 })
+        expect(pdfRequests.some((url) => url.includes("react-pdf"))).toBe(true)
+        expect(pdfRequests.some((url) => /\/buffer[.-]/.test(url))).toBe(true)
+
+        const src = (await page.locator('iframe[title="Resume Preview"]').getAttribute("src")) ?? ""
+        expect(src).toMatch(/^blob:/)
+        const pdfText = await page.evaluate(async (url) => {
+            const bytes = new Uint8Array(await (await fetch(url)).arrayBuffer())
+            return Array.from(bytes, (byte) => String.fromCharCode(byte)).join("")
+        }, src.split("#")[0])
+        expect(pdfText).toMatch(/\/Subtype \/Image/)
     })
 
     test("mobile navigation stays usable without hover and education exposes a full-width add action", async ({
