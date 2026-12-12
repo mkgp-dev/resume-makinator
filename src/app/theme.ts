@@ -52,6 +52,9 @@ export const theme = createTheme({
         TextInput: { defaultProps: { radius: 0 } },
         Textarea: { defaultProps: { radius: 0 } },
         Select: { defaultProps: { radius: 0 } },
+        Pill: { defaultProps: { radius: 0 } },
+        TagsInput: { defaultProps: { comboboxProps: { withinPortal: false, keepMounted: false } } },
+        Autocomplete: { defaultProps: { comboboxProps: { withinPortal: false, keepMounted: false } } },
         Switch: {
             defaultProps: { withThumbIndicator: false },
             classNames: { track: classes.switchTrack, thumb: classes.switchThumb, label: classes.switchLabel },
