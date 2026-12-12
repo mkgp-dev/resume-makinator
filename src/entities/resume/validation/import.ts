@@ -24,7 +24,6 @@ import type {
     TemplateSectionKey,
     WorkExperienceItem,
 } from "@/entities/resume/types"
-import { isActivePage } from "@/shared/lib/navigation"
 
 type UnknownRecord = Record<string, unknown>
 type ReportReplaced = (setting: string) => void
@@ -299,7 +298,6 @@ const normalizeProjectItem = (value: unknown): ProjectItem | null => {
 export const validateImportData = (data: unknown, onReplace: ReportReplaced = () => {}): ResumeImportData | null => {
     if (!isPlainObject(data)) return null
     if (!hasKeys(data, REQUIRED_DATA_KEYS)) return null
-    if (data.activePage !== undefined && (!isString(data.activePage) || !isActivePage(data.activePage))) return null
 
     const personalDetails = readRecord(data.personalDetails, PERSONAL_DETAILS_FIELDS)
     const education = readList(data.education, (item) => readRecord(item, EDUCATION_FIELDS))
@@ -328,7 +326,7 @@ export const validateImportData = (data: unknown, onReplace: ReportReplaced = ()
     const configuration = readConfiguration(data.configuration, onReplace)
     if (!configuration) return null
 
-    const sanitized: ResumeImportData = {
+    return {
         personalDetails,
         education,
         references,
@@ -342,10 +340,4 @@ export const validateImportData = (data: unknown, onReplace: ReportReplaced = ()
         enableInRender,
         template: readTemplateConfig(data.template, onReplace),
     }
-
-    if (isString(data.activePage) && isActivePage(data.activePage)) {
-        sanitized.activePage = data.activePage
-    }
-
-    return sanitized
 }

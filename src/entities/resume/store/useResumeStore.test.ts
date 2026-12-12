@@ -66,7 +66,8 @@ describe("useResumeStore", () => {
         it("loads a saved record through the import validator", async () => {
             await loadFrom(savedRecord({ ...fixture, hasAcknowledgedPrivacy: true }))
 
-            expect(resumeData()).toEqual({ ...validateImportData(fixture), activePage: fixture.activePage })
+            expect(resumeData()).toEqual(validateImportData(fixture))
+            expect(useResumeStore.getState()).not.toHaveProperty("activePage")
             expect(useResumeStore.getState().hasAcknowledgedPrivacy).toBe(true)
             expect(useInterfaceStore.getState().hydrateNotice).toBeNull()
         })
@@ -77,7 +78,7 @@ describe("useResumeStore", () => {
 
             await loadFrom(savedRecord({ ...fixture, schemaVersion: 4 }))
 
-            expect(withoutVersion).toEqual({ ...validateImportData(fixture), activePage: fixture.activePage })
+            expect(withoutVersion).toEqual(validateImportData(fixture))
             expect(resumeData()).toEqual(withoutVersion)
             expect(useInterfaceStore.getState().hydrateNotice).toBeNull()
         })
@@ -192,7 +193,6 @@ describe("useResumeStore", () => {
             expect(record.state.personalDetails.fullName).toBe("Ada Lovelace")
             expect(Object.keys(record.state).sort()).toEqual([
                 "achievements",
-                "activePage",
                 "certificates",
                 "configuration",
                 "coreSkills",
@@ -220,13 +220,13 @@ describe("useResumeStore", () => {
     })
 
     describe("reset", () => {
-        it("puts back today's defaults, opens the Data page and saves that", async () => {
+        it("puts back today's defaults and saves that", async () => {
             await loadFrom(savedRecord({ ...fixture, hasAcknowledgedPrivacy: false }))
 
             useResumeStore.getState().resetData()
 
             const state = useResumeStore.getState()
-            expect(resumeData()).toEqual({ ...createResumeImportData(initialState), activePage: "data" })
+            expect(resumeData()).toEqual(createResumeImportData(initialState))
             expect(resumeData()).toMatchSnapshot()
             expect(state.hasHydrated).toBe(true)
             expect(state.hasAcknowledgedPrivacy).toBe(true)

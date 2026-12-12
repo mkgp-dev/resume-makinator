@@ -38,8 +38,11 @@ describe("validateImportData", () => {
             expect(validateImportData(rest)).toBeNull()
         })
 
-        it("rejects the file with an unknown activePage", () => {
-            expect(validateImportData({ ...fixture, activePage: "nowhere" })).toBeNull()
+        it("accepts the file with any activePage and leaves it out", () => {
+            const result = validateImportData({ ...fixture, activePage: "nowhere" })
+
+            expect(result).toEqual(validateImportData(fixture))
+            expect(result).not.toHaveProperty("activePage")
         })
 
         it("rejects the file with a fontSize of zero", () => {

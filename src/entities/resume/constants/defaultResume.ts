@@ -7,7 +7,6 @@ import {
 } from "@/entities/resume/constants/templateSections"
 
 export const DEFAULT_RESUME: ResumeData = {
-    activePage: "",
     personalDetails: {
         fullName: "",
         jobTitle: "",

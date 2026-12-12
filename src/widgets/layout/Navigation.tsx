@@ -13,10 +13,10 @@ import {
     WrenchScrewdriverIcon,
     XMarkIcon,
 } from "@heroicons/react/24/solid"
-import { usePageHook } from "@/features/editor/hooks/usePage"
 import clsx from "clsx"
 import { useState } from "react"
 import type { ReactNode } from "react"
+import { navigate } from "@/shared/lib/navigation"
 import type { ActivePage, PageId } from "@/shared/lib/navigation"
 
 type NavigationProps = {
@@ -80,12 +80,11 @@ function NavigationButton({
 }
 
 export default function Navigation({ active }: NavigationProps) {
-    const { update } = usePageHook()
     const [isMobileOpen, setIsMobileOpen] = useState(false)
     const activeItem = [...mainTabs, ...secondaryTabs].find((item) => item.id === active) ?? mainTabs[0]
 
     const handleSelect = (pageId: PageId) => {
-        update(pageId)
+        navigate(pageId)
         setIsMobileOpen(false)
     }
 
