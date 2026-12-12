@@ -94,6 +94,14 @@ test.describe("accessibility", () => {
         await expectNoNewViolations(page)
     })
 
+    test("sections drawer on a phone", async ({ page }) => {
+        await page.setViewportSize({ width: 375, height: 812 })
+        await openEditor(page)
+        await page.getByRole("button", { name: "Open sections" }).click()
+        await expect(page.getByRole("dialog", { name: "Resume Makinator" })).toBeVisible()
+        await expectNoNewViolations(page)
+    })
+
     test("reset dialog", async ({ page }) => {
         await openEditor(page)
         await page.getByRole("button", { name: "Transfer Data" }).click()

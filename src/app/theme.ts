@@ -63,6 +63,8 @@ export const theme = createTheme({
             classNames: { root: classes.alert, title: classes.alertTitle, message: classes.alertMessage },
         },
         Modal: { defaultProps: { radius: 0, lockScroll: false } },
-        Drawer: { defaultProps: { radius: 0, lockScroll: false } },
+        Drawer: {
+            defaultProps: { radius: 0, lockScroll: false, attributes: { header: { role: "presentation" } } },
+        },
     },
 })

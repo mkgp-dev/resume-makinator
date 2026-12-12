@@ -2,6 +2,7 @@ import {
     ArchiveBoxIcon,
     AcademicCapIcon,
     BriefcaseIcon,
+    ChatBubbleLeftRightIcon,
     CodeBracketIcon,
     Cog8ToothIcon,
     DocumentTextIcon,
@@ -49,6 +50,15 @@ const Brand = () => (
     <span className={classes.brand} aria-hidden="true">
         RM
     </span>
+)
+
+const ChatEntry = ({ className }: { className: string }) => (
+    <button type="button" className={className} aria-disabled="true">
+        <ChatBubbleLeftRightIcon className={classes.icon} aria-hidden="true" />
+        <span className={classes.chatText}>
+            Chat assistant <small className={classes.chatNote}>Disabled for now</small>
+        </span>
+    </button>
 )
 
 export default function Navigation({ active, opened, onClose }: NavigationProps) {
@@ -130,7 +140,10 @@ export default function Navigation({ active, opened, onClose }: NavigationProps)
                     <div className={classes.divider} />
                     {secondaryTabs.map(listItem)}
                 </nav>
+                <ChatEntry className={classes.chatRow} />
             </Drawer>
+
+            <ChatEntry className={classes.chatTab} />
         </>
     )
 }

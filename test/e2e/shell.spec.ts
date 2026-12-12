@@ -147,6 +147,65 @@ test.describe("resume editor", () => {
         await expect(page.getByRole("textbox", { name: "Degree" })).toBeVisible()
     })
 
+    test("at 375 the sections drawer names every section, ends in a focusable disabled chat row and returns focus to the menu button", async ({
+        page,
+    }) => {
+        await openEditor(page, 375)
+        await expect(page.getByRole("button", { name: "Chat assistant" })).toHaveCount(0)
+
+        const menu = page.getByRole("button", { name: "Open sections" })
+        await menu.click()
+        const drawer = page.getByRole("dialog", { name: "Resume Makinator" })
+        await expect(drawer.getByRole("navigation", { name: "Sections" }).getByRole("button")).toHaveText([
+            "About You",
+            "Contact Info",
+            "Education",
+            "Skills",
+            "Work Experience",
+            "Personal Projects",
+            "Certificates",
+            "Achievements",
+            "References",
+            "Template Settings",
+            "Transfer Data",
+        ])
+        const chat = drawer.getByRole("button", { name: "Chat assistant" })
+        await expect(chat).toHaveAttribute("aria-disabled", "true")
+        await expect(chat).toHaveAccessibleName("Chat assistant Disabled for now")
+        await drawer.getByRole("button", { name: "Transfer Data" }).focus()
+        await page.keyboard.press("Tab")
+        await expect(chat).toBeFocused()
+
+        await drawer.getByRole("button", { name: "Close sections" }).click()
+        await expect(drawer).toHaveCount(0)
+        await expect(menu).toBeFocused()
+
+        await menu.click()
+        await drawer.getByRole("button", { name: "Skills" }).click()
+        await expect(drawer).toHaveCount(0)
+        await expect(page.getByRole("heading", { level: 1 })).toHaveText("Skills")
+        await expect(menu).toBeFocused()
+
+        await page.getByRole("button", { name: "Preview", exact: true }).click()
+        const preview = page.getByRole("dialog", { name: "Resume preview" })
+        await expect(preview.getByRole("button", { name: "Generate preview" })).toBeVisible()
+    })
+
+    test("from 768 a disabled chat tab sits on the right edge and takes focus", async ({ page }) => {
+        await openEditor(page, 768)
+
+        const tab = page.getByRole("button", { name: "Chat assistant" })
+        await expect(tab).toBeVisible()
+        await expect(tab).toHaveAttribute("aria-disabled", "true")
+        await expect(tab).toHaveAccessibleName("Chat assistant Disabled for now")
+        const box = await tab.boundingBox()
+        if (!box) throw new Error("The chat tab did not render.")
+        expect(box.x + box.width).toBe(768)
+
+        await tab.focus()
+        await expect(tab).toBeFocused()
+    })
+
     test("editor shows no chat assistant and no API key field", async ({ page }) => {
         await page.goto("/")
         await page.getByRole("button", { name: "Get started" }).click()
