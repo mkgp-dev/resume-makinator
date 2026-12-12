@@ -1,4 +1,4 @@
-import { useBackgroundHook } from "@/features/editor/hooks/useBackground"
+import { useSectionItems } from "@/features/editor/hooks/useSectionItems"
 import Input from "@/shared/ui/Input"
 import type { ReferenceItem } from "@/entities/resume/types"
 
@@ -7,7 +7,7 @@ type ReferenceFormProps = {
 }
 
 export default function ReferenceForm({ item }: ReferenceFormProps) {
-    const { modify } = useBackgroundHook()
+    const { edit } = useSectionItems("references")
 
     return (
         <div className="flex flex-col">
@@ -15,7 +15,7 @@ export default function ReferenceForm({ item }: ReferenceFormProps) {
                 label="Name"
                 value={item.fullName}
                 placeholder="John Doe"
-                onChange={(event) => modify("references", item.id, { fullName: event.target.value })}
+                onChange={(event) => edit(item.id, { fullName: event.target.value })}
                 isStretch={true}
             />
 
@@ -24,7 +24,7 @@ export default function ReferenceForm({ item }: ReferenceFormProps) {
                     label="Position"
                     value={item.jobTitle}
                     placeholder="Senior Software Engineer"
-                    onChange={(event) => modify("references", item.id, { jobTitle: event.target.value })}
+                    onChange={(event) => edit(item.id, { jobTitle: event.target.value })}
                     isStretch={true}
                 />
 
@@ -32,7 +32,7 @@ export default function ReferenceForm({ item }: ReferenceFormProps) {
                     label="Company"
                     value={item.companyName}
                     placeholder="Google"
-                    onChange={(event) => modify("references", item.id, { companyName: event.target.value })}
+                    onChange={(event) => edit(item.id, { companyName: event.target.value })}
                     isStretch={true}
                 />
             </div>
@@ -42,7 +42,7 @@ export default function ReferenceForm({ item }: ReferenceFormProps) {
                     label="Email"
                     value={item.defaultEmail}
                     placeholder="john.doe@example.com"
-                    onChange={(event) => modify("references", item.id, { defaultEmail: event.target.value })}
+                    onChange={(event) => edit(item.id, { defaultEmail: event.target.value })}
                     isStretch={true}
                 />
 
@@ -51,7 +51,7 @@ export default function ReferenceForm({ item }: ReferenceFormProps) {
                     label="Phone number"
                     value={item.defaultPhoneNumber}
                     placeholder="639123456789"
-                    onChange={(event) => modify("references", item.id, { defaultPhoneNumber: event.target.value })}
+                    onChange={(event) => edit(item.id, { defaultPhoneNumber: event.target.value })}
                     isStretch={true}
                 />
             </div>

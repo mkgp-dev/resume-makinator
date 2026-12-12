@@ -1,10 +1,7 @@
-import { useExperienceHook } from "@/features/editor/hooks/useExperience"
 import ProjectForm from "@/features/editor/forms/ProjectForm"
 import SortableList from "@/features/sortable/List"
 
 export default function Project() {
-    const { newProject } = useExperienceHook()
-
     return (
         <SortableList
             header="Personal Project"
@@ -14,7 +11,6 @@ export default function Project() {
                 title: item.projectName || "Untitled project",
                 subtitle: item.projectSubtitle || undefined,
             })}
-            onClick={newProject}
         />
     )
 }

@@ -1,9 +1,8 @@
 import { DndContext, closestCenter, PointerSensor, useSensor, useSensors } from "@dnd-kit/core"
 import { restrictToParentElement, restrictToVerticalAxis } from "@dnd-kit/modifiers"
 import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable"
-import { useSortHook } from "@/features/editor/hooks/useSort"
+import { useSectionItems } from "@/features/editor/hooks/useSectionItems"
 import { PlusCircleIcon } from "@heroicons/react/24/outline"
-import { useInterfaceStore } from "@/shared/store/useInterfaceStore"
 import Button from "@/shared/ui/Button"
 import SortableItem from "@/features/sortable/Item"
 import EditorSection from "@/shared/ui/EditorSection"
@@ -22,7 +21,6 @@ type SortableListProps<K extends ItemSectionKey> = {
     section: K
     renderItem: (item: SectionItemMap[K]) => ReactNode
     getItemSummary: (item: SectionItemMap[K]) => SortableItemSummary
-    onClick: () => void
 }
 
 export default function SortableList<K extends ItemSectionKey>({
@@ -30,9 +28,8 @@ export default function SortableList<K extends ItemSectionKey>({
     section,
     renderItem,
     getItemSummary,
-    onClick,
 }: SortableListProps<K>) {
-    const { id, items, remove, handleDrag } = useSortHook({ section })
+    const { items, newId, add, remove, reorder } = useSectionItems(section)
     const sensors = useSensors(
         useSensor(PointerSensor, {
             activationConstraint: {
@@ -71,21 +68,15 @@ export default function SortableList<K extends ItemSectionKey>({
               ? sortableItems[0]
               : null
 
-    const handleAddItem = () => {
-        onClick()
-        const newId = useInterfaceStore.getState().newItem
-        if (newId) {
-            setExpandedId(newId)
-        }
-    }
+    const handleAddItem = () => setExpandedId(add())
 
     const handleDragStart = (event: DragStartEvent) => {
         setActiveId(event.active.id)
         setOverId(event.active.id)
     }
 
-    const handleDragEndWithState = (event: DragEndEvent) => {
-        handleDrag(event)
+    const handleDragEndWithState = ({ active, over }: DragEndEvent) => {
+        if (over) reorder(String(active.id), String(over.id))
         setActiveId(null)
         setOverId(null)
     }
@@ -142,8 +133,8 @@ export default function SortableList<K extends ItemSectionKey>({
                                     onToggleExpand={() =>
                                         setExpandedId((current) => (current === item.id ? null : item.id))
                                     }
-                                    onDelete={() => remove(section, item.id)}
-                                    isFadeIn={item.id === id}
+                                    onDelete={() => remove(item.id)}
+                                    isFadeIn={item.id === newId}
                                 >
                                     {renderItem(item)}
                                 </SortableItem>

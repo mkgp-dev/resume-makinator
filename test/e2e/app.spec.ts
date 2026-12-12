@@ -1,7 +1,8 @@
-import { expect, test, type Page } from "@playwright/test"
+import { expect, test } from "@playwright/test"
 import { fileURLToPath } from "url"
 import path from "path"
 import { readFileSync } from "fs"
+import { expectSaved } from "./savedResume"
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -9,32 +10,6 @@ const validImportPath = path.join(__dirname, "..", "fixtures", "resume-import-va
 const classicImportPath = path.join(__dirname, "..", "fixtures", "resume-import-classic.json")
 const modernImportPath = path.join(__dirname, "..", "fixtures", "resume-import-modern.json")
 const modernAltImportPath = path.join(__dirname, "..", "fixtures", "resume-import-modern-alt.json")
-
-const readSavedResume = (page: Page) =>
-    page.evaluate(
-        () =>
-            new Promise<unknown>((resolve, reject) => {
-                const request = indexedDB.open("rmLocalData")
-                request.onerror = () => reject(request.error)
-                request.onsuccess = () => {
-                    const db = request.result
-                    if (!db.objectStoreNames.contains("rmStorage")) {
-                        db.close()
-                        resolve(null)
-                        return
-                    }
-                    const read = db.transaction("rmStorage").objectStore("rmStorage").get("resumeData")
-                    read.onerror = () => reject(read.error)
-                    read.onsuccess = () => {
-                        db.close()
-                        resolve(typeof read.result === "string" ? JSON.parse(read.result).state : null)
-                    }
-                }
-            }),
-    )
-
-const expectSaved = (page: Page, state: Record<string, unknown>) =>
-    expect.poll(() => readSavedResume(page)).toMatchObject(state)
 
 test.describe("resume editor", () => {
     test("landing page uses a two-part hero with builder-inspired proof on desktop", async ({ page }) => {

@@ -1,4 +1,4 @@
-import { useSkillHook } from "@/features/editor/hooks/useSkill"
+import { useSectionItems } from "@/features/editor/hooks/useSectionItems"
 import MultiSelect from "@/features/multiselect/MultiSelect"
 import type { CoreSkillItem } from "@/entities/resume/types"
 
@@ -7,7 +7,7 @@ type SkillFormProps = {
 }
 
 export default function SkillForm({ item }: SkillFormProps) {
-    const { modify } = useSkillHook()
+    const { edit } = useSectionItems("coreSkills")
 
     return (
         <div className="flex flex-col">
@@ -16,7 +16,7 @@ export default function SkillForm({ item }: SkillFormProps) {
                 mode="devLanguage"
                 value={item.devLanguage}
                 placeholder="JavaScript"
-                onChange={(value) => modify("coreSkills", item.id, { devLanguage: value })}
+                onChange={(value) => edit(item.id, { devLanguage: value })}
                 allowMultiple={false}
             />
 
@@ -26,7 +26,7 @@ export default function SkillForm({ item }: SkillFormProps) {
                     mode="framework"
                     value={item.devFramework}
                     placeholder="Webpack, React, Node.js, Express"
-                    onChange={(value) => modify("coreSkills", item.id, { devFramework: value })}
+                    onChange={(value) => edit(item.id, { devFramework: value })}
                 />
             </div>
         </div>

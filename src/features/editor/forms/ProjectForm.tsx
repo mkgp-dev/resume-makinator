@@ -1,4 +1,4 @@
-import { useExperienceHook } from "@/features/editor/hooks/useExperience"
+import { useSectionItems } from "@/features/editor/hooks/useSectionItems"
 import BulletList from "@/shared/ui/Bullet"
 import Checkbox from "@/shared/ui/Checkbox"
 import Input from "@/shared/ui/Input"
@@ -10,7 +10,7 @@ type ProjectFormProps = {
 }
 
 export default function ProjectForm({ item }: ProjectFormProps) {
-    const { modify } = useExperienceHook()
+    const { edit } = useSectionItems("personalProjects")
 
     return (
         <div className="flex flex-col">
@@ -19,14 +19,14 @@ export default function ProjectForm({ item }: ProjectFormProps) {
                     label="Project name"
                     value={item.projectName}
                     placeholder="Resume Makinator"
-                    onChange={(event) => modify("personalProjects", item.id, { projectName: event.target.value })}
+                    onChange={(event) => edit(item.id, { projectName: event.target.value })}
                     isStretch={true}
                 />
                 <Input
                     label="Project subtitle"
                     value={item.projectSubtitle}
                     placeholder="Modern resume builder"
-                    onChange={(event) => modify("personalProjects", item.id, { projectSubtitle: event.target.value })}
+                    onChange={(event) => edit(item.id, { projectSubtitle: event.target.value })}
                     isStretch={true}
                 />
             </div>
@@ -35,7 +35,7 @@ export default function ProjectForm({ item }: ProjectFormProps) {
                 label="Preview link (optional)"
                 value={item.preview}
                 placeholder="https://project-demo.com"
-                onChange={(event) => modify("personalProjects", item.id, { preview: event.target.value })}
+                onChange={(event) => edit(item.id, { preview: event.target.value })}
                 isStretch={true}
             />
 
@@ -43,7 +43,7 @@ export default function ProjectForm({ item }: ProjectFormProps) {
                 <Checkbox
                     label="Use bullet points"
                     isChecked={item.bulletType}
-                    onChange={(event) => modify("personalProjects", item.id, { bulletType: event.target.checked })}
+                    onChange={(event) => edit(item.id, { bulletType: event.target.checked })}
                 />
             </div>
             <div key={item.bulletType ? "bullets" : "summary"} className="editor-panel-enter">
@@ -53,13 +53,13 @@ export default function ProjectForm({ item }: ProjectFormProps) {
                         rows={4}
                         value={item.briefSummary}
                         placeholder="A brief description of your project"
-                        onChange={(event) => modify("personalProjects", item.id, { briefSummary: event.target.value })}
+                        onChange={(event) => edit(item.id, { briefSummary: event.target.value })}
                         isStretch={true}
                     />
                 ) : (
                     <BulletList
                         items={item.bulletSummary}
-                        onChange={(bulletSummary) => modify("personalProjects", item.id, { bulletSummary })}
+                        onChange={(bulletSummary) => edit(item.id, { bulletSummary })}
                         placeholder="List of your project's highlights"
                     />
                 )}
