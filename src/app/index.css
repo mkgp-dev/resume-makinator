@@ -48,7 +48,7 @@
     --animate-fade-in: fade-in 0.5s ease-in-out forwards;
     --animate-modal-in: modal-in 0.22s ease-out forwards;
     --animate-panel-in: panel-in 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
-    --animate-item-in: item-in 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+    --animate-item-in: item-in 0.2s cubic-bezier(0.22, 1, 0.36, 1) backwards;
     --animate-item-out: item-out 0.18s ease-in forwards;
     @keyframes fade-in {
         0% {
