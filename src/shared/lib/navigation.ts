@@ -29,6 +29,20 @@ export const PAGE_IDS: PageId[] = [
     "data",
 ]
 
+export const PAGE_NAMES: Record<PageId, string> = {
+    about: "About You",
+    information: "Contact Info",
+    education: "Education",
+    skill: "Skills",
+    work: "Work Experience",
+    project: "Personal Projects",
+    certificate: "Certificates",
+    achievement: "Achievements",
+    reference: "References",
+    config: "Template Settings",
+    data: "Transfer Data",
+}
+
 export const pageToPath = (page: ActivePage) => `/${page}`
 
 export const pathToPage = (pathname: string): ActivePage => {

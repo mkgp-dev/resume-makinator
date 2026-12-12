@@ -17,7 +17,7 @@ export type SortableItemSummary = {
 }
 
 type SortableListProps<K extends ItemSectionKey> = {
-    header: string
+    header?: string
     section: K
     renderItem: (item: SectionItemMap[K]) => ReactNode
     getItemSummary: (item: SectionItemMap[K]) => SortableItemSummary
