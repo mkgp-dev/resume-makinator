@@ -1,5 +1,5 @@
 import { TrashIcon, ExclamationTriangleIcon } from "@heroicons/react/24/outline"
-import ResetModal from "@/widgets/modals/Reset"
+import ResetModal from "@/features/editor/panels/ResetModal"
 import Button from "@/shared/ui/Button"
 
 export default function ResetPanel() {
