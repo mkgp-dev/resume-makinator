@@ -458,6 +458,25 @@ test.describe("resume editor", () => {
         await expect(list.getByText("Add an item to make a list.")).toBeVisible()
         await expectSaved(page, { achievements: [] })
     })
+
+    test("Present disables Year ended and fills it, and unticking clears it", async ({ page }) => {
+        await openSection(page, "Education")
+        const list = page.getByTestId("editor-section-education")
+        await list.getByRole("button", { name: "Add an item" }).click()
+        const endYear = list.getByRole("textbox", { name: "Year ended", exact: true })
+        const present = list.getByRole("checkbox", { name: "Present", exact: true })
+
+        await endYear.fill("October 2021")
+        await present.check()
+        await expect(endYear).toBeDisabled()
+        await expect(endYear).toHaveValue("Present")
+        await expectSaved(page, { education: [{ endYear: "Present", currentEnrolled: true }] })
+
+        await present.uncheck()
+        await expect(endYear).toBeEnabled()
+        await expect(endYear).toHaveValue("")
+        await expectSaved(page, { education: [{ endYear: "", currentEnrolled: false }] })
+    })
 })
 
 // dnd-kit's KeyboardSensor adds its arrow-key listener in a setTimeout after pick-up.

@@ -94,6 +94,23 @@ test.describe("accessibility", () => {
         await expectNoNewViolations(page)
     })
 
+    for (const [tab, section] of [
+        ["Education", "education"],
+        ["References", "references"],
+        ["Certificates", "certificates"],
+        ["Achievements", "achievements"],
+    ]) {
+        test(`${tab} tab with an open entry`, async ({ page }) => {
+            await openEditor(page)
+            await page.getByRole("button", { name: tab, exact: true }).click()
+            const list = page.getByTestId(`editor-section-${section}`)
+            await list.getByRole("button", { name: "Add an item" }).click()
+            await expect(list.getByTestId("sortable-item").first()).toHaveAttribute("data-expanded", "true")
+            await expect(list.getByRole("textbox").first()).toBeVisible()
+            await expectNoNewViolations(page)
+        })
+    }
+
     test("sections drawer on a phone", async ({ page }) => {
         await page.setViewportSize({ width: 375, height: 812 })
         await openEditor(page)

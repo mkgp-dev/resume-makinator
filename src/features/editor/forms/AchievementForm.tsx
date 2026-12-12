@@ -1,6 +1,6 @@
+import { TextInput, Textarea } from "@mantine/core"
 import { useSectionItems } from "@/features/editor/hooks/useSectionItems"
-import Input from "@/shared/ui/Input"
-import Textarea from "@/shared/ui/Textarea"
+import classes from "@/features/editor/forms/EntryForm.module.css"
 import type { AchievementItem } from "@/entities/resume/types"
 
 type AchievementFormProps = {
@@ -11,43 +11,37 @@ export default function AchievementForm({ item }: AchievementFormProps) {
     const { edit } = useSectionItems("achievements")
 
     return (
-        <div className="flex flex-col">
-            <Input
+        <div className={classes.fields}>
+            <TextInput
                 label="Name"
                 value={item.achievementName}
                 placeholder="Academic Excellence Award"
                 onChange={(event) => edit(item.id, { achievementName: event.target.value })}
-                isStretch={true}
             />
 
-            <div className="grid grid-cols-1 md:grid-cols-2 md:gap-4">
-                <Input
+            <div className={classes.pair}>
+                <TextInput
                     label="Institution"
                     value={item.achievementIssuer}
                     placeholder="Maritime Studies"
                     onChange={(event) => edit(item.id, { achievementIssuer: event.target.value })}
-                    isStretch={true}
                 />
 
-                <Input
+                <TextInput
                     label="Year issued"
                     value={item.yearIssued}
                     placeholder="October 2021"
                     onChange={(event) => edit(item.id, { yearIssued: event.target.value })}
-                    isStretch={true}
                 />
             </div>
 
-            <div className="mb-1">
-                <Textarea
-                    label="Description"
-                    rows={4}
-                    value={item.achievementDescription}
-                    placeholder="Honored for outstanding scholastic performance, ranking within the Top 8 of the class."
-                    onChange={(event) => edit(item.id, { achievementDescription: event.target.value })}
-                    isStretch={true}
-                />
-            </div>
+            <Textarea
+                label="Description"
+                rows={4}
+                value={item.achievementDescription}
+                placeholder="Honored for outstanding scholastic performance, ranking within the Top 8 of the class."
+                onChange={(event) => edit(item.id, { achievementDescription: event.target.value })}
+            />
         </div>
     )
 }
