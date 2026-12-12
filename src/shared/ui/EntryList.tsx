@@ -236,7 +236,7 @@ export default function EntryList<T extends { id: string }>({
             />
 
             {items.length === 0 ? (
-                <div className="animate-fade-in rounded-[0.35rem] border border-dashed border-slate-500/30 bg-base-200/28 px-4 py-8 text-center text-sm text-slate-500">
+                <div className="animate-fade-in rounded-[0.35rem] border border-dashed border-slate-500/30 bg-base-200/28 px-4 py-8 text-center text-sm text-slate-400">
                     Add an item to make a list.
                 </div>
             ) : (
