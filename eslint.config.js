@@ -9,7 +9,26 @@ const mantineStyleInjectors = {
     name: "@mantine/core",
     importNames: ["MantineProvider", "InlineStyles", "AppShell", "Flex", "Grid", "GridCol", "SimpleGrid"],
     message:
-        "These Mantine exports write a <style> element at runtime. The theme's CSS variables ship in src/app/theme.css and the one MantineProvider lives in src/app/main.tsx; lay out with Group, Stack or CSS.",
+        "These Mantine exports write a <style> element at runtime. The theme's CSS variables ship in src/app/theme.css and the one MantineProvider lives in src/app/main.tsx; lay out in a CSS module.",
+}
+
+const mantineStyleProps =
+    "m|mt|mb|ml|mr|ms|me|mis|mie|mx|my|p|pt|pb|pl|pr|ps|pe|pis|pie|px|py|bd|bdrs|bg|c|opacity|ff|fz|fw|lts|ta|lh|fs|tt|td|w|miw|maw|h|mih|mah|bgsz|bgp|bgr|bga|pos|top|left|bottom|right|inset|display|flex"
+
+const mantineStyleElementProps = {
+    "no-restricted-syntax": [
+        "error",
+        {
+            selector: "JSXAttribute[name.name=/^(hiddenFrom|visibleFrom)$/]",
+            message:
+                "hiddenFrom and visibleFrom need classes Mantine writes in a <style> element at runtime; hide by breakpoint in a CSS module.",
+        },
+        {
+            selector: `JSXAttribute[name.name=/^(${mantineStyleProps})$/][value.expression.type="ObjectExpression"]`,
+            message:
+                "A responsive Mantine style prop writes a <style> element at runtime; set breakpoint styles in a CSS module.",
+        },
+    ],
 }
 
 const banImports = (layers = []) => ({
@@ -68,6 +87,7 @@ export default defineConfig([
         },
     },
     { files: ["src/**/*.{ts,tsx}"], ignores: ["src/app/main.tsx"], rules: banImports() },
+    { files: ["src/**/*.{ts,tsx}"], rules: mantineStyleElementProps },
     { files: ["src/shared/**/*.{ts,tsx}"], rules: banImports(["entities", "features", "widgets", "app"]) },
     { files: ["src/entities/**/*.{ts,tsx}"], rules: banImports(["features", "widgets", "app"]) },
     { files: ["src/features/**/*.{ts,tsx}"], rules: banImports(["widgets", "app"]) },
