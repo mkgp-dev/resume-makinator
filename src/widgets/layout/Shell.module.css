@@ -267,6 +267,10 @@
     padding: 6px 0;
 }
 
+.previewHeader {
+    display: none;
+}
+
 .previewBody {
     background-color: var(--rm-bg-preview);
 }
@@ -443,10 +447,6 @@
 
     .drawerRoot {
         --drawer-size: 560px;
-    }
-
-    .previewHeader {
-        display: none;
     }
 }
 

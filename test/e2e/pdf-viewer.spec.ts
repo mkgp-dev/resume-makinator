@@ -23,6 +23,8 @@ const openEditor = async (page: Page, width: number) => {
     await page.getByRole("button", { name: "I understand" }).click()
 }
 
+const isWorkerFile = (url: URL) => url.pathname.includes("pdf.worker") && !url.searchParams.has("url")
+
 const cspViolations = (page: Page) =>
     page.evaluate(() => (window as unknown as { __cspViolations: string[] }).__cspViolations)
 
@@ -90,10 +92,51 @@ test.describe("PDF viewer", () => {
         expect(await cspViolations(page)).toEqual([])
     })
 
+    test("at 375 the drawer draws the page at full width under a toolbar without zoom or paging", async ({ page }) => {
+        await openEditor(page, 375)
+        await page.getByRole("textbox", { name: "Name" }).fill("Ada Lovelace")
+        await page.getByRole("button", { name: "Preview", exact: true }).click()
+
+        const drawer = page.getByRole("dialog", { name: "Resume preview" })
+        const toolbar = drawer.getByRole("toolbar", { name: "Preview controls" })
+        await expect(toolbar).toContainText("1 / 1", { timeout: 15_000 })
+        await expect.poll(() => drawnCanvasCount(page), { timeout: 15_000 }).toBe(1)
+        await expect(toolbar.getByRole("button", { name: /^Zoom/ })).toHaveCount(0)
+        await expect(toolbar.getByRole("button", { name: "Previous page" })).toHaveCount(0)
+        await expect(toolbar.getByRole("button", { name: "Next page" })).toHaveCount(0)
+        await expect(toolbar.getByRole("link", { name: "Download PDF" })).toBeVisible()
+        await expect(toolbar.getByRole("link", { name: "Open PDF in a new tab" })).toBeVisible()
+        await expect(drawer.getByRole("button", { name: "Close preview" })).toHaveCount(1)
+        expect((await drawer.boundingBox())?.width).toBe(375)
+
+        const pages = drawer.getByRole("region", { name: "Resume pages" })
+        const areaWidth = await pages.evaluate((area) => {
+            const style = getComputedStyle(area)
+            return area.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+        })
+        expect((await drawer.getByRole("article", { name: "Page 1" }).boundingBox())?.width).toBeCloseTo(areaWidth, 0)
+        expect(await cspViolations(page)).toEqual([])
+    })
+
+    test("at 768 the drawer draws the page with zoom and paging in the toolbar", async ({ page }) => {
+        await openEditor(page, 768)
+        await page.getByRole("textbox", { name: "Name" }).fill("Ada Lovelace")
+        await page.getByRole("button", { name: "Preview", exact: true }).click()
+
+        const drawer = page.getByRole("dialog", { name: "Resume preview" })
+        const toolbar = drawer.getByRole("toolbar", { name: "Preview controls" })
+        await expect(toolbar).toContainText("1 / 1", { timeout: 15_000 })
+        await expect.poll(() => drawnCanvasCount(page), { timeout: 15_000 }).toBe(1)
+        await expect(toolbar.getByRole("button", { name: "Zoom: Fit page" })).toBeVisible()
+        await expect(toolbar.getByRole("button", { name: "Previous page" })).toBeDisabled()
+        await expect(toolbar.getByRole("button", { name: "Next page" })).toBeDisabled()
+        await expect(toolbar.getByRole("link", { name: "Download PDF" })).toBeVisible()
+        await expect(drawer.getByRole("button", { name: "Close preview" })).toHaveCount(1)
+    })
+
     test("a viewer that cannot load shows the failed state, and Retry draws the page once the worker loads", async ({
         page,
     }) => {
-        const isWorkerFile = (url: URL) => url.pathname.includes("pdf.worker") && !url.searchParams.has("url")
         await page.route(isWorkerFile, (route) => route.abort())
         await openEditor(page, 1440)
         await page.getByRole("textbox", { name: "Name" }).fill("Ada Lovelace")

@@ -95,7 +95,7 @@ test.describe("resume editor", () => {
         })
     }
 
-    test("on a phone, react-pdf and the Buffer polyfill load only when the preview is generated", async ({ page }) => {
+    test("on a phone, react-pdf, the Buffer polyfill and pdf.js load only when the preview opens", async ({ page }) => {
         const pdfRequests: string[] = []
         const viewerRequests: string[] = []
         page.on("request", (request) => {
@@ -110,26 +110,19 @@ test.describe("resume editor", () => {
         await page.getByLabel("Profile picture", { exact: true }).click()
         await (await fileChooser).setFiles(profilePicturePath)
         await expect(page.getByText("You have uploaded your profile picture")).toBeVisible()
-        await page.getByRole("button", { name: "Preview", exact: true }).click()
-        const generate = page.getByRole("button", { name: "Generate preview" })
-        await expect(generate).toBeVisible()
         expect(pdfRequests).toEqual([])
-
-        await generate.click()
-        await expect(page.getByRole("button", { name: "Open preview" })).toBeVisible({ timeout: 15_000 })
-        expect(pdfRequests.some((url) => url.includes("react-pdf"))).toBe(true)
-        expect(pdfRequests.some((url) => /\/buffer[.-]/.test(url))).toBe(true)
         expect(viewerRequests).toEqual([])
 
-        await page.evaluate(() => {
-            const open = window.open.bind(window)
-            window.open = (url, ...rest) => {
-                Object.assign(window, { __openedUrl: String(url) })
-                return open(url, ...rest)
-            }
-        })
-        await page.getByRole("button", { name: "Open preview" }).click()
-        const src = await page.evaluate(() => (window as unknown as { __openedUrl: string }).__openedUrl)
+        await page.getByRole("button", { name: "Preview", exact: true }).click()
+        const open = page
+            .getByRole("dialog", { name: "Resume preview" })
+            .getByRole("link", { name: "Open PDF in a new tab" })
+        await expect(open).toBeVisible({ timeout: 15_000 })
+        expect(pdfRequests.some((url) => url.includes("react-pdf"))).toBe(true)
+        expect(pdfRequests.some((url) => /\/buffer[.-]/.test(url))).toBe(true)
+        expect(viewerRequests.length).toBeGreaterThan(0)
+
+        const src = await open.getAttribute("href")
         expect(src).toMatch(/^blob:/)
         const pdfText = await page.evaluate(async (url) => {
             const bytes = new Uint8Array(await (await fetch(url)).arrayBuffer())
@@ -205,7 +198,7 @@ test.describe("resume editor", () => {
 
         await page.getByRole("button", { name: "Preview", exact: true }).click()
         const preview = page.getByRole("dialog", { name: "Resume preview" })
-        await expect(preview.getByRole("button", { name: "Generate preview" })).toBeVisible()
+        await expect(preview.getByRole("toolbar", { name: "Preview controls" })).toBeVisible()
     })
 
     test("from 768 a disabled chat tab sits on the right edge and takes focus", async ({ page }) => {

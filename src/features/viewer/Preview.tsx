@@ -1,15 +1,12 @@
 import { useResumeStore } from "@/entities/resume/store/useResumeStore"
 import { useState, useEffect, useRef } from "react"
 import { useDebouncedValue } from "@mantine/hooks"
-import { InformationCircleIcon, ArrowTopRightOnSquareIcon } from "@heroicons/react/24/outline"
-import Button from "@/shared/ui/Button"
 import PdfViewer from "@/features/viewer/PdfViewer"
 import { useShallow } from "zustand/react/shallow"
 import type { ResumeStore } from "@/entities/resume/store/useResumeStore"
 import type { ResumePreviewData } from "@/entities/resume/types"
 
 const DEBOUNCE_MS = 300
-const DESKTOP_MEDIA_QUERY = "(min-width: 768px)"
 
 const loadPdfModules = async () => {
     globalThis.Buffer = (await import("buffer")).Buffer
@@ -43,25 +40,10 @@ export default function Preview({ onClose }: { onClose?: () => void }) {
     const [debouncedData] = useDebouncedValue(previewData, DEBOUNCE_MS)
     const empty = debouncedData.personalDetails.fullName.trim() === ""
     const [pdfUrl, setPdfUrl] = useState<string | null>(null)
-    const [isDesktopPreview, setIsDesktopPreview] = useState<boolean>(() =>
-        typeof window !== "undefined" ? window.matchMedia(DESKTOP_MEDIA_QUERY).matches : true,
-    )
     const [isGenerating, setIsGenerating] = useState(false)
     const [hasFailed, setHasFailed] = useState(false)
     const requestIdRef = useRef(0)
     const pdfUrlRef = useRef<string | null>(null)
-
-    useEffect(() => {
-        const mediaQuery = window.matchMedia(DESKTOP_MEDIA_QUERY)
-        const syncViewport = () => setIsDesktopPreview(mediaQuery.matches)
-
-        syncViewport()
-        mediaQuery.addEventListener("change", syncViewport)
-
-        return () => {
-            mediaQuery.removeEventListener("change", syncViewport)
-        }
-    }, [])
 
     useEffect(() => {
         pdfUrlRef.current = pdfUrl
@@ -105,7 +87,7 @@ export default function Preview({ onClose }: { onClose?: () => void }) {
     }
 
     useEffect(() => {
-        if (!isDesktopPreview || empty) return
+        if (empty) return
 
         const frameId = window.requestAnimationFrame(() => {
             void generateDocument(debouncedData)
@@ -114,45 +96,16 @@ export default function Preview({ onClose }: { onClose?: () => void }) {
         return () => {
             window.cancelAnimationFrame(frameId)
         }
-    }, [debouncedData, isDesktopPreview, empty])
+    }, [debouncedData, empty])
 
     return (
-        <>
-            <div className="hidden min-h-0 flex-1 flex-col md:flex">
-                <PdfViewer
-                    url={isDesktopPreview ? pdfUrl : null}
-                    rendering={isGenerating}
-                    failed={hasFailed}
-                    empty={empty}
-                    onRetry={() => void generateDocument(debouncedData)}
-                    onClose={onClose}
-                />
-            </div>
-
-            <div className="space-y-2 p-4 md:hidden">
-                <div className="flex items-start gap-2 text-slate-500">
-                    <InformationCircleIcon className="size-6 shrink-0" />
-                    <p className="text-sm">
-                        PDF preview is limited on mobile devices. Generate once, then open in a new tab.
-                    </p>
-                </div>
-                {hasFailed ? <p className="text-sm text-error">Preview generation failed. Please try again.</p> : null}
-                <Button
-                    text={isGenerating ? "Generating preview..." : pdfUrl ? "Open preview" : "Generate preview"}
-                    icon={<ArrowTopRightOnSquareIcon className="size-5" />}
-                    onClick={() => {
-                        if (isGenerating) return
-                        if (!pdfUrl) {
-                            void generateDocument(previewData)
-                            return
-                        }
-                        window.open(pdfUrl, "_blank", "noopener,noreferrer")
-                    }}
-                    alignCenter={true}
-                    isStretch={true}
-                    isDisabled={isGenerating}
-                />
-            </div>
-        </>
+        <PdfViewer
+            url={pdfUrl}
+            rendering={isGenerating}
+            failed={hasFailed}
+            empty={empty}
+            onRetry={() => void generateDocument(debouncedData)}
+            onClose={onClose}
+        />
     )
 }

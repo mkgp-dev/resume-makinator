@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { Button, Menu } from "@mantine/core"
-import { useDebouncedValue, useElementSize, useMergedRef } from "@mantine/hooks"
+import { useDebouncedValue, useElementSize, useMediaQuery, useMergedRef } from "@mantine/hooks"
 import {
     ArrowDownTrayIcon,
     ArrowPathIcon,
@@ -110,6 +110,8 @@ export default function PdfViewer({ url, rendering, failed, empty, onRetry, onCl
     const [doc, setDoc] = useState<LoadedDocument | null>(null)
     const [failedUrl, setFailedUrl] = useState<string | null>(null)
     const [zoom, setZoom] = useState<ZoomMode>("page")
+    const wide = useMediaQuery("(min-width: 48em)", undefined, { getInitialValueInEffect: false })
+    const fit = wide ? zoom : "width"
     const [currentPage, setCurrentPage] = useState(1)
     const areaRef = useRef<HTMLDivElement>(null)
 
@@ -170,60 +172,66 @@ export default function PdfViewer({ url, rendering, failed, empty, onRetry, onCl
                             <span className={classes.separator} />
                         </>
                     ) : null}
-                    <button
-                        type="button"
-                        className={classes.tool}
-                        aria-label="Previous page"
-                        disabled={!hasDocument || shownPage <= 1}
-                        onClick={() => goToPage(shownPage - 1)}
-                    >
-                        <ChevronLeftIcon aria-hidden="true" />
-                    </button>
+                    {wide ? (
+                        <button
+                            type="button"
+                            className={classes.tool}
+                            aria-label="Previous page"
+                            disabled={!hasDocument || shownPage <= 1}
+                            onClick={() => goToPage(shownPage - 1)}
+                        >
+                            <ChevronLeftIcon aria-hidden="true" />
+                        </button>
+                    ) : null}
                     <span className={classes.pageNumber}>
                         <span className={classes.visuallyHidden}>Page </span>
                         {hasDocument ? `${shownPage} / ${pageCount}` : "– / –"}
                     </span>
-                    <button
-                        type="button"
-                        className={classes.tool}
-                        aria-label="Next page"
-                        disabled={!hasDocument || shownPage >= pageCount}
-                        onClick={() => goToPage(shownPage + 1)}
-                    >
-                        <ChevronRightIcon aria-hidden="true" />
-                    </button>
-                </div>
-
-                <Menu
-                    position="bottom"
-                    width={152}
-                    withinPortal={false}
-                    withInitialFocusPlaceholder={false}
-                    classNames={{ dropdown: classes.menu, item: classes.menuItem }}
-                >
-                    <Menu.Target>
+                    {wide ? (
                         <button
                             type="button"
-                            className={classes.zoom}
-                            aria-label={`Zoom: ${ZOOM_LABELS[zoom]}`}
-                            disabled={!hasDocument}
+                            className={classes.tool}
+                            aria-label="Next page"
+                            disabled={!hasDocument || shownPage >= pageCount}
+                            onClick={() => goToPage(shownPage + 1)}
                         >
-                            <span className={classes.zoomFace}>
-                                {ZOOM_LABELS[zoom]}
-                                <ChevronDownIcon aria-hidden="true" />
-                            </span>
+                            <ChevronRightIcon aria-hidden="true" />
                         </button>
-                    </Menu.Target>
-                    <Menu.Dropdown aria-label="Zoom">
-                        {(["page", "width"] as const).map((mode) => (
-                            <ZoomItem key={mode} mode={mode} selected={zoom === mode} onSelect={setZoom} />
-                        ))}
-                        <Menu.Divider />
-                        {PERCENT_ZOOMS.map((mode) => (
-                            <ZoomItem key={mode} mode={mode} selected={zoom === mode} onSelect={setZoom} />
-                        ))}
-                    </Menu.Dropdown>
-                </Menu>
+                    ) : null}
+                </div>
+
+                {wide ? (
+                    <Menu
+                        position="bottom"
+                        width={152}
+                        withinPortal={false}
+                        withInitialFocusPlaceholder={false}
+                        classNames={{ dropdown: classes.menu, item: classes.menuItem }}
+                    >
+                        <Menu.Target>
+                            <button
+                                type="button"
+                                className={classes.zoom}
+                                aria-label={`Zoom: ${ZOOM_LABELS[zoom]}`}
+                                disabled={!hasDocument}
+                            >
+                                <span className={classes.zoomFace}>
+                                    {ZOOM_LABELS[zoom]}
+                                    <ChevronDownIcon aria-hidden="true" />
+                                </span>
+                            </button>
+                        </Menu.Target>
+                        <Menu.Dropdown aria-label="Zoom">
+                            {(["page", "width"] as const).map((mode) => (
+                                <ZoomItem key={mode} mode={mode} selected={zoom === mode} onSelect={setZoom} />
+                            ))}
+                            <Menu.Divider />
+                            {PERCENT_ZOOMS.map((mode) => (
+                                <ZoomItem key={mode} mode={mode} selected={zoom === mode} onSelect={setZoom} />
+                            ))}
+                        </Menu.Dropdown>
+                    </Menu>
+                ) : null}
 
                 <div className={`${classes.group} ${classes.actions}`}>
                     {hasDocument ? (
@@ -272,7 +280,7 @@ export default function PdfViewer({ url, rendering, failed, empty, onRetry, onCl
                             key={`${page.pageNumber}`}
                             className={classes.paper}
                             aria-label={`Page ${page.pageNumber}`}
-                            style={paperStyle(zoom, page)}
+                            style={paperStyle(fit, page)}
                         >
                             <PageCanvas page={page} onFailed={markFailed} />
                         </article>
