@@ -1,8 +1,9 @@
 import AxeBuilder from "@axe-core/playwright"
-import { expect, test, type Page } from "@playwright/test"
+import { expect, type Page } from "@playwright/test"
 import { fileURLToPath } from "url"
 import path from "path"
 import { loadUnreadableRecord } from "./savedResume"
+import { test } from "./strictStyles"
 
 const validImportPath = path.join(
     path.dirname(fileURLToPath(import.meta.url)),

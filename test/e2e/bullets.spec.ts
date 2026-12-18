@@ -1,5 +1,6 @@
-import { expect, test } from "@playwright/test"
+import { expect } from "@playwright/test"
 import { expectSaved } from "./savedResume"
+import { test } from "./strictStyles"
 
 const SECTIONS = [
     { tab: "Work Experience", section: "workExperiences", field: "Position", value: "Backend Engineer" },

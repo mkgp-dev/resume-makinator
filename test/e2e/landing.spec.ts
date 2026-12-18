@@ -1,5 +1,6 @@
-import { expect, test, type Page } from "@playwright/test"
+import { expect, type Page } from "@playwright/test"
 import { expectSaved } from "./savedResume"
+import { test } from "./strictStyles"
 
 const VIEWPORTS = [
     { width: 375, height: 667 },

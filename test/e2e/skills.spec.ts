@@ -1,5 +1,6 @@
-import { expect, test } from "@playwright/test"
+import { expect } from "@playwright/test"
 import { expectSaved } from "./savedResume"
+import { test } from "./strictStyles"
 
 test("soft skills and a core skill persist after reload", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })

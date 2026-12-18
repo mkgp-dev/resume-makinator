@@ -1,7 +1,8 @@
-import { expect, test } from "@playwright/test"
+import { expect } from "@playwright/test"
 import { readFileSync } from "fs"
 import { fileURLToPath } from "url"
 import path from "path"
+import { test } from "./strictStyles"
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const headersPath = path.join(__dirname, "..", "..", "public", "_headers")
