@@ -8,11 +8,11 @@ import {
 } from "@dnd-kit/sortable"
 import { CSS } from "@dnd-kit/utilities"
 import { Bars3Icon, ChevronDownIcon, ChevronRightIcon, PlusCircleIcon, TrashIcon } from "@heroicons/react/24/outline"
-import clsx from "clsx"
 import { useEffect, useMemo, useRef, useState } from "react"
 import type { ReactNode } from "react"
 import type { Announcements, DragEndEvent, Modifier, UniqueIdentifier } from "@dnd-kit/core"
-import Button from "@/shared/ui/Button"
+import classes from "@/shared/ui/EntryList.module.css"
+import motion from "@/shared/ui/motion.module.css"
 
 export type EntrySummary = {
     title: string
@@ -76,66 +76,43 @@ function Entry({
             data-testid="sortable-item"
             data-expanded={isExpanded ? "true" : "false"}
             data-state={isRemoving ? "removing" : isActiveDrag ? "dragging" : "idle"}
-            className={clsx(
-                "relative rounded-[0.45rem] border border-slate-500/24 bg-base-200/30 px-3 py-3 transition-[transform,border-color,box-shadow,background-color,opacity] duration-180",
-                isFadeIn && "editor-item-enter",
-                isRemoving && "editor-item-removing",
-                isActiveDrag && "z-30 border-sky-300/38 bg-slate-800/86 shadow-[0_22px_46px_rgba(2,6,23,0.38)]",
-            )}
+            className={`${classes.entry} ${isRemoving ? motion.itemRemoving : isFadeIn ? motion.itemEnter : ""}`}
         >
-            <div className="flex min-w-0 items-start gap-3">
+            <div className={classes.head}>
                 <div
                     ref={setActivatorNodeRef}
                     {...attributes}
                     {...listeners}
                     data-testid="sortable-handle"
                     aria-label="Drag item"
-                    className="flex h-8 w-8 shrink-0 cursor-grab touch-none items-center justify-center rounded-[0.35rem] text-slate-400 transition-[background-color,color,transform] duration-150 hover:bg-base-100/70 hover:text-slate-100 active:cursor-grabbing active:scale-95 active:text-slate-50"
+                    className={classes.handle}
                 >
-                    <Bars3Icon className="size-5" />
+                    <Bars3Icon className={classes.icon} />
                 </div>
 
-                <div className="min-w-0 flex-1 pt-0.5">
+                <div className={classes.summary}>
                     <button
                         type="button"
                         aria-expanded={isExpanded}
                         onClick={onToggle}
                         disabled={isActiveDrag}
-                        className={clsx(
-                            "flex w-full items-start gap-3 px-0 py-0.5 text-left transition-colors duration-150",
-                            isActiveDrag ? "cursor-default text-slate-100" : "text-slate-100 hover:text-slate-50",
-                        )}
+                        className={classes.toggle}
                     >
-                        <span className="pt-0.5 text-slate-400">
-                            <Chevron className="size-4" />
-                        </span>
-                        <span className="min-w-0 flex-1">
-                            <span className="block truncate font-manrope text-sm font-semibold text-inherit">
-                                {summary.title}
-                            </span>
-                            {summary.subtitle ? (
-                                <span className="block truncate pt-0.5 text-xs tracking-[0.08em] text-slate-400 uppercase">
-                                    {summary.subtitle}
-                                </span>
-                            ) : null}
+                        <Chevron className={classes.chevron} />
+                        <span className={classes.text}>
+                            <span className={classes.title}>{summary.title}</span>
+                            {summary.subtitle ? <span className={classes.subtitle}>{summary.subtitle}</span> : null}
                         </span>
                     </button>
                 </div>
 
-                <button
-                    type="button"
-                    onClick={onDelete}
-                    aria-label="Delete item"
-                    className="ml-auto flex h-8 w-8 shrink-0 items-center justify-center rounded-[0.35rem] text-slate-400 transition-[background-color,color,transform] duration-150 hover:bg-red-500/10 hover:text-red-300 active:scale-95"
-                >
-                    <TrashIcon className="size-5" />
+                <button type="button" onClick={onDelete} aria-label="Delete item" className={classes.delete}>
+                    <TrashIcon className={classes.icon} />
                 </button>
             </div>
 
             {isExpanded && !isActiveDrag && !isBodyHidden ? (
-                <div className="editor-panel-enter mt-3 border-t border-slate-500/16 pt-3 transition-opacity duration-150">
-                    {children}
-                </div>
+                <div className={`${classes.body} ${motion.panelEnter}`}>{children}</div>
             ) : null}
         </div>
     )
@@ -225,20 +202,13 @@ export default function EntryList<T extends { id: string }>({
 
     return (
         <>
-            <Button
-                ref={addRef}
-                variant="surface"
-                text="Add an item"
-                icon={<PlusCircleIcon className="size-5" />}
-                onClick={() => setExpandedId(onAdd())}
-                isStretch={true}
-                className="h-12 justify-start border-slate-500/34 bg-base-200/28 px-4 hover:border-slate-400/45"
-            />
+            <button ref={addRef} type="button" className={classes.add} onClick={() => setExpandedId(onAdd())}>
+                <PlusCircleIcon className={classes.icon} />
+                Add an item
+            </button>
 
             {items.length === 0 ? (
-                <div className="animate-fade-in rounded-[0.35rem] border border-dashed border-slate-500/30 bg-base-200/28 px-4 py-8 text-center text-sm text-slate-400">
-                    Add an item to make a list.
-                </div>
+                <div className={`${classes.empty} ${motion.fadeIn}`}>Add an item to make a list.</div>
             ) : (
                 <DndContext
                     sensors={sensors}
@@ -252,7 +222,7 @@ export default function EntryList<T extends { id: string }>({
                     onDragEnd={handleDragEnd}
                 >
                     <SortableContext items={ids} strategy={verticalListSortingStrategy}>
-                        <div ref={listRef} className="space-y-3">
+                        <div ref={listRef} className={classes.list}>
                             {items.map((item, index) => (
                                 <Entry
                                     key={item.id}

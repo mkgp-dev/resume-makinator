@@ -3,6 +3,7 @@ import { useSectionItems } from "@/features/editor/hooks/useSectionItems"
 import LineList from "@/shared/ui/LineList"
 import type { WorkExperienceItem } from "@/entities/resume/types"
 import classes from "@/features/editor/forms/EntryForm.module.css"
+import motion from "@/shared/ui/motion.module.css"
 
 type WorkFormProps = {
     item: WorkExperienceItem
@@ -33,7 +34,7 @@ export default function WorkForm({ item }: WorkFormProps) {
                 checked={item.bulletType}
                 onChange={(event) => edit(item.id, { bulletType: event.currentTarget.checked })}
             />
-            <div key={item.bulletType ? "bullets" : "summary"} className="editor-panel-enter">
+            <div key={item.bulletType ? "bullets" : "summary"} className={motion.panelEnter}>
                 {item.bulletType ? (
                     <LineList
                         lines={item.bulletSummary}

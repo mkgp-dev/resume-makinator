@@ -12,7 +12,7 @@ export default function Skill() {
     const { common, update } = useSkillHook()
 
     return (
-        <div className="space-y-8">
+        <>
             <EditorSection title="Common">
                 <SectionCard>
                     <TagsField
@@ -34,6 +34,6 @@ export default function Skill() {
                     subtitle: item.devFramework.length > 0 ? item.devFramework.join(", ") : undefined,
                 })}
             />
-        </div>
+        </>
     )
 }

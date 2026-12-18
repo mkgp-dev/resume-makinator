@@ -36,7 +36,7 @@ export default function Editor({ page }: { page: PageId }) {
     const preview = (onClose?: () => void) => (
         <Suspense
             fallback={
-                <div className="flex flex-1 items-center justify-center">
+                <div className={classes.previewLoading}>
                     <Loader />
                 </div>
             }
