@@ -1,10 +1,9 @@
 import { Suspense, lazy, useState } from "react"
 import { Bars3Icon, DocumentTextIcon, ExclamationTriangleIcon } from "@heroicons/react/24/outline"
-import { Drawer } from "@mantine/core"
+import { Button, Drawer, Loader, Notification } from "@mantine/core"
 import { useMediaQuery } from "@mantine/hooks"
 import Tab from "@/widgets/layout/Tab"
 import Navigation from "@/widgets/layout/Navigation"
-import Toast from "@/shared/ui/Toast"
 import PrivacyModal from "@/widgets/modals/Privacy"
 import Footer from "@/widgets/layout/Footer"
 import { useInterfaceStore } from "@/shared/store/useInterfaceStore"
@@ -30,6 +29,7 @@ export default function Editor({ page }: { page: PageId }) {
     const setHydrateNotice = useInterfaceStore((state) => state.setHydrateNotice)
     const [navOpened, setNavOpened] = useState(false)
     const [previewOpened, setPreviewOpened] = useState(false)
+    const [privacyReopened, setPrivacyReopened] = useState(false)
     const previewInline = useMediaQuery("(min-width: 75em)", undefined, { getInitialValueInEffect: false })
     const title = PAGE_NAMES[page]
 
@@ -37,7 +37,7 @@ export default function Editor({ page }: { page: PageId }) {
         <Suspense
             fallback={
                 <div className="flex flex-1 items-center justify-center">
-                    <span className="loading loading-spinner loading-lg text-primary" />
+                    <Loader />
                 </div>
             }
         >
@@ -54,29 +54,30 @@ export default function Editor({ page }: { page: PageId }) {
 
     return (
         <div className={classes.app}>
-            <PrivacyModal />
-            <Toast
-                items={
-                    hydrateNotice
-                        ? [
-                              {
-                                  id: "hydrate-failsafe",
-                                  text: hydrateNotice,
-                                  icon: <ExclamationTriangleIcon className="size-6 shrink-0" />,
-                                  variant: "warning",
-                                  action: unreadableRecord
-                                      ? {
-                                            label: "Download copy",
-                                            onClick: () => downloadUnreadableRecord(unreadableRecord),
-                                        }
-                                      : undefined,
-                                  onClose: () => setHydrateNotice(null),
-                              },
-                          ]
-                        : []
-                }
-                placement="top-end"
-            />
+            <PrivacyModal reopened={privacyReopened} onClose={() => setPrivacyReopened(false)} />
+            {hydrateNotice ? (
+                <Notification
+                    className={classes.notice}
+                    color="yellow"
+                    icon={<ExclamationTriangleIcon className={classes.noticeIcon} aria-hidden="true" />}
+                    withBorder
+                    onClose={() => setHydrateNotice(null)}
+                    closeButtonProps={{ "aria-label": "Dismiss notification" }}
+                >
+                    {hydrateNotice}
+                    {unreadableRecord ? (
+                        <div className={classes.noticeAction}>
+                            <Button
+                                size="xs"
+                                variant="default"
+                                onClick={() => downloadUnreadableRecord(unreadableRecord)}
+                            >
+                                Download copy
+                            </Button>
+                        </div>
+                    ) : null}
+                </Notification>
+            ) : null}
             <header className={classes.topbar}>
                 <button
                     type="button"
@@ -123,7 +124,7 @@ export default function Editor({ page }: { page: PageId }) {
                     </Drawer>
                 )}
             </div>
-            <Footer />
+            <Footer onOpenPrivacy={() => setPrivacyReopened(true)} />
         </div>
     )
 }
