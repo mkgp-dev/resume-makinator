@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright"
 import { expect, test, type Page } from "@playwright/test"
 import { fileURLToPath } from "url"
 import path from "path"
+import { loadUnreadableRecord } from "./savedResume"
 
 const validImportPath = path.join(
     path.dirname(fileURLToPath(import.meta.url)),
@@ -67,6 +68,14 @@ test.describe("accessibility", () => {
         await page.goto("/")
         await page.getByRole("button", { name: "Get started" }).click()
         await expect(page.getByRole("button", { name: "I understand" })).toBeVisible()
+        await expectNoNewViolations(page)
+    })
+
+    test("load-failure notice", async ({ page }) => {
+        await loadUnreadableRecord(page)
+        await page.getByRole("button", { name: "Get started" }).click()
+        await page.getByRole("button", { name: "I understand" }).click()
+        await expect(page.getByRole("button", { name: "Download copy" })).toBeVisible()
         await expectNoNewViolations(page)
     })
 

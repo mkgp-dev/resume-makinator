@@ -3,12 +3,13 @@ import Default from "@/widgets/layout/Default"
 import { getDocumentTitle } from "@/app/seo"
 import { useActivePage } from "@/shared/lib/navigation"
 import { useResumeStore } from "@/entities/resume/store/useResumeStore"
+import classes from "@/app/App.module.css"
 
 const Editor = lazy(() => import("@/app/Editor"))
 
 const spinner = (
-    <div className="flex min-h-screen items-center justify-center">
-        <span className="loading loading-spinner loading-lg text-primary" />
+    <div className={classes.loading}>
+        <span className={classes.spinner} />
     </div>
 )
 

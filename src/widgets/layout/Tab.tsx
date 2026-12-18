@@ -1,4 +1,5 @@
 import { Suspense, lazy } from "react"
+import { Loader } from "@mantine/core"
 import type { ActivePage } from "@/shared/lib/navigation"
 import type { PageId } from "@/shared/lib/navigation"
 
@@ -30,7 +31,7 @@ export default function Tab({ active }: TabProps) {
             <Suspense
                 fallback={
                     <div className="flex h-full min-h-[18rem] items-center justify-center py-10">
-                        <span className="loading loading-spinner loading-md text-primary" />
+                        <Loader size="sm" />
                     </div>
                 }
             >
