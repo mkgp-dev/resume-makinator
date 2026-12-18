@@ -42,6 +42,7 @@ test.describe("security headers", () => {
         const header = parsePolicy(headers.get("content-security-policy") ?? "")
 
         expect(meta.get("connect-src")).toBe("'self' blob: data: https://cloudflareinsights.com")
+        expect(meta.get("style-src")).toBe("'self'")
         expect(header.get("frame-ancestors")).toBe("'none'")
         header.delete("frame-ancestors")
         expect(Object.fromEntries(header)).toEqual(Object.fromEntries(meta))
