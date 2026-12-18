@@ -35,6 +35,15 @@ export const theme = createTheme({
     },
     variantColorResolver: (input) => {
         const colors = defaultVariantColorsResolver(input)
+        if (input.variant === "filled" && input.color === "red") {
+            return {
+                ...colors,
+                background: "var(--rm-danger)",
+                hover: "var(--rm-danger-hover)",
+                color: "var(--rm-danger-text)",
+                hoverColor: "var(--rm-danger-text)",
+            }
+        }
         const isPrimary = (input.color ?? input.theme.primaryColor) === input.theme.primaryColor
         if (input.variant !== "filled" || !isPrimary) return colors
         return {
