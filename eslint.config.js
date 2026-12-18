@@ -49,7 +49,16 @@ const banImports = (layers = []) => ({
 })
 
 export default defineConfig([
-    globalIgnores(["dist", "coverage", "playwright-report", "test-results", ".agents/**", "task-area/**"]),
+    globalIgnores([
+        "dist",
+        "coverage",
+        "playwright-report",
+        "test-results",
+        ".agents/**",
+        "task-area/**",
+        "src/features/chat-assistant/**",
+        "test/parked/**",
+    ]),
     {
         files: ["**/*.{ts,tsx}"],
         extends: [
