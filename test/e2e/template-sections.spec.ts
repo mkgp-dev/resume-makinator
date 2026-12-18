@@ -69,6 +69,25 @@ const dragOnto = async (page: Page, source: Locator, target: Locator) => {
     await page.waitForTimeout(100)
 }
 
+// dnd-kit's KeyboardSensor adds its arrow-key listener in a setTimeout after pick-up.
+const afterPickUp = (page: Page) => page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 0)))
+
+const keyboardMoveDown = async (page: Page, order: string[], steps: number) => {
+    const [moved, ...below] = order.map((key) => SECTION_LABELS[key])
+    const announcer = page.getByRole("status").filter({ hasText: /Picked up|is over|dropped over/ })
+    const handle = page.getByRole("button", { name: `Reorder ${moved}`, exact: true })
+    await handle.focus()
+    await page.keyboard.press("Space")
+    await expect(handle).toHaveAttribute("aria-pressed", "true")
+    await afterPickUp(page)
+    for (const over of below.slice(0, steps)) {
+        await page.keyboard.press("ArrowDown")
+        await expect(announcer).toHaveText(`${moved} is over ${over}.`)
+    }
+    await page.keyboard.press("Space")
+    await expect(announcer).toHaveText(`${moved} dropped over ${below[steps - 1]}.`)
+}
+
 const moveTo = (order: string[], from: number, to: number) => {
     const next = [...order]
     next.splice(to, 0, ...next.splice(from, 1))
@@ -121,6 +140,32 @@ test.describe("section order after an import", () => {
             await page.getByRole("button", { name: "Template Settings" }).click()
             await expect(rows).toHaveText(expected.map((key) => SECTION_LABELS[key]))
         })
+
+        test(`${file} reorders its ${templateId} sections by keyboard and hides one with its switch`, async ({
+            page,
+        }) => {
+            const fixture = readFixture(file)
+            const imported = fixture.data.template[templateId].sectionOrder ?? []
+            const expected = moveTo(imported, 0, 2)
+            const [first] = imported
+
+            await importFixture(page, fixture)
+
+            const panel = page.getByRole("group", { name: "Modify components" })
+            const rows = panel.locator('div:has(> [aria-roledescription="sortable"])')
+            await keyboardMoveDown(page, imported, 2)
+
+            await expect(rows).toHaveText(expected.map((key) => SECTION_LABELS[key]))
+            await expect(panel.getByRole("button", { name: `Reorder ${SECTION_LABELS[first]}` })).toBeFocused()
+            await expectSaved(page, { template: { [templateId]: { sectionOrder: expected } } })
+
+            const toggle = panel.getByRole("switch", { name: `Show ${SECTION_LABELS[first]}`, exact: true })
+            await expect(toggle).toBeChecked()
+            await toggle.press("Space")
+            await expect(toggle).not.toBeChecked()
+            await expect(rows).toHaveText(expected.map((key) => SECTION_LABELS[key]))
+            await expectSaved(page, { enableInRender: { [first]: false } })
+        })
     }
 
     test("resume-import-modern.json imports and its modern zones reorder and persist after reload", async ({
@@ -166,5 +211,73 @@ test.describe("section order after an import", () => {
         await page.getByRole("button", { name: "Template Settings" }).click()
         await expect.poll(() => sectionIds(sidebarZone)).toEqual(expectedSidebar)
         await expect.poll(() => sectionIds(mainZone)).toEqual(expectedMain)
+    })
+
+    test("resume-import-modern.json reorders and moves its modern sections by keyboard and hides one with its switch", async ({
+        page,
+    }) => {
+        const fixture = readFixture("resume-import-modern.json")
+        const sidebar = fixture.data.template.modern.sidebarSections ?? []
+        const main = fixture.data.template.modern.mainSections ?? []
+        const [firstSidebar] = sidebar
+        const [firstMain] = main
+        const expectedSidebar = [...moveTo(sidebar, 0, 2), firstMain]
+        const expectedMain = main.slice(1)
+
+        await importFixture(page, fixture)
+
+        const layout = page.getByRole("group", { name: "Section layout" })
+        const sectionIds = (zone: string) =>
+            page
+                .getByTestId(`modern-${zone}-sections`)
+                .locator('[data-testid^="modern-section-"]')
+                .evaluateAll((rows) =>
+                    rows.map((row) => row.getAttribute("data-testid")?.replace("modern-section-", "")),
+                )
+        await expect.poll(() => sectionIds("sidebar")).toEqual(sidebar)
+
+        await keyboardMoveDown(page, sidebar, 2)
+        await expect.poll(() => sectionIds("sidebar")).toEqual(moveTo(sidebar, 0, 2))
+        await expect(layout.getByRole("button", { name: `Reorder ${SECTION_LABELS[firstSidebar]}` })).toBeFocused()
+
+        const move = layout.getByRole("button", { name: `Move to sidebar: ${SECTION_LABELS[firstMain]}`, exact: true })
+        await move.focus()
+        await page.keyboard.press("Enter")
+        await expect.poll(() => sectionIds("sidebar")).toEqual(expectedSidebar)
+        await expect.poll(() => sectionIds("main")).toEqual(expectedMain)
+
+        const toggle = layout.getByRole("switch", { name: `Show ${SECTION_LABELS[firstMain]}`, exact: true })
+        await expect(toggle).toBeChecked()
+        await toggle.press("Space")
+        await expect(toggle).not.toBeChecked()
+        await expectSaved(page, {
+            enableInRender: { [firstMain]: false },
+            template: { modern: { sidebarSections: expectedSidebar, mainSections: expectedMain } },
+        })
+    })
+
+    test("a press that slips sideways on a switch or a move button acts on it and drags no row", async ({ page }) => {
+        await importFixture(page, readFixture("resume-import-modern.json"))
+        const layout = page.getByRole("group", { name: "Section layout" })
+        const slipPress = async (control: Locator) => {
+            await control.evaluate((element) => element.scrollIntoView({ block: "center" }))
+            const box = await control.boundingBox()
+            if (!box) throw new Error("The control did not render.")
+            const x = box.x + box.width / 2
+            const y = box.y + box.height / 2
+            await page.mouse.move(x - 4, y)
+            await page.mouse.down()
+            await page.mouse.move(x + 4, y, { steps: 4 })
+            await page.mouse.up()
+        }
+
+        const toggle = layout.getByRole("switch", { name: "Show About me", exact: true })
+        await expect(toggle).toBeChecked()
+        await slipPress(toggle)
+        await expect(toggle).not.toBeChecked()
+        await expectSaved(page, { enableInRender: { summary: false } })
+
+        await slipPress(layout.getByRole("button", { name: "Move to main content: About me", exact: true }))
+        await expect(page.getByTestId("modern-main-sections").getByTestId("modern-section-summary")).toBeVisible()
     })
 })
