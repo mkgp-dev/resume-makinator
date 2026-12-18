@@ -73,6 +73,8 @@ const dragBelow = async (page: Page, source: Locator, target: Locator) => {
     await page.mouse.down()
     await page.mouse.move(targetBox.x + targetBox.width / 2, targetBox.y + targetBox.height * 0.78, { steps: 10 })
     await page.mouse.up()
+    // dnd-kit swallows every click for 50ms after a drop, so a click right after the drag would be lost.
+    await page.waitForTimeout(100)
 }
 
 test.describe("list sections", () => {
