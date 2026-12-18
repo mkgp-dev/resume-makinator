@@ -65,6 +65,8 @@ const dragOnto = async (page: Page, source: Locator, target: Locator) => {
     await page.mouse.down()
     await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 12 })
     await page.mouse.up()
+    // dnd-kit swallows every click for 50ms after a drop, so a click right after the drag would be lost.
+    await page.waitForTimeout(100)
 }
 
 const moveTo = (order: string[], from: number, to: number) => {
