@@ -1,30 +1,19 @@
-import {
-    DndContext,
-    MouseSensor,
-    closestCenter,
-    pointerWithin,
-    useDroppable,
-    useSensor,
-    useSensors,
-} from "@dnd-kit/core"
-import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable"
-import { CSS } from "@dnd-kit/utilities"
-import { ArrowLeftIcon, ArrowRightIcon, Bars3Icon } from "@heroicons/react/24/outline"
-import clsx from "clsx"
+import { DndContext, closestCenter, pointerWithin, useDroppable } from "@dnd-kit/core"
+import { SortableContext, arrayMove, verticalListSortingStrategy } from "@dnd-kit/sortable"
+import { ArrowLeftIcon, ArrowRightIcon } from "@heroicons/react/24/outline"
+import { Button } from "@mantine/core"
 import { useState } from "react"
 import { TEMPLATE_SECTION_LABELS } from "@/entities/resume/constants/templateSections"
 import { useConfigurationHook } from "@/features/editor/hooks/useConfiguration"
+import { useSectionRowDnd } from "@/features/editor/hooks/useSectionRowDnd"
 import { useResumeStore } from "@/entities/resume/store/useResumeStore"
+import SectionCard from "@/shared/ui/SectionCard"
+import SectionRow from "@/features/editor/panels/SectionRow"
 import type { DragEndEvent, DragOverEvent, UniqueIdentifier } from "@dnd-kit/core"
 import type { TemplateSectionKey } from "@/entities/resume/types"
+import classes from "@/features/editor/panels/SectionRows.module.css"
 
 type SectionZone = "sidebar" | "main"
-
-type SortableSectionItemProps = {
-    id: TemplateSectionKey
-    container: SectionZone
-    onMove: (id: TemplateSectionKey, container: SectionZone) => void
-}
 
 type SectionColumnProps = {
     container: SectionZone
@@ -38,81 +27,39 @@ type SectionZones = {
     main: TemplateSectionKey[]
 }
 
-function SortableSectionItem({ id, container, onMove }: SortableSectionItemProps) {
-    const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
-        id,
-        data: { container },
-    })
-
-    const style = {
-        transform: CSS.Transform.toString(transform),
-        transition,
-    }
-    const targetContainer = container === "sidebar" ? "main" : "sidebar"
-    const moveLabel = container === "sidebar" ? "Move to main content" : "Move to sidebar"
-    const MoveIcon = targetContainer === "main" ? ArrowRightIcon : ArrowLeftIcon
-
-    return (
-        <div
-            ref={setNodeRef}
-            style={style}
-            data-testid={`modern-section-${id}`}
-            {...attributes}
-            {...listeners}
-            className={clsx(
-                "flex min-w-0 cursor-grab flex-row items-start gap-3 rounded-[0.35rem] border border-slate-500/30 bg-slate-800/58 px-3 py-2 active:cursor-grabbing",
-                isDragging ? "opacity-80" : "opacity-100",
-            )}
-        >
-            <div className="pt-0.5 text-slate-400 hover:text-primary">
-                <Bars3Icon className="size-5" />
-            </div>
-            <span className="min-w-0 flex-1 text-sm font-medium leading-tight text-slate-200">
-                {TEMPLATE_SECTION_LABELS[id]}
-            </span>
-            <button
-                type="button"
-                className="ml-auto shrink-0 rounded-[0.25rem] border border-slate-500/38 bg-slate-900/30 px-2 py-1 text-[11px] font-medium text-slate-200 hover:border-primary/45 hover:text-slate-50"
-                onPointerDown={(event) => event.stopPropagation()}
-                onMouseDown={(event) => event.stopPropagation()}
-                onClick={(event) => {
-                    event.stopPropagation()
-                    onMove(id, container)
-                }}
-                data-testid={`modern-move-${id}`}
-                aria-label={`${moveLabel}: ${TEMPLATE_SECTION_LABELS[id]}`}
-            >
-                <span className="inline-flex items-center gap-1.5">
-                    <MoveIcon className="size-3.5" />
-                    {targetContainer === "main" ? "To main" : "To sidebar"}
-                </span>
-            </button>
-        </div>
-    )
-}
-
 function SectionColumn({ container, label, items, onMove }: SectionColumnProps) {
     const { setNodeRef, isOver } = useDroppable({
         id: container,
     })
 
+    const target = container === "sidebar" ? "main" : "sidebar"
+    const moveLabel = target === "main" ? "Move to main content" : "Move to sidebar"
+    const MoveIcon = target === "main" ? ArrowRightIcon : ArrowLeftIcon
+
     return (
-        <div className="space-y-2">
-            <h3 className="text-sm font-medium text-slate-200">{label}</h3>
+        <div className={classes.zone}>
+            <h3 className={classes.zoneLabel}>{label}</h3>
             <div
                 ref={setNodeRef}
                 data-testid={`modern-${container}-sections`}
-                className={clsx(
-                    "space-y-2 rounded-[0.35rem] border border-slate-500/34 bg-slate-900/28 p-2",
-                    isOver && "bg-slate-800/56",
-                )}
+                data-over={isOver || undefined}
+                className={classes.list}
             >
                 <SortableContext items={items} strategy={verticalListSortingStrategy}>
-                    <div className="space-y-2">
-                        {items.map((item) => (
-                            <SortableSectionItem key={item} id={item} container={container} onMove={onMove} />
-                        ))}
-                    </div>
+                    {items.map((item) => (
+                        <SectionRow key={item} id={item} testId={`modern-section-${item}`}>
+                            <Button
+                                variant="default"
+                                size="compact-xs"
+                                leftSection={<MoveIcon aria-hidden className={classes.icon} />}
+                                onClick={() => onMove(item, container)}
+                                data-testid={`modern-move-${item}`}
+                                aria-label={`${moveLabel}: ${TEMPLATE_SECTION_LABELS[item]}`}
+                            >
+                                {target === "main" ? "To main" : "To sidebar"}
+                            </Button>
+                        </SectionRow>
+                    ))}
                 </SortableContext>
             </div>
         </div>
@@ -122,7 +69,7 @@ function SectionColumn({ container, label, items, onMove }: SectionColumnProps) 
 export default function ModernSectionLayout() {
     const { template } = useConfigurationHook()
     const updateModernSections = useResumeStore((state) => state.updateModernSections)
-    const sensors = useSensors(useSensor(MouseSensor))
+    const dnd = useSectionRowDnd()
     const [draftZones, setDraftZones] = useState<SectionZones | null>(null)
     const zones = draftZones ?? { sidebar: template.modern.sidebarSections, main: template.modern.mainSections }
 
@@ -221,42 +168,39 @@ export default function ModernSectionLayout() {
     }
 
     return (
-        <fieldset
-            className="fieldset rounded-[0.35rem] border border-slate-500/38 bg-slate-900/20 p-3 md:h-full"
-            aria-label="Section layout"
-        >
-            <legend className="fieldset-legend text-xs font-medium uppercase tracking-[0.18em] text-slate-400">
-                Section layout
-            </legend>
-            <span className="text-xs text-slate-400">
-                Drag sections between the sidebar and the main content area, or use the move action inside each row.
-            </span>
+        <SectionCard>
+            <fieldset className={classes.group}>
+                <legend className={classes.legend}>Section layout</legend>
+                <p className={classes.hint}>
+                    Drag to reorder or to move between the sidebar and the main content, switch to show or hide.
+                </p>
 
-            <DndContext
-                sensors={sensors}
-                collisionDetection={(args) => {
-                    const collisions = pointerWithin(args)
-                    return collisions.length > 0 ? collisions : closestCenter(args)
-                }}
-                onDragOver={handleDragOver}
-                onDragEnd={handleDragEnd}
-                onDragCancel={() => setDraftZones(null)}
-            >
-                <div className="mt-2 space-y-3">
-                    <SectionColumn
-                        container="sidebar"
-                        label="Sidebar sections"
-                        items={zones.sidebar}
-                        onMove={moveSection}
-                    />
-                    <SectionColumn
-                        container="main"
-                        label="Main content sections"
-                        items={zones.main}
-                        onMove={moveSection}
-                    />
-                </div>
-            </DndContext>
-        </fieldset>
+                <DndContext
+                    {...dnd}
+                    collisionDetection={(args) => {
+                        const collisions = pointerWithin(args)
+                        return collisions.length > 0 ? collisions : closestCenter(args)
+                    }}
+                    onDragOver={handleDragOver}
+                    onDragEnd={handleDragEnd}
+                    onDragCancel={() => setDraftZones(null)}
+                >
+                    <div className={classes.zones}>
+                        <SectionColumn
+                            container="sidebar"
+                            label="Sidebar sections"
+                            items={zones.sidebar}
+                            onMove={moveSection}
+                        />
+                        <SectionColumn
+                            container="main"
+                            label="Main content sections"
+                            items={zones.main}
+                            onMove={moveSection}
+                        />
+                    </div>
+                </DndContext>
+            </fieldset>
+        </SectionCard>
     )
 }

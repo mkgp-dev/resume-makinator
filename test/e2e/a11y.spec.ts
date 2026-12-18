@@ -25,9 +25,7 @@ const EDITOR_TABS = [
     "Transfer Data",
 ]
 
-const MAIN_VIOLATIONS: Record<string, Record<string, number>> = {
-    "Template Settings tab": { "aria-command-name": 10, label: 10 },
-}
+const MAIN_VIOLATIONS: Record<string, Record<string, number>> = {}
 
 const expectNoNewViolations = async (page: Page) => {
     const allowed = MAIN_VIOLATIONS[test.info().title] ?? {}
@@ -160,6 +158,20 @@ test.describe("accessibility", () => {
             await list.getByRole("checkbox", { name: "Use bullet points" }).check()
             await list.getByRole("button", { name: "Add a bullet" }).click()
             await list.getByRole("textbox", { name: "Bullet 1" }).fill("Shipped the editor")
+            await expectNoNewViolations(page)
+        })
+    }
+
+    for (const { theme, group } of [
+        { theme: "Classic", group: "Modify components" },
+        { theme: "Modern", group: "Section layout" },
+        { theme: "Modern Alt", group: "Modify components" },
+    ]) {
+        test(`Template Settings tab with the ${theme} template`, async ({ page }) => {
+            await openEditor(page)
+            await page.getByRole("button", { name: "Template Settings" }).click()
+            await page.getByLabel("Select your theme").selectOption({ label: theme })
+            await expect(page.getByRole("group", { name: group })).toBeVisible()
             await expectNoNewViolations(page)
         })
     }
