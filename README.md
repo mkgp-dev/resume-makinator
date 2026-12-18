@@ -1,12 +1,12 @@
 <div align="center">
   <a href="https://github.com/mkgp-dev/resume-makinator">
-    <img src="public/logo.png" alt="Logo" width="150" height="90">
+    <img src="public/logo.png" alt="Resume Makinator logo" width="150" height="90">
   </a>
 
 <h3 align="center">resume-makinator</h3>
 
   <p align="center">
-    A modern, browser-based tool that helps anyone create a polished resume.
+    A free resume builder that runs in your browser and exports a PDF.
     <br />
     <a href="https://rm.mkgpdev.xyz">Visit the site</a>
     &middot;
@@ -16,48 +16,84 @@
   </p>
 </div>
 
-## About the Project
+![The editor at 1440 pixels wide: a Work Experience entry with its bullet points on the left, the finished resume page on the right](docs/screenshots/editor.png)
 
-Resume Makinator started from a simple problem: a friend didn’t want to use Word to create a resume because of all the formatting, spacing, and layout work. To make the process simpler and more efficient, I built this project so that all they have to do is fill in structured fields and adjust a few options, instead of manually designing a document from scratch.
+## About the project
 
-Right now, this project uses a single, opinionated template focused on clarity and readability. The goal is to expand this over time with more templates based on research into resume designs that are widely accepted and appropriate for different roles and industries.
+A friend needed a resume but didn't want to fight Word over formatting, spacing and layout. I built Resume Makinator so they could fill in fields, change a few options and download the result.
 
-By making this tool public, I want to help anyone who struggles with creating a resume. No complicated editors, no layout headaches! just open it in the browser, fill in the blanks, toggle the sections you need, quickly fix the order of entries, and you’re ready to export.
+You type on the left and the resume page updates on the right. There is no account to create, and your resume data stays in your browser.
 
-### Features
+## How it works
 
-- Work in a structured, section-based editor instead of a blank document.
-- Control which sections appear by enabling or disabling them for the final preview.
-- Reorder entries inside a section using drag-and-drop to quickly fix the order.
-- Keep everything client-side, with data stored only in the browser.
-- Export and re-import your data as JSON to back it up or move between devices.
-- Preview your resume in a PDF-style viewer while you edit.
+1. Open [the site](https://rm.mkgpdev.xyz) and select **Get started**.
+2. Fill in the sections you need. There are nine: About You, Contact Info, Education, Skills, Work Experience, Personal Projects, Certificates, Achievements and References.
+3. Open **Template Settings** to pick a template and switch on the sections you want in the PDF. Until you do, a new resume shows only your name, position, contact details and summary.
+4. Download the PDF from the preview.
 
-### Built With
+## Features
 
-- **React + Vite** for the single-page application, component-based UI, and fast dev/build pipeline.
-- **Mantine** for the UI components, with CSS modules for the layout and styles.
-- **Zustand** for lightweight global state management of resume data and configuration.
-- **localForage** for persistent local storage using IndexedDB under the hood.
-- **react-pdf** for generating the resume PDF.
-- **PDF.js** (`pdfjs-dist`) for drawing the preview pages on canvas.
-- **dndkit** for drag-and-drop reordering of entries inside sections.
-- **nanoid** for generating stable IDs for dynamic list items.
+### Editor
+
+- Add, collapse, delete and reorder the entries in a section. Reordering works by dragging or from the keyboard.
+- Describe a job or a project with a short summary or with bullet points.
+- Open any section by its own address. The browser's back and forward buttons move between sections.
+
+### Templates and layout
+
+- Choose from four templates: Simple Whitepaper, Classic, Modern and Modern Alt.
+- Set the paper size (A4 or Letter), the font, the font size and the spacing.
+- Change the accent color in Modern or the banner color in Modern Alt.
+- Show, hide and reorder the sections. In Modern you can also move a section between the sidebar and the main content.
+
+![Template Settings with the Modern template selected, next to the resume it produces](docs/screenshots/template-settings.png)
+
+### Preview
+
+- The preview shows the same PDF that you download.
+- Page through it, zoom, download it or open it in a new tab.
+- If the preview can't load in your browser, a **Generate PDF** button makes the file instead.
+
+### Phones and tablets
+
+On smaller screens the preview opens over the editor from the **Preview** button. On a phone, the menu button in the top bar lists the sections, and the preview fits the page to the screen without the zoom and page buttons.
+
+<p align="center">
+  <img src="docs/screenshots/phone-editor.png" alt="The Work Experience form on a phone" width="300">
+  &nbsp;
+  <img src="docs/screenshots/phone-preview.png" alt="The resume preview on a phone" width="300">
+</p>
+
+### Your data
+
+- Your resume is saved in your browser's storage. The site has no server that stores it.
+- **Transfer Data** downloads your resume as a JSON file. Import that file to restore a backup or to move to another device.
+- Files downloaded from version 3.2.0 can be imported into 4.0.0.
+
+The **Chat assistant** tab is disabled for now.
+
+## Built with
+
+- **React** and **Vite** for the app and its build.
+- **Mantine** for the UI components, with CSS modules for layout and styles.
+- **Zustand** for the resume data and settings while you edit.
+- **localForage** for saving them in the browser with IndexedDB.
+- **react-pdf** for generating the PDF.
+- **PDF.js** (`pdfjs-dist`) for drawing the preview.
+- **dnd kit** for reordering entries and sections.
 
 ## Contributing
 
 Contributions are welcome as long as they respect the license.
 
-If you want to:
+- **Report a bug**: open an issue with a clear description and the steps to reproduce it.
+- **Request a template**: open an issue with examples of the style you have in mind, or links to them.
+- **Suggest an improvement**: open an issue that explains what you'd like to see.
+- **Submit a fix or a feature**: fork the repository, create a branch and open a pull request.
 
-- **Report a bug** then open an issue with a clear description and steps to reproduce.
-- **Request a template** then open an issue with examples or links to the style you have in mind.
-- **Suggest an improvement** then open an issue or a discussion explaining what you’d like to see.
-- **Submit a fix or feature** then fork the repository, create a branch, and open a pull request.
+## Special credits
 
-## Special Credits
-
-Special thanks to [Pollinations AI](https://pollinations.ai) for powering the chat assistant and making AI models accessible to builders.
+Thanks to [Pollinations AI](https://pollinations.ai), which powered the chat assistant in earlier versions.
 
 ## License
 
