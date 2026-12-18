@@ -6,6 +6,7 @@
     --rm-accent-tint: oklch(0.78 0.12 231 / 10%);
     --rm-accent-text: oklch(0.16 0.02 258);
     --rm-danger: oklch(0.5 0.165 26);
+    --rm-danger-hover: oklch(0.44 0.16 26);
     --rm-danger-text: oklch(0.97 0.008 26);
     --rm-paper: oklch(0.99 0.002 90);
 }

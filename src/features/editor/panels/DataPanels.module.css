@@ -1,0 +1,62 @@
+.helper {
+    margin: 0;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: var(--mantine-color-dimmed);
+}
+
+.warning {
+    margin: 0;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: oklch(0.68 0.1 40);
+}
+
+.divider {
+    font-family: var(--mantine-font-family-monospace);
+    font-size: 0.625rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.browse {
+    border-right: 1px solid var(--mantine-color-default-border);
+    background-color: var(--mantine-color-dark-5);
+    font-family: var(--mantine-font-family-monospace);
+    font-size: 0.71875rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--mantine-color-text);
+}
+
+.list {
+    margin-top: 0.25rem;
+    font-size: inherit;
+    color: inherit;
+}
+
+.title {
+    font-family: var(--mantine-font-family-monospace);
+    font-size: var(--mantine-font-size-lg);
+    font-weight: 700;
+}
+
+.body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    font-size: var(--mantine-font-size-sm);
+    line-height: 1.6;
+}
+
+.body p {
+    margin: 0;
+}
+
+.actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    padding-top: 8px;
+}

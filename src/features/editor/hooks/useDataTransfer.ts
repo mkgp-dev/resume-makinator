@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent } from "react"
+import { useState } from "react"
 import { useInterfaceStore } from "@/shared/store/useInterfaceStore"
 import { useResumeStore } from "@/entities/resume/store/useResumeStore"
 import { readResumeFile, writeResumeFile } from "@/entities/resume/lib/importExport"
@@ -109,11 +109,8 @@ export function useDataTransferHook() {
         reader.readAsText(file)
     }
 
-    const importData = (event: ChangeEvent<HTMLInputElement>) => {
-        const input = event.target
-        const file = event.target.files?.[0]
+    const importData = (file: File | null) => {
         if (!file) return
-        input.value = ""
 
         if (hasExistingResumeContent()) {
             setPendingImportFile(file)
