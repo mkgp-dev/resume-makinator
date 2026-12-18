@@ -24,7 +24,7 @@ export default function PagePanel() {
     const activeTemplateId = normalizeTemplateId(config.template)
 
     return (
-        <div className="flex flex-col gap-4">
+        <>
             <SectionCard>
                 <div className={classes.pair}>
                     <NativeSelect
@@ -55,13 +55,11 @@ export default function PagePanel() {
                 />
             </SectionCard>
 
-            <div className="flex flex-col">
-                {activeTemplateId === "modern" ? (
-                    <ModernSectionLayout />
-                ) : (
-                    <TemplateSectionOrder templateId={activeTemplateId} />
-                )}
-            </div>
-        </div>
+            {activeTemplateId === "modern" ? (
+                <ModernSectionLayout />
+            ) : (
+                <TemplateSectionOrder templateId={activeTemplateId} />
+            )}
+        </>
     )
 }

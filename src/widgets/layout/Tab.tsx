@@ -2,6 +2,8 @@ import { Suspense, lazy } from "react"
 import { Loader } from "@mantine/core"
 import type { ActivePage } from "@/shared/lib/navigation"
 import type { PageId } from "@/shared/lib/navigation"
+import motion from "@/shared/ui/motion.module.css"
+import classes from "@/widgets/layout/Shell.module.css"
 
 type TabProps = {
     active: ActivePage
@@ -27,10 +29,10 @@ export default function Tab({ active }: TabProps) {
     const ActiveTab = TAB_COMPONENTS[active]
 
     return (
-        <div key={active} className="space-y-4 animate-fade-in">
+        <div key={active} className={`${classes.tab} ${motion.fadeIn}`}>
             <Suspense
                 fallback={
-                    <div className="flex h-full min-h-[18rem] items-center justify-center py-10">
+                    <div className={classes.tabLoading}>
                         <Loader size="sm" />
                     </div>
                 }

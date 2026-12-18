@@ -2,6 +2,7 @@ import { PlusIcon, XMarkIcon } from "@heroicons/react/24/outline"
 import { ActionIcon, Button, TextInput } from "@mantine/core"
 import { useEffect, useRef, useState } from "react"
 import classes from "@/shared/ui/LineList.module.css"
+import motion from "@/shared/ui/motion.module.css"
 
 type LineListProps = {
     lines: readonly string[]
@@ -51,7 +52,7 @@ export default function LineList({
     }
 
     return (
-        <div ref={panelRef} data-testid="bullet-list-panel" className={`editor-panel-enter ${classes.panel}`}>
+        <div ref={panelRef} data-testid="bullet-list-panel" className={`${classes.panel} ${motion.panelEnter}`}>
             <Button
                 ref={addRef}
                 variant="default"
@@ -67,10 +68,7 @@ export default function LineList({
                     key={index}
                     data-testid="bullet-row"
                     data-state={removing.has(index) ? "removing" : "idle"}
-                    className={[
-                        classes.row,
-                        removing.has(index) ? "editor-item-removing" : index === addedIndex ? "editor-item-enter" : "",
-                    ].join(" ")}
+                    className={`${classes.row} ${removing.has(index) ? motion.itemRemoving : index === addedIndex ? motion.itemEnter : ""}`}
                 >
                     <TextInput
                         className={classes.field}

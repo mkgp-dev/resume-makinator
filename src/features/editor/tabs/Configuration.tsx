@@ -4,7 +4,7 @@ import TemplatePanel from "@/features/editor/panels/TemplatePanel"
 
 export default function Configuration() {
     return (
-        <div className="space-y-8">
+        <>
             <EditorSection title="Template">
                 <TemplatePanel />
             </EditorSection>
@@ -12,6 +12,6 @@ export default function Configuration() {
             <EditorSection title="Page">
                 <PagePanel />
             </EditorSection>
-        </div>
+        </>
     )
 }

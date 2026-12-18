@@ -213,6 +213,24 @@
     text-transform: uppercase;
 }
 
+.tab {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+.tabLoading,
+.previewLoading {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+}
+
+.tabLoading {
+    min-height: 18rem;
+}
+
 .headPreview {
     display: none;
 }

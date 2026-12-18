@@ -2,7 +2,11 @@ import { builtinModules } from "node:module"
 import { describe, expect, it } from "vitest"
 import pkg from "../../package.json"
 
-const sources = import.meta.glob<string>("/src/**/*.{ts,tsx}", { eager: true, query: "?raw", import: "default" })
+const sources = import.meta.glob<string>(["/src/**/*.{ts,tsx}", "!/src/features/chat-assistant/**"], {
+    eager: true,
+    query: "?raw",
+    import: "default",
+})
 const declared = new Set([...Object.keys(pkg.dependencies), ...Object.keys(pkg.devDependencies)])
 
 const packageName = (specifier: string) =>

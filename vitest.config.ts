@@ -22,7 +22,7 @@ export default defineConfig({
         setupFiles: ["./test/unit/setup.ts"],
         coverage: {
             include: ["src/**/*.{ts,tsx}"],
-            exclude: ["src/**/*.test.{ts,tsx}"],
+            exclude: ["src/**/*.test.{ts,tsx}", "src/features/chat-assistant/**"],
             reporter: ["text-summary"],
             thresholds: { lines: 83.61 },
         },

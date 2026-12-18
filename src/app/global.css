@@ -1,0 +1,17 @@
+html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    line-height: 1.5;
+    color: oklch(0.97807 0.029 256.847);
+}
+
+* {
+    scrollbar-color: rgb(71 85 105) transparent;
+}
+
+::selection {
+    background: rgb(56 189 248 / 0.25);
+}
