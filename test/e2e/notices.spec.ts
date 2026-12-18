@@ -1,6 +1,7 @@
-import { expect, test } from "@playwright/test"
+import { expect } from "@playwright/test"
 import { readFileSync } from "fs"
 import { loadUnreadableRecord } from "./savedResume"
+import { test } from "./strictStyles"
 
 test.describe("app notices", () => {
     test("the privacy notice blocks the editor until I understand and reopens from the footer", async ({ page }) => {

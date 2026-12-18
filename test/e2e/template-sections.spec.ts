@@ -1,7 +1,8 @@
-import { expect, test, type Locator, type Page } from "@playwright/test"
+import { expect, type Locator, type Page } from "@playwright/test"
 import { readFileSync } from "fs"
 import path from "path"
 import { fileURLToPath } from "url"
+import { test } from "./strictStyles"
 
 const fixturesDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "fixtures")
 

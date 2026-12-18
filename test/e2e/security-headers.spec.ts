@@ -1,7 +1,8 @@
-import { expect, test } from "@playwright/test"
+import { expect } from "@playwright/test"
 import { readFileSync } from "fs"
 import { fileURLToPath } from "url"
 import path from "path"
+import { test } from "./strictStyles"
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const headersPath = path.join(__dirname, "..", "..", "public", "_headers")
@@ -34,6 +35,7 @@ const parsePolicy = (policy: string) =>
 
 test.describe("security headers", () => {
     test("public/_headers sends the meta tag's policy plus frame-ancestors and the other headers", async ({ page }) => {
+        test.skip(process.env.E2E_BUILD !== "1", "vite dev widens style-src for the styles it injects")
         await page.goto("/")
         const metaPolicy = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute("content")
         const headers = readSiteHeaders()
@@ -42,6 +44,7 @@ test.describe("security headers", () => {
         const header = parsePolicy(headers.get("content-security-policy") ?? "")
 
         expect(meta.get("connect-src")).toBe("'self' blob: data: https://cloudflareinsights.com")
+        expect(meta.get("style-src")).toBe("'self'")
         expect(header.get("frame-ancestors")).toBe("'none'")
         header.delete("frame-ancestors")
         expect(Object.fromEntries(header)).toEqual(Object.fromEntries(meta))

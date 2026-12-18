@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test"
+import { expect } from "@playwright/test"
+import { test } from "./strictStyles"
 
 const SITE_TITLE = "Resume Makinator | Free Online Resume Builder"
 const SITE_DESCRIPTION =

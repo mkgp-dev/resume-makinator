@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test"
+import { expect, type Page } from "@playwright/test"
+import { test } from "./strictStyles"
 
 const expectDarkMantineWithoutStyleElements = async (page: Page) => {
     await expect(page.locator("html")).toHaveAttribute("data-mantine-color-scheme", "dark")

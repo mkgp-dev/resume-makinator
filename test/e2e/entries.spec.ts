@@ -1,5 +1,6 @@
-import { expect, test, type Page } from "@playwright/test"
+import { expect, type Page } from "@playwright/test"
 import { expectSaved } from "./savedResume"
+import { test } from "./strictStyles"
 
 test.describe("resume editor", () => {
     test("bullet mode and delete actions animate before removal", async ({ page }) => {

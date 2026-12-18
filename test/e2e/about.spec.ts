@@ -1,7 +1,8 @@
-import { expect, test } from "@playwright/test"
+import { expect } from "@playwright/test"
 import { fileURLToPath } from "url"
 import path from "path"
 import { expectSaved } from "./savedResume"
+import { test } from "./strictStyles"
 
 const profilePicturePath = path.join(
     path.dirname(fileURLToPath(import.meta.url)),

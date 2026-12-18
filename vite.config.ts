@@ -1,9 +1,15 @@
 import { fileURLToPath, URL } from "node:url"
-import { defineConfig } from "vite"
+import { defineConfig, type Plugin } from "vite"
 import react from "@vitejs/plugin-react"
 
+const allowDevServerStyles: Plugin = {
+    name: "allow-dev-server-styles",
+    apply: "serve",
+    transformIndexHtml: (html) => html.replace("style-src 'self'", "style-src 'self' 'unsafe-inline'"),
+}
+
 export default defineConfig({
-    plugins: [react()],
+    plugins: [react(), allowDevServerStyles],
     resolve: {
         alias: {
             "@": fileURLToPath(new URL("./src", import.meta.url)),

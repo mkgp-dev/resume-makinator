@@ -1,5 +1,6 @@
-import { expect, test, type Page } from "@playwright/test"
+import { expect, type Page } from "@playwright/test"
 import { readFileSync } from "fs"
+import { test } from "./strictStyles"
 
 const LONG_SUMMARY = Array.from(
     { length: 60 },

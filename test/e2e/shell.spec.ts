@@ -1,7 +1,8 @@
-import { expect, test, type Page } from "@playwright/test"
+import { expect, type Page } from "@playwright/test"
 import { readFileSync } from "fs"
 import { fileURLToPath } from "url"
 import path from "path"
+import { test } from "./strictStyles"
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
