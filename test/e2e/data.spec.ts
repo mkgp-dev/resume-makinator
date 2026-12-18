@@ -85,8 +85,7 @@ test.describe("resume editor", () => {
         await page.getByRole("button", { name: "I understand" }).click()
 
         await page.getByRole("button", { name: "Template Settings" }).click()
-        await page.getByLabel("Select your theme").click()
-        await page.getByText("Modern", { exact: true }).click()
+        await page.getByLabel("Select your theme").selectOption({ label: "Modern" })
         await page.getByRole("checkbox", { name: "Enable bullets" }).click()
         await expect(page.getByRole("checkbox", { name: "Enable bullets" })).toBeChecked()
 
@@ -105,14 +104,7 @@ test.describe("resume editor", () => {
         await page.getByRole("button", { name: "Reset" }).nth(1).click()
 
         await page.getByRole("button", { name: "Template Settings" }).click()
-        await expect(
-            page
-                .getByRole("group")
-                .filter({
-                    has: page.getByText("Select your theme", { exact: true }),
-                })
-                .first(),
-        ).toContainText("Simple Whitepaper")
+        await expect(page.getByLabel("Select your theme")).toHaveValue("whitepaper")
 
         await page.getByRole("button", { name: "Transfer Data" }).click()
         await page.locator('input[type="file"]').setInputFiles(exportedPath)
@@ -120,14 +112,7 @@ test.describe("resume editor", () => {
         await expect(page.getByRole("alert").filter({ hasText: "Data import completed without issues" })).toBeVisible()
 
         await page.getByRole("button", { name: "Template Settings" }).click()
-        await expect(
-            page
-                .getByRole("group")
-                .filter({
-                    has: page.getByText("Select your theme", { exact: true }),
-                })
-                .first(),
-        ).toContainText("Modern")
+        await expect(page.getByLabel("Select your theme")).toHaveValue("modern")
         await expect(page.getByRole("checkbox", { name: "Enable bullets" })).toBeChecked()
     })
 

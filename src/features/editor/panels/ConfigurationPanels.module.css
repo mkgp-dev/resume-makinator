@@ -1,0 +1,33 @@
+.pair {
+    display: grid;
+    gap: 1rem;
+}
+
+@media (min-width: 30em) {
+    .pair {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+.checks {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.check {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 2.75rem;
+    padding: 0.625rem 0.75rem;
+    border-color: var(--mantine-color-default-border);
+    background-color: var(--rm-bg-surface);
+    font-size: 0.8125rem;
+    color: var(--mantine-color-text);
+}
+
+.color {
+    padding: 0.25rem;
+    cursor: pointer;
+}

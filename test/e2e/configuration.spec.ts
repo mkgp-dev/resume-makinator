@@ -16,7 +16,7 @@ test.describe("resume editor", () => {
         await page.getByRole("button", { name: "I understand" }).click()
 
         await page.getByRole("button", { name: "Template Settings" }).click()
-        const templateCheckboxFrame = page.getByRole("checkbox", { name: "Enable profile picture" }).locator("..")
+        const templateCheckboxFrame = page.getByRole("checkbox", { name: "Enable profile picture" })
 
         await expect(templateCheckboxFrame).toBeVisible()
         expect(await templateCheckboxFrame.evaluate((element) => getComputedStyle(element).borderTopWidth)).toBe("1px")
@@ -37,17 +37,10 @@ test.describe("resume editor", () => {
 
         await page.getByRole("button", { name: "Template Settings" }).click()
 
-        const themeField = page
-            .getByRole("group")
-            .filter({
-                has: page.getByText("Select your theme", { exact: true }),
-            })
-            .first()
         const themeSelect = page.getByLabel("Select your theme")
-        await themeSelect.click()
-        await page.getByText("Classic", { exact: true }).click()
+        await themeSelect.selectOption({ label: "Classic" })
 
-        await expect(themeField).toContainText("Classic")
+        await expect(themeSelect).toHaveValue("classic")
         await expect(page.getByRole("checkbox", { name: "Enable profile picture" })).toBeVisible()
         await expect(page.getByRole("checkbox", { name: "Inline information" })).toBeVisible()
         await expect(page.getByRole("textbox", { name: "Profile picture size" })).toBeVisible()
@@ -57,8 +50,52 @@ test.describe("resume editor", () => {
         await page.reload()
         await page.getByRole("button", { name: "Template Settings" }).click()
 
-        await expect(themeField).toContainText("Classic")
+        await expect(themeSelect).toHaveValue("classic")
         await expect(page.getByRole("group", { name: "Modify components" })).toBeVisible()
+    })
+
+    test("whitepaper template and page settings are selectable and persist after reload", async ({ page }) => {
+        await page.goto("/")
+        await page.getByRole("button", { name: "Get started" }).click()
+        await page.getByRole("button", { name: "I understand" }).click()
+
+        await page.getByRole("button", { name: "Template Settings" }).click()
+
+        const themeSelect = page.getByLabel("Select your theme")
+        await themeSelect.selectOption({ label: "Classic" })
+        await themeSelect.selectOption({ label: "Simple Whitepaper" })
+
+        await expect(themeSelect).toHaveValue("whitepaper")
+        await expect(page.getByRole("checkbox", { name: "Enable bullets" })).toBeVisible()
+        await expect(page.getByLabel("Accent color")).toHaveCount(0)
+        await expect(page.getByLabel("Banner color")).toHaveCount(0)
+        await expect(page.getByRole("textbox", { name: "Profile picture size" })).toBeDisabled()
+
+        await page.getByRole("checkbox", { name: "Enable profile picture" }).click()
+        await page.getByRole("checkbox", { name: "Inline information" }).click()
+        await page.getByRole("textbox", { name: "Component spacing" }).fill("16")
+        await page.getByRole("textbox", { name: "Profile picture size" }).fill("120")
+        await page.getByLabel("Paper size").selectOption({ label: "Letter" })
+        await page.getByLabel("Font style").selectOption({ label: "Montserrat" })
+        await page.getByRole("spinbutton", { name: "Font size" }).fill("13")
+
+        await expectSaved(page, {
+            configuration: { template: "whitepaper", pageSize: "LETTER", fontStyle: "Montserrat", fontSize: 13 },
+            template: {
+                whitepaper: { enablePicture: true, inlineInformation: false, blockSpace: 16, pictureSize: 120 },
+            },
+        })
+        await page.reload()
+        await page.getByRole("button", { name: "Template Settings" }).click()
+
+        await expect(themeSelect).toHaveValue("whitepaper")
+        await expect(page.getByRole("checkbox", { name: "Enable profile picture" })).toBeChecked()
+        await expect(page.getByRole("checkbox", { name: "Inline information" })).not.toBeChecked()
+        await expect(page.getByRole("textbox", { name: "Component spacing" })).toHaveValue("16")
+        await expect(page.getByRole("textbox", { name: "Profile picture size" })).toHaveValue("120")
+        await expect(page.getByLabel("Paper size")).toHaveValue("LETTER")
+        await expect(page.getByLabel("Font style")).toHaveValue("Montserrat")
+        await expect(page.getByRole("spinbutton", { name: "Font size" })).toHaveValue("13")
     })
 
     test("classic import remains selected and exposes template controls", async ({ page }) => {
@@ -73,14 +110,7 @@ test.describe("resume editor", () => {
 
         await page.getByRole("button", { name: "Template Settings" }).click()
 
-        await expect(
-            page
-                .getByRole("group")
-                .filter({
-                    has: page.getByText("Select your theme", { exact: true }),
-                })
-                .first(),
-        ).toContainText("Classic")
+        await expect(page.getByLabel("Select your theme")).toHaveValue("classic")
         await expect(page.getByRole("checkbox", { name: "Enable profile picture" })).toBeVisible()
         await expect(page.getByRole("checkbox", { name: "Inline information" })).toBeVisible()
         await expect(page.getByRole("group", { name: "Modify components" })).toBeVisible()
@@ -95,8 +125,7 @@ test.describe("resume editor", () => {
 
         await page.getByRole("button", { name: "Template Settings" }).click()
 
-        await page.getByLabel("Select your theme").click()
-        await page.getByText("Modern", { exact: true }).click()
+        await page.getByLabel("Select your theme").selectOption({ label: "Modern" })
 
         const bulletsToggle = page.getByRole("checkbox", { name: "Enable bullets" })
 
@@ -130,14 +159,7 @@ test.describe("resume editor", () => {
 
         await page.getByRole("button", { name: "Template Settings" }).click()
 
-        await expect(
-            page
-                .getByRole("group")
-                .filter({
-                    has: page.getByText("Select your theme", { exact: true }),
-                })
-                .first(),
-        ).toContainText("Modern")
+        await expect(page.getByLabel("Select your theme")).toHaveValue("modern")
         await expect(page.getByLabel("Accent color")).toHaveValue("#1f4b99")
         await expect(page.getByRole("checkbox", { name: "Enable bullets" })).toBeChecked()
         await expect(page.getByTestId("modern-sidebar-sections")).toContainText("Achievements")
@@ -152,8 +174,7 @@ test.describe("resume editor", () => {
         await page.getByRole("button", { name: "I understand" }).click()
 
         await page.getByRole("button", { name: "Template Settings" }).click()
-        await page.getByLabel("Select your theme").click()
-        await page.getByText("Modern", { exact: true }).click()
+        await page.getByLabel("Select your theme").selectOption({ label: "Modern" })
 
         await page.getByTestId("modern-move-achievements").click()
 
@@ -174,8 +195,7 @@ test.describe("resume editor", () => {
         await page.getByRole("button", { name: "I understand" }).click()
 
         await page.getByRole("button", { name: "Template Settings" }).click()
-        await page.getByLabel("Select your theme").click()
-        await page.getByText("Modern", { exact: true }).click()
+        await page.getByLabel("Select your theme").selectOption({ label: "Modern" })
 
         await expect(page.getByLabel("Accent color")).toBeVisible()
         await expect(page.getByTestId("modern-move-achievements")).toBeVisible()
@@ -198,8 +218,7 @@ test.describe("resume editor", () => {
         await page.getByRole("button", { name: "I understand" }).click()
 
         await page.getByRole("button", { name: "Template Settings" }).click()
-        await page.getByLabel("Select your theme").click()
-        await page.getByText("Modern Alt", { exact: true }).click()
+        await page.getByLabel("Select your theme").selectOption({ label: "Modern Alt" })
 
         await expect(page.getByLabel("Banner color")).toBeVisible()
         await expect(page.getByRole("checkbox", { name: "Enable bullets" })).toBeVisible()
@@ -226,14 +245,7 @@ test.describe("resume editor", () => {
 
         await page.getByRole("button", { name: "Template Settings" }).click()
 
-        await expect(
-            page
-                .getByRole("group")
-                .filter({
-                    has: page.getByText("Select your theme", { exact: true }),
-                })
-                .first(),
-        ).toContainText("Modern Alt")
+        await expect(page.getByLabel("Select your theme")).toHaveValue("modern-alt")
         await expect(page.getByLabel("Banner color")).toHaveValue("#475569")
         await expect(page.getByRole("group", { name: "Modify components" })).toBeVisible()
     })
@@ -245,8 +257,7 @@ test.describe("resume editor", () => {
         await page.getByRole("button", { name: "I understand" }).click()
 
         await page.getByRole("button", { name: "Template Settings" }).click()
-        await page.getByLabel("Select your theme").click()
-        await page.getByText("Modern Alt", { exact: true }).click()
+        await page.getByLabel("Select your theme").selectOption({ label: "Modern Alt" })
 
         const spacingBox = await page.getByRole("textbox", { name: "Component spacing" }).boundingBox()
         const bannerColorBox = await page.getByLabel("Banner color").boundingBox()
