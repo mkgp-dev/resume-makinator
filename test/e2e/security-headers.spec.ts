@@ -35,6 +35,7 @@ const parsePolicy = (policy: string) =>
 
 test.describe("security headers", () => {
     test("public/_headers sends the meta tag's policy plus frame-ancestors and the other headers", async ({ page }) => {
+        test.skip(process.env.E2E_BUILD !== "1", "vite dev widens style-src for the styles it injects")
         await page.goto("/")
         const metaPolicy = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute("content")
         const headers = readSiteHeaders()
