@@ -186,6 +186,21 @@ test.describe("accessibility", () => {
         await expectNoNewViolations(page)
     })
 
+    test("preview fallback on a phone with the PDF ready", async ({ page }) => {
+        await page.route(
+            (url) => url.pathname.includes("pdf.worker") && !url.searchParams.has("url"),
+            (route) => route.abort(),
+        )
+        await page.setViewportSize({ width: 375, height: 812 })
+        await openEditor(page)
+        await page.getByRole("textbox", { name: "Name" }).fill("Ada Lovelace")
+        await page.getByRole("button", { name: "Preview", exact: true }).click()
+        const drawer = page.getByRole("dialog", { name: "Resume preview" })
+        await drawer.getByRole("button", { name: "Generate PDF" }).click({ timeout: 15_000 })
+        await expect(drawer.getByRole("status")).toContainText("PDF ready", { timeout: 15_000 })
+        await expectNoNewViolations(page)
+    })
+
     test("reset dialog", async ({ page }) => {
         await openEditor(page)
         await page.getByRole("button", { name: "Transfer Data" }).click()

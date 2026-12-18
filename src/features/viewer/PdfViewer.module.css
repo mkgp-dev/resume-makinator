@@ -75,6 +75,14 @@
     font-variant-numeric: tabular-nums;
 }
 
+.toolbarLabel {
+    padding: 0 8px;
+    font-family: var(--mantine-font-family-monospace);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
 .visuallyHidden {
     position: absolute;
     width: 1px;
@@ -191,9 +199,9 @@
     display: flex;
     flex-direction: column;
     align-items: safe center;
-    gap: 24px;
-    padding: 24px;
-    scroll-padding-top: 24px;
+    gap: 16px;
+    padding: 16px;
+    scroll-padding-top: 16px;
     background-image: radial-gradient(oklch(0.2 0.014 258) 1px, transparent 1px);
     background-size: 18px 18px;
     scrollbar-width: thin;
@@ -220,7 +228,7 @@
 
 .ghost {
     flex-shrink: 0;
-    width: min(100cqw, 70.7cqh);
+    width: 100%;
     aspect-ratio: 1 / 1.414;
     display: flex;
     align-items: center;
@@ -271,9 +279,30 @@
     height: 15px;
 }
 
+.fallback {
+    margin: auto;
+    width: min(320px, 100%);
+}
+
+.fallback > a:first-of-type {
+    margin-top: 6px;
+}
+
 @media (prefers-reduced-motion: reduce) {
     .progress::after {
         animation: none;
+    }
+}
+
+@media (min-width: 48em) {
+    .paperArea {
+        gap: 24px;
+        padding: 24px;
+        scroll-padding-top: 24px;
+    }
+
+    .ghost {
+        width: min(100cqw, 70.7cqh);
     }
 }
 
