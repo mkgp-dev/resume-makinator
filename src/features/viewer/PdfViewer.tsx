@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Button, Menu } from "@mantine/core"
 import { useDebouncedValue, useElementSize, useMediaQuery, useMergedRef } from "@mantine/hooks"
 import {
@@ -27,6 +27,7 @@ type PdfViewerProps = {
     failed: boolean
     empty: boolean
     onRetry: () => void
+    onUnavailable: () => void
     onClose?: () => void
 }
 
@@ -106,9 +107,8 @@ function PageCanvas({ page, onFailed }: { page: PDFPageProxy; onFailed: () => vo
     return <div ref={ref} className={classes.canvasHolder} />
 }
 
-export default function PdfViewer({ url, rendering, failed, empty, onRetry, onClose }: PdfViewerProps) {
+export default function PdfViewer({ url, rendering, failed, empty, onRetry, onUnavailable, onClose }: PdfViewerProps) {
     const [doc, setDoc] = useState<LoadedDocument | null>(null)
-    const [failedUrl, setFailedUrl] = useState<string | null>(null)
     const [zoom, setZoom] = useState<ZoomMode>("page")
     const wide = useMediaQuery("(min-width: 48em)", undefined, { getInitialValueInEffect: false })
     const fit = wide ? zoom : "width"
@@ -125,22 +125,20 @@ export default function PdfViewer({ url, rendering, failed, empty, onRetry, onCl
             },
             (error: unknown) => {
                 console.error("The preview could not be drawn", error)
-                if (active) setFailedUrl(url)
+                if (active) onUnavailable()
             },
         )
         return () => {
             active = false
         }
-    }, [url])
+    }, [url, onUnavailable])
 
     useEffect(() => () => void doc?.pdf.loadingTask.destroy(), [doc])
 
-    const markFailed = useCallback(() => setFailedUrl(url), [url])
     const pageCount = doc?.pages.length ?? 0
     const shownPage = Math.min(currentPage, pageCount)
-    const drawFailed = url !== null && failedUrl === url
-    const busy = rendering || (url !== null && doc?.url !== url && !drawFailed)
-    const state = empty ? "empty" : failed || drawFailed ? "failed" : doc ? "rendered" : "loading"
+    const busy = rendering || (url !== null && doc?.url !== url)
+    const state = empty ? "empty" : failed ? "failed" : doc ? "rendered" : "loading"
     const hasDocument = state === "rendered" && url !== null
 
     const papers = () => areaRef.current?.querySelectorAll<HTMLElement>("article") ?? []
@@ -282,7 +280,7 @@ export default function PdfViewer({ url, rendering, failed, empty, onRetry, onCl
                             aria-label={`Page ${page.pageNumber}`}
                             style={paperStyle(fit, page)}
                         >
-                            <PageCanvas page={page} onFailed={markFailed} />
+                            <PageCanvas page={page} onFailed={onUnavailable} />
                         </article>
                     ))
                 ) : (

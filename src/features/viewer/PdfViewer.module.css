@@ -75,6 +75,14 @@
     font-variant-numeric: tabular-nums;
 }
 
+.toolbarLabel {
+    padding: 0 8px;
+    font-family: var(--mantine-font-family-monospace);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
 .visuallyHidden {
     position: absolute;
     width: 1px;
@@ -269,6 +277,15 @@
 .buttonIcon {
     width: 15px;
     height: 15px;
+}
+
+.fallback {
+    margin: auto;
+    width: min(320px, 100%);
+}
+
+.fallback > a:first-of-type {
+    margin-top: 6px;
 }
 
 @media (prefers-reduced-motion: reduce) {

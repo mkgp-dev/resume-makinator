@@ -1,7 +1,8 @@
 import { useResumeStore } from "@/entities/resume/store/useResumeStore"
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect, useRef, useCallback } from "react"
 import { useDebouncedValue } from "@mantine/hooks"
 import PdfViewer from "@/features/viewer/PdfViewer"
+import PdfFallback from "@/features/viewer/PdfFallback"
 import { useShallow } from "zustand/react/shallow"
 import type { ResumeStore } from "@/entities/resume/store/useResumeStore"
 import type { ResumePreviewData } from "@/entities/resume/types"
@@ -42,8 +43,11 @@ export default function Preview({ onClose }: { onClose?: () => void }) {
     const [pdfUrl, setPdfUrl] = useState<string | null>(null)
     const [isGenerating, setIsGenerating] = useState(false)
     const [hasFailed, setHasFailed] = useState(false)
+    const [viewerUnavailable, setViewerUnavailable] = useState(false)
+    const [fallbackPdfData, setFallbackPdfData] = useState<ResumePreviewData | null>(null)
     const requestIdRef = useRef(0)
     const pdfUrlRef = useRef<string | null>(null)
+    const markViewerUnavailable = useCallback(() => setViewerUnavailable(true), [])
 
     useEffect(() => {
         pdfUrlRef.current = pdfUrl
@@ -87,7 +91,7 @@ export default function Preview({ onClose }: { onClose?: () => void }) {
     }
 
     useEffect(() => {
-        if (empty) return
+        if (viewerUnavailable || empty) return
 
         const frameId = window.requestAnimationFrame(() => {
             void generateDocument(debouncedData)
@@ -96,7 +100,23 @@ export default function Preview({ onClose }: { onClose?: () => void }) {
         return () => {
             window.cancelAnimationFrame(frameId)
         }
-    }, [debouncedData, empty])
+    }, [debouncedData, viewerUnavailable, empty])
+
+    if (viewerUnavailable) {
+        return (
+            <PdfFallback
+                url={fallbackPdfData === previewData ? pdfUrl : null}
+                generating={isGenerating}
+                failed={hasFailed}
+                onGenerate={() => {
+                    void generateDocument(previewData).then((url) => {
+                        if (url) setFallbackPdfData(previewData)
+                    })
+                }}
+                onClose={onClose}
+            />
+        )
+    }
 
     return (
         <PdfViewer
@@ -105,6 +125,7 @@ export default function Preview({ onClose }: { onClose?: () => void }) {
             failed={hasFailed}
             empty={empty}
             onRetry={() => void generateDocument(debouncedData)}
+            onUnavailable={markViewerUnavailable}
             onClose={onClose}
         />
     )
