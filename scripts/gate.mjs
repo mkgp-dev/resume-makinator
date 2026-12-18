@@ -6,10 +6,10 @@ import { launch } from "chrome-launcher"
 import lighthouse from "lighthouse"
 import desktopConfig from "lighthouse/core/config/desktop-config.js"
 
-const MAIN_FIRST_LOAD_GZIP_BYTES = 111969
+const MAIN_FIRST_LOAD_GZIP_BYTES = 92719
 const MAIN_LIGHTHOUSE_FLOORS = {
-    mobile: { performance: 0.82, accessibility: 1, "best-practices": 1, seo: 1 },
-    desktop: { performance: 0.99, accessibility: 1, "best-practices": 1, seo: 1 },
+    mobile: { performance: 1, accessibility: 1, "best-practices": 1, seo: 1 },
+    desktop: { performance: 1, accessibility: 1, "best-practices": 1, seo: 1 },
 }
 const VIEWER_GZIP_BYTES = 700_000
 const VIEWER_CHUNKS = [/^Preview-[\w-]+\.(?:js|css)$/, /^pdf-[\w-]+\.js$/, /^pdf\.worker\.min-[\w-]+\.mjs$/]
