@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test"
+import { expect, type Locator, type Page } from "@playwright/test"
 import { expectSaved } from "./savedResume"
 import { test } from "./strictStyles"
 
@@ -337,6 +337,34 @@ test.describe("resume editor", () => {
         await expect(companyField).toBeVisible()
     })
 
+    test("a closed entry dragged over an open one keeps its height and hides the fields under it", async ({ page }) => {
+        await openSection(page, "Skills")
+        const list = page.getByTestId("editor-section-coreSkills")
+        const entries = list.getByTestId("sortable-item")
+        await list.getByRole("button", { name: "Add an item" }).click()
+        await list.getByRole("button", { name: "Add an item" }).click()
+
+        const closed = entries.first()
+        await expect(closed).toHaveAttribute("data-expanded", "false")
+        await expect(entries.nth(1)).toHaveAttribute("data-expanded", "true")
+        await transitionsEnd(closed)
+        const before = await closed.boundingBox()
+        const handle = await closed.getByTestId("sortable-handle").boundingBox()
+        const open = await entries.nth(1).boundingBox()
+        if (!before || !handle || !open) throw new Error("Sortable entries did not render.")
+        expect(open.height).toBeGreaterThan(before.height * 2)
+
+        await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2)
+        await page.mouse.down()
+        await page.mouse.move(handle.x + handle.width / 2, open.y + open.height / 2, { steps: 10 })
+        await expect(closed).toHaveAttribute("data-state", "dragging")
+        await transitionsEnd(closed)
+
+        expect((await closed.boundingBox())?.height).toBeCloseTo(before.height, 0)
+        expect(await closed.evaluate((element) => getComputedStyle(element).backgroundColor)).not.toContain("/")
+        await page.mouse.up()
+    })
+
     test("a list section starts empty and Add an item opens the new entry", async ({ page }) => {
         await openSection(page, "Certificates")
         const list = page.getByTestId("editor-section-certificates")
@@ -482,6 +510,9 @@ test.describe("resume editor", () => {
 
 // dnd-kit's KeyboardSensor adds its arrow-key listener in a setTimeout after pick-up.
 const afterPickUp = (page: Page) => page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 0)))
+
+const transitionsEnd = (entry: Locator) =>
+    entry.evaluate((element) => Promise.all(element.getAnimations().map((animation) => animation.finished)))
 
 const openSection = async (page: Page, tab: string) => {
     await page.setViewportSize({ width: 1440, height: 900 })
