@@ -25,7 +25,7 @@ export default function SectionRow({ id, testId, children }: SectionRowProps) {
     return (
         <div
             ref={setNodeRef}
-            style={{ transform: CSS.Transform.toString(transform), transition }}
+            style={{ transform: CSS.Translate.toString(transform), transition }}
             data-testid={testId}
             data-dragging={isDragging || undefined}
             className={classes.row}
