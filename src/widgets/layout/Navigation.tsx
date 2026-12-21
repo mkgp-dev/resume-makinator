@@ -46,11 +46,7 @@ const secondaryTabs: NavigationTab[] = [
     { id: "data", Icon: ArchiveBoxIcon },
 ]
 
-const Brand = () => (
-    <span className={classes.brand} aria-hidden="true">
-        RM
-    </span>
-)
+const Brand = () => <img src="/logo.png" alt="" width={36} height={22} className={classes.brand} />
 
 const ChatEntry = ({ className }: { className: string }) => (
     <button type="button" className={className} aria-disabled="true">
