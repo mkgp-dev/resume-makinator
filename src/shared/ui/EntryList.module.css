@@ -64,7 +64,7 @@
 
 .entry[data-state="dragging"] {
     z-index: 30;
-    background-color: oklch(0.279 0.041 260.031 / 86%);
+    background-color: oklch(0.279 0.041 260.031);
     box-shadow: 0 22px 46px rgb(2 6 23 / 0.38);
 }
 
