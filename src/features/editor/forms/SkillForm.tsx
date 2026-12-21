@@ -33,9 +33,9 @@ export default function SkillForm({ item }: SkillFormProps) {
 
             <TagsField
                 label="Frameworks"
+                addLabel="Add a framework"
                 value={item.devFramework}
                 data={FRAMEWORKS}
-                placeholder="Webpack, React, Node.js, Express"
                 onChange={(value) => edit(item.id, { devFramework: value })}
             />
         </div>

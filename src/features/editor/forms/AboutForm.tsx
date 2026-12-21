@@ -28,9 +28,9 @@ export default function AboutForm() {
 
             <TagsField
                 label="Languages"
+                addLabel="Add a language"
                 value={details.knownLanguages}
                 data={LANGUAGES}
-                placeholder="Tagalog, English"
                 onChange={(value) => update("knownLanguages", value)}
             />
 

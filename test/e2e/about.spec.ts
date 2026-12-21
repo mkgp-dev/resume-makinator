@@ -17,6 +17,7 @@ test.describe("resume editor", () => {
         await page.getByRole("button", { name: "Get started" }).click()
         await page.getByRole("button", { name: "I understand" }).click()
 
+        await page.getByRole("button", { name: "Add a language" }).click()
         const languages = page.getByRole("combobox", { name: "Languages" })
         for (const language of ["english", "ENGLISH", "Klingon"]) {
             await languages.fill(language)
@@ -93,16 +94,34 @@ test.describe("resume editor", () => {
         }
     })
 
-    test("language multiselect selects an option on the first click", async ({ page }) => {
+    test("languages are added by click, by comma and by top match, and removed one at a time", async ({ page }) => {
         await page.goto("/")
         await page.getByRole("button", { name: "Get started" }).click()
         await page.getByRole("button", { name: "I understand" }).click()
 
-        await page.getByRole("combobox", { name: "Languages" }).click()
-        await page.getByRole("combobox", { name: "Languages" }).fill("Tagalog")
+        const add = page.getByRole("button", { name: "Add a language" })
+        const search = page.getByRole("combobox", { name: "Languages" })
+        await add.click()
+        await expect(search).toBeFocused()
+        await page.keyboard.press("Enter")
         await page.getByRole("option", { name: "Tagalog" }).click()
-        await page.keyboard.press("Escape")
+        await search.fill("Klingon, french,")
+        await page.keyboard.type("germ")
+        await page.keyboard.press("Enter")
+        await expectSaved(page, {
+            personalDetails: { knownLanguages: ["Tagalog", "Klingon", "French", "German"] },
+        })
 
-        await expect(page.getByText("Tagalog", { exact: true }).first()).toBeVisible()
+        await page.keyboard.press("Escape")
+        await expect(search).toHaveCount(0)
+        await expect(add).toBeFocused()
+        await add.press("Enter")
+        await expect(search).toBeFocused()
+        await page.getByRole("textbox", { name: "Summary" }).focus()
+        await expect(search).toHaveCount(0)
+
+        await page.getByRole("button", { name: "Remove Klingon" }).click()
+        await expect(add).toBeFocused()
+        await expectSaved(page, { personalDetails: { knownLanguages: ["Tagalog", "French", "German"] } })
     })
 })

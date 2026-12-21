@@ -1,0 +1,99 @@
+.tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tag {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    min-height: 1.75rem;
+    border: 1px solid oklch(0.78 0.12 231 / 38%);
+    background-color: var(--rm-accent-tint);
+    color: var(--mantine-color-accent-1);
+    font-size: 0.78125rem;
+    animation: tag-in 0.2s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.text {
+    min-width: 0;
+    padding: 0.125rem 0.125rem 0.125rem 0.625rem;
+    overflow-wrap: anywhere;
+}
+
+.remove {
+    flex-shrink: 0;
+    align-self: stretch;
+    width: 1.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--mantine-color-dimmed);
+    font-size: 1rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.add {
+    height: 1.75rem;
+    padding: 0 0.75rem;
+    border: 1px dashed var(--rm-border-strong);
+    background: none;
+    color: var(--mantine-color-dimmed);
+    font-size: 0.78125rem;
+    cursor: pointer;
+}
+
+.add[aria-expanded="true"] {
+    border-color: var(--mantine-color-accent-3);
+    color: var(--mantine-color-accent-3);
+}
+
+.dropdown {
+    border-color: var(--mantine-color-default-border);
+    background-color: var(--mantine-color-dark-5);
+    box-shadow: 0 14px 30px rgb(0 0 0 / 0.45);
+    animation: tag-in 0.16s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.options {
+    --combobox-option-fz: 0.8125rem;
+    max-height: 13rem;
+    overflow-y: auto;
+}
+
+.options [data-combobox-selected] {
+    background-color: var(--rm-accent-tint);
+    color: var(--mantine-color-accent-3);
+}
+
+@media (hover: hover) {
+    .remove:hover {
+        background-color: var(--rm-danger);
+        color: var(--rm-danger-text);
+    }
+
+    .add:hover {
+        border-color: var(--mantine-color-accent-3);
+        color: var(--mantine-color-accent-3);
+    }
+}
+
+@keyframes tag-in {
+    from {
+        opacity: 0;
+        transform: scale(0.94);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tag,
+    .dropdown {
+        animation-duration: 0.01ms;
+    }
+}
