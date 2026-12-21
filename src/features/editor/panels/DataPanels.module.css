@@ -19,6 +19,10 @@
     text-transform: uppercase;
 }
 
+.file {
+    padding-inline-start: calc(var(--input-left-section-size) + var(--input-padding));
+}
+
 .browse {
     border-right: 1px solid var(--mantine-color-default-border);
     background-color: var(--mantine-color-dark-5);
