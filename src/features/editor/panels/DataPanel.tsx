@@ -2,7 +2,7 @@ import { Alert, Button, Divider, FileInput, List, Modal } from "@mantine/core"
 import { ArrowDownCircleIcon, CheckCircleIcon, XCircleIcon } from "@heroicons/react/24/outline"
 import { useEffect, useRef } from "react"
 import { useDataTransferHook } from "@/features/editor/hooks/useDataTransfer"
-import SectionCard from "@/shared/ui/SectionCard"
+import EditorSection from "@/shared/ui/EditorSection"
 import classes from "@/features/editor/panels/DataPanels.module.css"
 
 export default function DataPanel() {
@@ -24,7 +24,7 @@ export default function DataPanel() {
     }, [setDataStatus])
 
     return (
-        <SectionCard>
+        <EditorSection>
             <Modal
                 opened={hasPendingImport}
                 onClose={cancelImportData}
@@ -100,6 +100,6 @@ export default function DataPanel() {
                     The selected file does not match the required format
                 </Alert>
             )}
-        </SectionCard>
+        </EditorSection>
     )
 }

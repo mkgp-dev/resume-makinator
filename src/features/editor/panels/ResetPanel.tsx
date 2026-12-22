@@ -2,7 +2,6 @@ import { Button, Modal } from "@mantine/core"
 import { useDisclosure } from "@mantine/hooks"
 import { TrashIcon } from "@heroicons/react/24/outline"
 import { useDataTransferHook } from "@/features/editor/hooks/useDataTransfer"
-import SectionCard from "@/shared/ui/SectionCard"
 import classes from "@/features/editor/panels/DataPanels.module.css"
 
 export default function ResetPanel() {
@@ -15,7 +14,7 @@ export default function ResetPanel() {
     }
 
     return (
-        <SectionCard>
+        <>
             <Button color="red" fullWidth leftSection={<TrashIcon width={18} height={18} />} onClick={open}>
                 Reset
             </Button>
@@ -44,6 +43,6 @@ export default function ResetPanel() {
                     </Button>
                 </div>
             </Modal>
-        </SectionCard>
+        </>
     )
 }
