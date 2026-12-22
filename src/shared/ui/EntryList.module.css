@@ -66,7 +66,6 @@
     margin-bottom: 0.75rem;
     padding: 0.75rem;
     border: 1px solid oklch(0.554 0.046 257.417 / 24%);
-    border-radius: 0.45rem;
     background-color: oklch(0.2326 0.014 253.1 / 30%);
     transition: 0.18s cubic-bezier(0.4, 0, 0.2, 1);
     transition-property: border-color, box-shadow, background-color;
@@ -94,7 +93,6 @@
     height: 2rem;
     padding: 0;
     border: 0;
-    border-radius: 0.35rem;
     background-color: transparent;
     color: oklch(0.704 0.04 256.788);
     transition: 0.15s cubic-bezier(0.4, 0, 0.2, 1);
