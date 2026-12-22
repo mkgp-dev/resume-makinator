@@ -58,6 +58,7 @@ export default function Editor({ page }: { page: PageId }) {
             {hydrateNotice ? (
                 <Notification
                     className={classes.notice}
+                    classNames={{ icon: classes.noticeBadge }}
                     color="yellow"
                     icon={<ExclamationTriangleIcon className={classes.noticeIcon} aria-hidden="true" />}
                     withBorder
