@@ -90,6 +90,7 @@ test.describe("accessibility", () => {
 
     test("About You tab with languages chosen and the language list open", async ({ page }) => {
         await openEditor(page)
+        await page.getByRole("button", { name: "Add a language" }).click()
         const languages = page.getByRole("combobox", { name: "Languages" })
         await languages.fill("English")
         await languages.press("Enter")
@@ -101,6 +102,7 @@ test.describe("accessibility", () => {
     test("Skills tab with soft skills and a filled core skill", async ({ page }) => {
         await openEditor(page)
         await page.getByRole("button", { name: "Skills" }).click()
+        await page.getByRole("button", { name: "Add a soft skill" }).click()
         const softSkills = page.getByRole("combobox", { name: "Soft skills" })
         await softSkills.fill("Teamwork")
         await softSkills.press("Enter")
@@ -108,6 +110,7 @@ test.describe("accessibility", () => {
         const list = page.getByTestId("editor-section-coreSkills")
         await list.getByRole("button", { name: "Add an item" }).click()
         await list.getByRole("combobox", { name: "Language", exact: true }).fill("Rust")
+        await list.getByRole("button", { name: "Add a framework" }).click()
         const frameworks = list.getByRole("combobox", { name: "Frameworks" })
         await frameworks.fill("React")
         await frameworks.press("Enter")

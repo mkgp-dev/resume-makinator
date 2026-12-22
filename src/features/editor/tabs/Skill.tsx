@@ -15,9 +15,9 @@ export default function Skill() {
             <EditorSection title="Common">
                 <TagsField
                     label="Soft skills"
+                    addLabel="Add a soft skill"
                     value={common}
                     data={SOFT_SKILLS}
-                    placeholder="Leadership, Teamwork, Management"
                     onChange={(softskill) => update(softskill)}
                 />
             </EditorSection>
