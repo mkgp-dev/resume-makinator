@@ -1,6 +1,5 @@
 import { Checkbox, NativeSelect, TextInput } from "@mantine/core"
 import { useConfigurationHook } from "@/features/editor/hooks/useConfiguration"
-import SectionCard from "@/shared/ui/SectionCard"
 import { normalizeTemplateId, TEMPLATE_OPTIONS } from "@/entities/resume/validation/template"
 import classes from "@/features/editor/panels/ConfigurationPanels.module.css"
 
@@ -73,7 +72,7 @@ export default function TemplatePanel() {
               : null
 
     return (
-        <SectionCard>
+        <>
             <NativeSelect
                 label="Select your theme"
                 value={activeTemplateId}
@@ -146,6 +145,6 @@ export default function TemplatePanel() {
                     </div>
                 </>
             )}
-        </SectionCard>
+        </>
     )
 }

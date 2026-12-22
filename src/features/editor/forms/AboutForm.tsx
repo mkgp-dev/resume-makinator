@@ -2,7 +2,7 @@ import { Alert, FileInput, Textarea, TextInput } from "@mantine/core"
 import { CheckCircleIcon, XCircleIcon } from "@heroicons/react/24/outline"
 import { useBackgroundHook } from "@/features/editor/hooks/useBackground"
 import { LANGUAGE_OPTIONS } from "@/features/multiselect/constants/Languages"
-import SectionCard from "@/shared/ui/SectionCard"
+import EditorSection from "@/shared/ui/EditorSection"
 import TagsField from "@/shared/ui/TagsField"
 
 const LANGUAGES = LANGUAGE_OPTIONS.map((option) => option.label)
@@ -11,7 +11,7 @@ export default function AboutForm() {
     const { details, update, handleImage } = useBackgroundHook()
 
     return (
-        <SectionCard>
+        <EditorSection>
             <TextInput
                 label="Name"
                 value={details.fullName}
@@ -62,6 +62,6 @@ export default function AboutForm() {
                     ? "You have uploaded your profile picture"
                     : "You have not yet uploaded your profile picture"}
             </Alert>
-        </SectionCard>
+        </EditorSection>
     )
 }

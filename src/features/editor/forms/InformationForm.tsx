@@ -1,13 +1,13 @@
 import { TextInput, Textarea } from "@mantine/core"
 import { useBackgroundHook } from "@/features/editor/hooks/useBackground"
-import SectionCard from "@/shared/ui/SectionCard"
+import EditorSection from "@/shared/ui/EditorSection"
 import classes from "@/features/editor/forms/InformationForm.module.css"
 
 export default function InformationForm() {
     const { details, update } = useBackgroundHook()
 
     return (
-        <SectionCard>
+        <EditorSection>
             <Textarea
                 label="Address"
                 value={details.defaultAddress}
@@ -46,6 +46,6 @@ export default function InformationForm() {
                     onChange={(event) => update("socialLinkedin", event.target.value)}
                 />
             </div>
-        </SectionCard>
+        </EditorSection>
     )
 }

@@ -7,7 +7,6 @@ import { TEMPLATE_SECTION_LABELS } from "@/entities/resume/constants/templateSec
 import { useConfigurationHook } from "@/features/editor/hooks/useConfiguration"
 import { useSectionRowDnd } from "@/features/editor/hooks/useSectionRowDnd"
 import { useResumeStore } from "@/entities/resume/store/useResumeStore"
-import SectionCard from "@/shared/ui/SectionCard"
 import SectionRow from "@/features/editor/panels/SectionRow"
 import type { DragEndEvent, DragOverEvent, UniqueIdentifier } from "@dnd-kit/core"
 import type { TemplateSectionKey } from "@/entities/resume/types"
@@ -170,39 +169,37 @@ export default function ModernSectionLayout() {
     }
 
     return (
-        <SectionCard>
-            <fieldset className={classes.group}>
-                <legend className={classes.legend}>Section layout</legend>
-                <p className={classes.hint}>
-                    Drag to reorder or to move between the sidebar and the main content, switch to show or hide.
-                </p>
+        <fieldset className={classes.group}>
+            <legend className={classes.legend}>Section layout</legend>
+            <p className={classes.hint}>
+                Drag to reorder or to move between the sidebar and the main content, switch to show or hide.
+            </p>
 
-                <DndContext
-                    {...dnd}
-                    collisionDetection={(args) => {
-                        const collisions = pointerWithin(args)
-                        return collisions.length > 0 ? collisions : closestCenter(args)
-                    }}
-                    onDragOver={handleDragOver}
-                    onDragEnd={handleDragEnd}
-                    onDragCancel={() => setDraftZones(null)}
-                >
-                    <div className={classes.zones}>
-                        <SectionColumn
-                            container="sidebar"
-                            label="Sidebar sections"
-                            items={zones.sidebar}
-                            onMove={moveSection}
-                        />
-                        <SectionColumn
-                            container="main"
-                            label="Main content sections"
-                            items={zones.main}
-                            onMove={moveSection}
-                        />
-                    </div>
-                </DndContext>
-            </fieldset>
-        </SectionCard>
+            <DndContext
+                {...dnd}
+                collisionDetection={(args) => {
+                    const collisions = pointerWithin(args)
+                    return collisions.length > 0 ? collisions : closestCenter(args)
+                }}
+                onDragOver={handleDragOver}
+                onDragEnd={handleDragEnd}
+                onDragCancel={() => setDraftZones(null)}
+            >
+                <div className={classes.zones}>
+                    <SectionColumn
+                        container="sidebar"
+                        label="Sidebar sections"
+                        items={zones.sidebar}
+                        onMove={moveSection}
+                    />
+                    <SectionColumn
+                        container="main"
+                        label="Main content sections"
+                        items={zones.main}
+                        onMove={moveSection}
+                    />
+                </div>
+            </DndContext>
+        </fieldset>
     )
 }

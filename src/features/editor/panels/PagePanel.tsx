@@ -1,6 +1,5 @@
 import { NativeSelect, TextInput } from "@mantine/core"
 import { useConfigurationHook } from "@/features/editor/hooks/useConfiguration"
-import SectionCard from "@/shared/ui/SectionCard"
 import ModernSectionLayout from "@/features/editor/panels/ModernSectionLayout"
 import TemplateSectionOrder from "@/features/editor/panels/TemplateSectionOrder"
 import { normalizeTemplateId } from "@/entities/resume/validation/template"
@@ -25,35 +24,33 @@ export default function PagePanel() {
 
     return (
         <>
-            <SectionCard>
-                <div className={classes.pair}>
-                    <NativeSelect
-                        label="Paper size"
-                        value={config.pageSize}
-                        data={PAGE_SIZES}
-                        onChange={(event) =>
-                            updateConfig("pageSize", event.currentTarget.value as Configuration["pageSize"])
-                        }
-                    />
-
-                    <NativeSelect
-                        label="Font style"
-                        value={config.fontStyle}
-                        data={FONT_STYLES}
-                        onChange={(event) =>
-                            updateConfig("fontStyle", event.currentTarget.value as Configuration["fontStyle"])
-                        }
-                    />
-                </div>
-
-                <TextInput
-                    type="number"
-                    label="Font size"
-                    value={config.fontSize}
-                    placeholder="11 is recommended"
-                    onChange={(event) => updateNumberConfig("fontSize", event.target.value)}
+            <div className={classes.pair}>
+                <NativeSelect
+                    label="Paper size"
+                    value={config.pageSize}
+                    data={PAGE_SIZES}
+                    onChange={(event) =>
+                        updateConfig("pageSize", event.currentTarget.value as Configuration["pageSize"])
+                    }
                 />
-            </SectionCard>
+
+                <NativeSelect
+                    label="Font style"
+                    value={config.fontStyle}
+                    data={FONT_STYLES}
+                    onChange={(event) =>
+                        updateConfig("fontStyle", event.currentTarget.value as Configuration["fontStyle"])
+                    }
+                />
+            </div>
+
+            <TextInput
+                type="number"
+                label="Font size"
+                value={config.fontSize}
+                placeholder="11 is recommended"
+                onChange={(event) => updateNumberConfig("fontSize", event.target.value)}
+            />
 
             {activeTemplateId === "modern" ? (
                 <ModernSectionLayout />

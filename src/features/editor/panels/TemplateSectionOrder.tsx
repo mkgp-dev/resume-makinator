@@ -3,7 +3,6 @@ import { SortableContext, arrayMove, verticalListSortingStrategy } from "@dnd-ki
 import { useConfigurationHook } from "@/features/editor/hooks/useConfiguration"
 import { useSectionRowDnd } from "@/features/editor/hooks/useSectionRowDnd"
 import { normalizeTemplateSectionOrder } from "@/entities/resume/lib/templateSections"
-import SectionCard from "@/shared/ui/SectionCard"
 import SectionRow from "@/features/editor/panels/SectionRow"
 import type { DragEndEvent } from "@dnd-kit/core"
 import type { TemplateSectionKey } from "@/entities/resume/types"
@@ -34,21 +33,19 @@ export default function TemplateSectionOrder({ templateId }: TemplateSectionOrde
     }
 
     return (
-        <SectionCard>
-            <fieldset className={classes.group}>
-                <legend className={classes.legend}>Modify components</legend>
-                <p className={classes.hint}>Drag to reorder, switch to show or hide.</p>
+        <fieldset className={classes.group}>
+            <legend className={classes.legend}>Modify components</legend>
+            <p className={classes.hint}>Drag to reorder, switch to show or hide.</p>
 
-                <DndContext {...dnd} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-                    <SortableContext items={normalizedOrder} strategy={verticalListSortingStrategy}>
-                        <div className={classes.list}>
-                            {normalizedOrder.map((key) => (
-                                <SectionRow key={key} id={key} />
-                            ))}
-                        </div>
-                    </SortableContext>
-                </DndContext>
-            </fieldset>
-        </SectionCard>
+            <DndContext {...dnd} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+                <SortableContext items={normalizedOrder} strategy={verticalListSortingStrategy}>
+                    <div className={classes.list}>
+                        {normalizedOrder.map((key) => (
+                            <SectionRow key={key} id={key} />
+                        ))}
+                    </div>
+                </SortableContext>
+            </DndContext>
+        </fieldset>
     )
 }

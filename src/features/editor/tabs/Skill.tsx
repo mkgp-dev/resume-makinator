@@ -3,7 +3,6 @@ import { SOFT_SKILL_OPTIONS } from "@/features/multiselect/constants/SoftSkills"
 import SortableList from "@/features/sortable/List"
 import SkillForm from "@/features/editor/forms/SkillForm"
 import EditorSection from "@/shared/ui/EditorSection"
-import SectionCard from "@/shared/ui/SectionCard"
 import TagsField from "@/shared/ui/TagsField"
 
 const SOFT_SKILLS = SOFT_SKILL_OPTIONS.map((option) => option.label)
@@ -14,15 +13,13 @@ export default function Skill() {
     return (
         <>
             <EditorSection title="Common">
-                <SectionCard>
-                    <TagsField
-                        label="Soft skills"
-                        value={common}
-                        data={SOFT_SKILLS}
-                        placeholder="Leadership, Teamwork, Management"
-                        onChange={(softskill) => update(softskill)}
-                    />
-                </SectionCard>
+                <TagsField
+                    label="Soft skills"
+                    value={common}
+                    data={SOFT_SKILLS}
+                    placeholder="Leadership, Teamwork, Management"
+                    onChange={(softskill) => update(softskill)}
+                />
             </EditorSection>
 
             <SortableList
