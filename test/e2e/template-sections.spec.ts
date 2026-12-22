@@ -257,6 +257,30 @@ test.describe("section order after an import", () => {
         })
     })
 
+    test("a section row keeps its height while it is dragged over a taller row on a phone", async ({ page }) => {
+        await importFixture(page, readFixture("resume-import-modern.json"))
+        await page.setViewportSize({ width: 360, height: 1200 })
+        const row = page.getByTestId("modern-section-workExperiences")
+        const taller = page.getByTestId("modern-section-personalProjects")
+        await row.evaluate((element) => element.scrollIntoView({ block: "center" }))
+        const before = await row.boundingBox()
+        const target = await taller.boundingBox()
+        const handle = await row.getByRole("button", { name: "Reorder Experience", exact: true }).boundingBox()
+        if (!before || !target || !handle) throw new Error("Section rows did not render for the drag.")
+        expect(target.height).toBeGreaterThan(before.height + 1)
+
+        await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2)
+        await page.mouse.down()
+        await page.mouse.move(handle.x + handle.width / 2, target.y + target.height / 2, { steps: 12 })
+        await expect(row).toHaveAttribute("data-dragging", "true")
+        await expect(
+            page.getByRole("status").filter({ hasText: "Experience is over Personal projects." }),
+        ).toBeAttached()
+
+        expect((await row.boundingBox())?.height).toBeCloseTo(before.height, 0)
+        await page.mouse.up()
+    })
+
     test("a press that slips sideways on a switch or a move button acts on it and drags no row", async ({ page }) => {
         await importFixture(page, readFixture("resume-import-modern.json"))
         const layout = page.getByRole("group", { name: "Section layout" })

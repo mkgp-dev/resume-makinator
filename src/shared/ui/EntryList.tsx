@@ -72,7 +72,7 @@ function Entry({
     return (
         <div
             ref={setNodeRef}
-            style={{ transform: CSS.Transform.toString(transform), transition }}
+            style={{ transform: CSS.Translate.toString(transform), transition }}
             data-testid="sortable-item"
             data-expanded={isExpanded ? "true" : "false"}
             data-state={isRemoving ? "removing" : isActiveDrag ? "dragging" : "idle"}
