@@ -51,6 +51,8 @@ function SectionColumn({ container, label, items, onMove }: SectionColumnProps) 
                             <Button
                                 variant="default"
                                 size="compact-xs"
+                                justify="flex-start"
+                                className={classes.move}
                                 leftSection={<MoveIcon aria-hidden className={classes.icon} />}
                                 onClick={() => onMove(item, container)}
                                 data-testid={`modern-move-${item}`}

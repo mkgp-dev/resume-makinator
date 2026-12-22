@@ -107,7 +107,12 @@
     flex: 1;
     min-width: 0;
     font-size: 0.8125rem;
+    overflow-wrap: break-word;
     color: var(--mantine-color-text);
+}
+
+.move {
+    min-width: 7.25rem;
 }
 
 .controls {
