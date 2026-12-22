@@ -23,7 +23,7 @@ test.describe("resume editor", () => {
         expect(await templateCheckboxFrame.evaluate((element) => getComputedStyle(element).borderTopWidth)).toBe("1px")
 
         await page.getByRole("button", { name: "Education", exact: true }).click()
-        await page.getByRole("button", { name: "Add an item" }).click()
+        await page.getByRole("button", { name: "Add education" }).click()
 
         const presentCheckboxFrame = page.getByRole("checkbox", { name: "Present" }).locator("..")
 

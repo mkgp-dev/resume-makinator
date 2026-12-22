@@ -1,10 +1,12 @@
 import { expect, type Locator, type Page } from "@playwright/test"
 import { expectSaved } from "./savedResume"
+import { settled } from "./settled"
 import { test } from "./strictStyles"
 
 type SectionCase = {
     tab: string
     section: string
+    add: string
     field: string
     key: string
     values: [string, string]
@@ -14,6 +16,7 @@ const SECTIONS: SectionCase[] = [
     {
         tab: "Education",
         section: "education",
+        add: "Add education",
         field: "Degree",
         key: "courseDegree",
         values: ["BS Physics", "MS Chemistry"],
@@ -21,14 +24,23 @@ const SECTIONS: SectionCase[] = [
     {
         tab: "References",
         section: "references",
+        add: "Add a reference",
         field: "Name",
         key: "fullName",
         values: ["Grace Hopper", "Ada Lovelace"],
     },
-    { tab: "Skills", section: "coreSkills", field: "Language", key: "devLanguage", values: ["Python", "Rust"] },
+    {
+        tab: "Skills",
+        section: "coreSkills",
+        add: "Add a core skill",
+        field: "Language",
+        key: "devLanguage",
+        values: ["Python", "Rust"],
+    },
     {
         tab: "Work Experience",
         section: "workExperiences",
+        add: "Add work experience",
         field: "Position",
         key: "jobTitle",
         values: ["Backend Engineer", "Frontend Engineer"],
@@ -36,6 +48,7 @@ const SECTIONS: SectionCase[] = [
     {
         tab: "Personal Projects",
         section: "personalProjects",
+        add: "Add a project",
         field: "Project name",
         key: "projectName",
         values: ["Makinator", "Tracker"],
@@ -43,6 +56,7 @@ const SECTIONS: SectionCase[] = [
     {
         tab: "Certificates",
         section: "certificates",
+        add: "Add a certificate",
         field: "Name",
         key: "certificateName",
         values: ["CS50x", "AWS SAA"],
@@ -50,6 +64,7 @@ const SECTIONS: SectionCase[] = [
     {
         tab: "Achievements",
         section: "achievements",
+        add: "Add an achievement",
         field: "Name",
         key: "achievementName",
         values: ["Dean's list", "Hackathon winner"],
@@ -58,7 +73,7 @@ const SECTIONS: SectionCase[] = [
 
 const editEntry = async (page: Page, entry: Locator, { section, field }: SectionCase, value: string) => {
     if (section === "coreSkills") {
-        await entry.getByLabel(field, { exact: true }).fill(value)
+        await entry.getByRole("combobox", { name: field, exact: true }).fill(value)
         await page.getByRole("option", { name: value, exact: true }).click()
         return
     }
@@ -66,6 +81,7 @@ const editEntry = async (page: Page, entry: Locator, { section, field }: Section
 }
 
 const dragBelow = async (page: Page, source: Locator, target: Locator) => {
+    await settled(page)
     const handleBox = await source.getByTestId("sortable-handle").boundingBox()
     const targetBox = await target.boundingBox()
     if (!handleBox || !targetBox) throw new Error("Sortable entries did not render.")
@@ -80,7 +96,7 @@ const dragBelow = async (page: Page, source: Locator, target: Locator) => {
 
 test.describe("list sections", () => {
     for (const sectionCase of SECTIONS) {
-        const { tab, section, key, values } = sectionCase
+        const { tab, section, add, key, values } = sectionCase
         const [first, second] = values
 
         test(`${tab} adds, edits, reorders and removes entries`, async ({ page }) => {
@@ -94,7 +110,7 @@ test.describe("list sections", () => {
             const entries = list.getByTestId("sortable-item")
 
             for (const value of values) {
-                await list.getByRole("button", { name: "Add an item" }).click()
+                await list.getByRole("button", { name: add }).click()
                 await editEntry(page, entries.last(), sectionCase, value)
             }
 

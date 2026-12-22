@@ -7,8 +7,9 @@ import {
     verticalListSortingStrategy,
 } from "@dnd-kit/sortable"
 import { CSS } from "@dnd-kit/utilities"
-import { Bars3Icon, ChevronDownIcon, ChevronRightIcon, PlusCircleIcon, TrashIcon } from "@heroicons/react/24/outline"
+import { Bars3Icon, ChevronDownIcon, ChevronRightIcon, PlusIcon, TrashIcon } from "@heroicons/react/24/outline"
 import { useEffect, useMemo, useRef, useState } from "react"
+import { flushSync } from "react-dom"
 import type { ReactNode } from "react"
 import type { Announcements, DragEndEvent, Modifier, UniqueIdentifier } from "@dnd-kit/core"
 import classes from "@/shared/ui/EntryList.module.css"
@@ -22,6 +23,8 @@ export type EntrySummary = {
 type EntryListProps<T extends { id: string }> = {
     items: readonly T[]
     newId?: string | null
+    addLabel: string
+    addHint: string
     getSummary: (item: T) => EntrySummary
     renderItem: (item: T) => ReactNode
     onAdd: () => string
@@ -44,6 +47,31 @@ type EntryProps = {
 
 const EXIT_DURATION_MS = 180
 const SUMMARY_SELECTOR = "button[aria-expanded]"
+
+function EntryBody({ isExpanded, children }: { isExpanded: boolean; children: ReactNode }) {
+    const [wasExpanded, setWasExpanded] = useState(isExpanded)
+    const [isMoving, setIsMoving] = useState(isExpanded)
+    if (isExpanded !== wasExpanded) {
+        setWasExpanded(isExpanded)
+        setIsMoving(true)
+    }
+    if (!isExpanded && !isMoving) return null
+
+    return (
+        <div
+            className={`${motion.rows} ${isExpanded ? (isMoving ? motion.reveal : "") : motion.collapse}`}
+            inert={!isExpanded}
+            aria-hidden={!isExpanded}
+            onAnimationEnd={(event) => {
+                if (event.target === event.currentTarget) setIsMoving(false)
+            }}
+        >
+            <div>
+                <div className={classes.body}>{children}</div>
+            </div>
+        </div>
+    )
+}
 
 function Entry({
     id,
@@ -68,6 +96,7 @@ function Entry({
     } = useSortable({ id, transition: { duration: 220, easing: "cubic-bezier(0.22, 1, 0.36, 1)" } })
     const isActiveDrag = isDragging || isSortableDragging
     const Chevron = isExpanded ? ChevronDownIcon : ChevronRightIcon
+    const [isEntering, setIsEntering] = useState(isFadeIn)
 
     return (
         <div
@@ -76,44 +105,51 @@ function Entry({
             data-testid="sortable-item"
             data-expanded={isExpanded ? "true" : "false"}
             data-state={isRemoving ? "removing" : isActiveDrag ? "dragging" : "idle"}
-            className={`${classes.entry} ${isRemoving ? motion.itemRemoving : isFadeIn ? motion.itemEnter : ""}`}
+            className={`${classes.slot} ${motion.rows} ${isRemoving ? motion.collapse : isEntering ? motion.reveal : ""}`}
+            onAnimationEnd={(event) => {
+                if (event.target === event.currentTarget) setIsEntering(false)
+            }}
         >
-            <div className={classes.head}>
-                <div
-                    ref={setActivatorNodeRef}
-                    {...attributes}
-                    {...listeners}
-                    data-testid="sortable-handle"
-                    aria-label="Drag item"
-                    className={classes.handle}
-                >
-                    <Bars3Icon className={classes.icon} />
-                </div>
+            <div>
+                <div className={classes.entry}>
+                    <div className={classes.head}>
+                        <div
+                            ref={setActivatorNodeRef}
+                            {...attributes}
+                            {...listeners}
+                            data-testid="sortable-handle"
+                            aria-label="Drag item"
+                            className={classes.handle}
+                        >
+                            <Bars3Icon className={classes.icon} />
+                        </div>
 
-                <div className={classes.summary}>
-                    <button
-                        type="button"
-                        aria-expanded={isExpanded}
-                        onClick={onToggle}
-                        disabled={isActiveDrag}
-                        className={classes.toggle}
-                    >
-                        <Chevron className={classes.chevron} />
-                        <span className={classes.text}>
-                            <span className={classes.title}>{summary.title}</span>
-                            {summary.subtitle ? <span className={classes.subtitle}>{summary.subtitle}</span> : null}
-                        </span>
-                    </button>
-                </div>
+                        <div className={classes.summary}>
+                            <button
+                                type="button"
+                                aria-expanded={isExpanded}
+                                onClick={onToggle}
+                                disabled={isActiveDrag}
+                                className={classes.toggle}
+                            >
+                                <Chevron className={classes.chevron} />
+                                <span className={classes.text}>
+                                    <span className={classes.title}>{summary.title}</span>
+                                    {summary.subtitle ? (
+                                        <span className={classes.subtitle}>{summary.subtitle}</span>
+                                    ) : null}
+                                </span>
+                            </button>
+                        </div>
 
-                <button type="button" onClick={onDelete} aria-label="Delete item" className={classes.delete}>
-                    <TrashIcon className={classes.icon} />
-                </button>
+                        <button type="button" onClick={onDelete} aria-label="Delete item" className={classes.delete}>
+                            <TrashIcon className={classes.icon} />
+                        </button>
+                    </div>
+
+                    {isActiveDrag || isBodyHidden ? null : <EntryBody isExpanded={isExpanded}>{children}</EntryBody>}
+                </div>
             </div>
-
-            {isExpanded && !isActiveDrag && !isBodyHidden ? (
-                <div className={`${classes.body} ${motion.panelEnter}`}>{children}</div>
-            ) : null}
         </div>
     )
 }
@@ -121,6 +157,8 @@ function Entry({
 export default function EntryList<T extends { id: string }>({
     items,
     newId = null,
+    addLabel,
+    addHint,
     getSummary,
     renderItem,
     onAdd,
@@ -139,6 +177,7 @@ export default function EntryList<T extends { id: string }>({
     const lastOverRef = useRef<UniqueIdentifier | null>(null)
     const removeTimersRef = useRef<number[]>([])
     const ids = items.map((item) => item.id)
+    const isEmpty = ids.every((id) => removingIds.has(id))
     const openId = expandedId !== null && ids.includes(expandedId) ? expandedId : ids.length === 1 ? ids[0] : null
 
     useEffect(() => {
@@ -180,6 +219,18 @@ export default function EntryList<T extends { id: string }>({
         if (over) onMove(String(active.id), String(over.id))
     }
 
+    const handleAdd = () => {
+        flushSync(() => setExpandedId(onAdd()))
+        const entry = listRef.current?.lastElementChild
+        if (!entry) return
+
+        entry.querySelector("input")?.focus({ preventScroll: true })
+        const isStill = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        void Promise.allSettled(entry.getAnimations().map(({ finished }) => finished)).then(() =>
+            entry.scrollIntoView({ block: "nearest", behavior: isStill ? "auto" : "smooth" }),
+        )
+    }
+
     const handleDelete = (id: string, index: number) => {
         if (removingIds.has(id)) return
 
@@ -201,15 +252,8 @@ export default function EntryList<T extends { id: string }>({
     }
 
     return (
-        <>
-            <button ref={addRef} type="button" className={classes.add} onClick={() => setExpandedId(onAdd())}>
-                <PlusCircleIcon className={classes.icon} />
-                Add an item
-            </button>
-
-            {items.length === 0 ? (
-                <div className={`${classes.empty} ${motion.fadeIn}`}>Add an item to make a list.</div>
-            ) : (
+        <div>
+            {items.length === 0 ? null : (
                 <DndContext
                     sensors={sensors}
                     accessibility={{ announcements }}
@@ -222,7 +266,7 @@ export default function EntryList<T extends { id: string }>({
                     onDragEnd={handleDragEnd}
                 >
                     <SortableContext items={ids} strategy={verticalListSortingStrategy}>
-                        <div ref={listRef} className={classes.list}>
+                        <div ref={listRef}>
                             {items.map((item, index) => (
                                 <Entry
                                     key={item.id}
@@ -243,6 +287,14 @@ export default function EntryList<T extends { id: string }>({
                     </SortableContext>
                 </DndContext>
             )}
-        </>
+
+            <button ref={addRef} type="button" className={classes.add} data-empty={isEmpty} onClick={handleAdd}>
+                <PlusIcon className={classes.plus} aria-hidden="true" />
+                <span>
+                    <span className={classes.addLabel}>{addLabel}</span>
+                    {isEmpty ? <span className={classes.hint}>{addHint}</span> : null}
+                </span>
+            </button>
+        </div>
     )
 }

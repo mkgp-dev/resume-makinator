@@ -5,6 +5,8 @@ export default function Certificate() {
     return (
         <SortableList
             section="certificates"
+            addLabel="Add a certificate"
+            addHint="Start with your most recent one"
             renderItem={(item) => <CertificateForm item={item} />}
             getItemSummary={(item) => ({
                 title: item.certificateName || "Untitled certificate",

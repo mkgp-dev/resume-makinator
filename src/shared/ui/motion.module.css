@@ -18,6 +18,54 @@
     transform-origin: top;
 }
 
+.rows {
+    display: grid;
+    grid-template-rows: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.rows > * {
+    min-height: 0;
+}
+
+.reveal {
+    animation: reveal 0.26s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.reveal > * {
+    animation: clip-while-moving 0.26s;
+}
+
+.collapse {
+    animation: conceal 0.18s ease-in forwards;
+    pointer-events: none;
+}
+
+.collapse > * {
+    overflow: hidden;
+}
+
+@keyframes reveal {
+    from {
+        grid-template-rows: 0fr;
+        opacity: 0;
+    }
+}
+
+@keyframes conceal {
+    to {
+        grid-template-rows: 0fr;
+        opacity: 0;
+    }
+}
+
+@keyframes clip-while-moving {
+    from,
+    to {
+        overflow: hidden;
+    }
+}
+
 @keyframes fade-in {
     from {
         opacity: 0;
@@ -63,7 +111,10 @@
 @media (prefers-reduced-motion: reduce) {
     .panelEnter,
     .itemEnter,
-    .itemRemoving {
+    .itemRemoving,
+    .reveal,
+    .reveal > *,
+    .collapse {
         animation-duration: 0.01ms;
     }
 }

@@ -108,7 +108,7 @@ test.describe("accessibility", () => {
         await softSkills.press("Enter")
         await softSkills.press("Escape")
         const list = page.getByTestId("editor-section-coreSkills")
-        await list.getByRole("button", { name: "Add an item" }).click()
+        await list.getByRole("button", { name: "Add a core skill" }).click()
         await list.getByRole("combobox", { name: "Language", exact: true }).fill("Rust")
         await list.getByRole("button", { name: "Add a framework" }).click()
         const frameworks = list.getByRole("combobox", { name: "Frameworks" })
@@ -122,42 +122,42 @@ test.describe("accessibility", () => {
         await openEditor(page)
         await page.getByRole("button", { name: "Work Experience" }).click()
         const list = page.getByTestId("editor-section-workExperiences")
-        await list.getByRole("button", { name: "Add an item" }).click()
+        await list.getByRole("button", { name: "Add work experience" }).click()
         await list.getByRole("textbox", { name: "Position" }).fill("Backend Engineer")
         await list.getByRole("textbox", { name: "Company" }).fill("Makinator Labs")
-        await list.getByRole("button", { name: "Add an item" }).click()
+        await list.getByRole("button", { name: "Add work experience" }).click()
         await list.getByRole("button", { name: /Backend Engineer/ }).click()
         await expect(list.getByTestId("sortable-item").first()).toHaveAttribute("data-expanded", "true")
         await expect(list.getByRole("textbox", { name: "Company" })).toHaveValue("Makinator Labs")
         await expectNoNewViolations(page)
     })
 
-    for (const [tab, section] of [
-        ["Education", "education"],
-        ["References", "references"],
-        ["Certificates", "certificates"],
-        ["Achievements", "achievements"],
+    for (const [tab, section, add] of [
+        ["Education", "education", "Add education"],
+        ["References", "references", "Add a reference"],
+        ["Certificates", "certificates", "Add a certificate"],
+        ["Achievements", "achievements", "Add an achievement"],
     ]) {
         test(`${tab} tab with an open entry`, async ({ page }) => {
             await openEditor(page)
             await page.getByRole("button", { name: tab, exact: true }).click()
             const list = page.getByTestId(`editor-section-${section}`)
-            await list.getByRole("button", { name: "Add an item" }).click()
+            await list.getByRole("button", { name: add }).click()
             await expect(list.getByTestId("sortable-item").first()).toHaveAttribute("data-expanded", "true")
             await expect(list.getByRole("textbox").first()).toBeVisible()
             await expectNoNewViolations(page)
         })
     }
 
-    for (const { tab, section, field } of [
-        { tab: "Work Experience", section: "workExperiences", field: "Position" },
-        { tab: "Personal Projects", section: "personalProjects", field: "Project name" },
+    for (const { tab, section, add, field } of [
+        { tab: "Work Experience", section: "workExperiences", add: "Add work experience", field: "Position" },
+        { tab: "Personal Projects", section: "personalProjects", add: "Add a project", field: "Project name" },
     ]) {
         test(`${tab} tab with a bullet line`, async ({ page }) => {
             await openEditor(page)
             await page.getByRole("button", { name: tab }).click()
             const list = page.getByTestId(`editor-section-${section}`)
-            await list.getByRole("button", { name: "Add an item" }).click()
+            await list.getByRole("button", { name: add }).click()
             await list.getByRole("textbox", { name: field, exact: true }).fill("Makinator")
             await list.getByRole("checkbox", { name: "Use bullet points" }).check()
             await list.getByRole("button", { name: "Add a bullet" }).click()
