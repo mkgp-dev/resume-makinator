@@ -1,6 +1,7 @@
 import { Checkbox, NativeSelect, TextInput } from "@mantine/core"
 import { useConfigurationHook } from "@/features/editor/hooks/useConfiguration"
 import { normalizeTemplateId, TEMPLATE_OPTIONS } from "@/entities/resume/validation/template"
+import ColorField from "@/features/editor/panels/ColorField"
 import classes from "@/features/editor/panels/ConfigurationPanels.module.css"
 
 const TEMPLATE_CAPABILITIES = {
@@ -106,13 +107,7 @@ export default function TemplatePanel() {
                     </div>
 
                     {capabilities.accentColor && colorField ? (
-                        <TextInput
-                            type="color"
-                            label={colorField.label}
-                            value={colorField.value}
-                            onChange={(event) => colorField.onChange(event.target.value)}
-                            classNames={{ input: classes.color }}
-                        />
+                        <ColorField key={activeTemplateId} {...colorField} />
                     ) : null}
 
                     <div className={classes.checks}>

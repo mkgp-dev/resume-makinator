@@ -167,6 +167,36 @@ test.describe("resume editor", () => {
         await expect(page.getByTestId("modern-main-sections")).toContainText("Experience")
     })
 
+    test("the accent color comes from a swatch, a typed code or the mixer, and an incomplete code is not kept", async ({
+        page,
+    }) => {
+        await page.goto("/")
+        await page.getByRole("button", { name: "Get started" }).click()
+        await page.getByRole("button", { name: "I understand" }).click()
+        await page.getByRole("button", { name: "Template Settings" }).click()
+        await page.getByLabel("Select your theme").selectOption({ label: "Modern" })
+        const code = page.getByLabel("Accent color")
+
+        await page.getByRole("button", { name: "Teal" }).click()
+        await expect(code).toHaveValue("#0f766e")
+        await expect(page.getByRole("button", { name: "Teal" })).toHaveAttribute("aria-pressed", "true")
+
+        await code.fill("#12")
+        await code.blur()
+        await expect(code).toHaveValue("#0f766e")
+        await expectSaved(page, { template: { modern: { accentColor: "#0f766e" } } })
+
+        await page.getByRole("button", { name: "Mix your own" }).click()
+        await code.fill("9F1239")
+        await expectSaved(page, { template: { modern: { accentColor: "#9f1239" } } })
+
+        await page.getByRole("slider", { name: "Hue" }).click()
+        await expect(code).toHaveValue(/^#[0-9a-f]{6}$/)
+        const mixed = await code.inputValue()
+        expect(mixed).not.toBe("#9f1239")
+        await expectSaved(page, { template: { modern: { accentColor: mixed } } })
+    })
+
     test("modern section organizer moves a section from sidebar to main and persists after reload", async ({
         page,
     }) => {

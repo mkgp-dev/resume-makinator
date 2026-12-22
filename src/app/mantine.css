@@ -11,6 +11,7 @@
 @import "@mantine/core/styles/ModalBase.layer.css";
 @import "@mantine/core/styles/Input.layer.css";
 @import "@mantine/core/styles/Alert.layer.css";
+@import "@mantine/core/styles/ColorPicker.layer.css";
 @import "@mantine/core/styles/Combobox.layer.css";
 @import "@mantine/core/styles/InlineInput.layer.css";
 @import "@mantine/core/styles/CheckboxCard.layer.css";

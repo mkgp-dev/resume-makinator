@@ -2,7 +2,7 @@ import { REQUIRED_DATA_KEYS, RENDER_SECTION_KEYS } from "@/entities/resume/const
 import { TEMPLATE_SECTION_ORDER_DEFAULT } from "@/entities/resume/constants/templateSections"
 import { DEFAULT_RESUME } from "@/entities/resume/constants/defaultResume"
 import { normalizeModernSectionZones } from "@/entities/resume/lib/templateSections"
-import { TEMPLATE_OPTIONS, isTemplateId } from "@/entities/resume/validation/template"
+import { TEMPLATE_OPTIONS, isHexColor, isTemplateId } from "@/entities/resume/validation/template"
 import type {
     AchievementItem,
     CertificateItem,
@@ -43,7 +43,6 @@ const isStringArray = (value: unknown): value is string[] => Array.isArray(value
 const hasKeys = (value: UnknownRecord, keys: string[]) => keys.every((key) => hasOwn(value, key))
 const isProfilePicture = (value: unknown): value is string =>
     isString(value) && value.length <= MAX_PROFILE_PICTURE_CHARS && (!value || value.startsWith("data:image/"))
-const isHexColor = (value: unknown): value is string => isString(value) && /^#[0-9A-Fa-f]{6}$/.test(value)
 const isSectionKey = (value: unknown): value is TemplateSectionKey =>
     TEMPLATE_SECTION_ORDER_DEFAULT.some((key) => key === value)
 const toString = (value: unknown, fallback = "") => (isString(value) ? value : fallback)
