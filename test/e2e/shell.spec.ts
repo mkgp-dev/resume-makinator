@@ -147,7 +147,7 @@ test.describe("resume editor", () => {
         await expect(drawer).toHaveCount(0)
         await expect(page.getByRole("heading", { level: 1 })).toHaveText("Education")
 
-        const addButton = page.getByRole("button", { name: "Add an item" })
+        const addButton = page.getByRole("button", { name: "Add education" })
         await expect(addButton).toBeVisible()
         const addButtonBox = await addButton.boundingBox()
         const educationSectionBox = await page.getByTestId("editor-section-education").boundingBox()

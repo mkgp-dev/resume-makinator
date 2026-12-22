@@ -3,12 +3,24 @@ import { expectSaved } from "./savedResume"
 import { test } from "./strictStyles"
 
 const SECTIONS = [
-    { tab: "Work Experience", section: "workExperiences", field: "Position", value: "Backend Engineer" },
-    { tab: "Personal Projects", section: "personalProjects", field: "Project name", value: "Makinator" },
+    {
+        tab: "Work Experience",
+        section: "workExperiences",
+        add: "Add work experience",
+        field: "Position",
+        value: "Backend Engineer",
+    },
+    {
+        tab: "Personal Projects",
+        section: "personalProjects",
+        add: "Add a project",
+        field: "Project name",
+        value: "Makinator",
+    },
 ]
 
 test.describe("bullet lines", () => {
-    for (const { tab, section, field, value } of SECTIONS) {
+    for (const { tab, section, add, field, value } of SECTIONS) {
         test(`${tab} adds, edits and removes a bullet and keeps the summary`, async ({ page }) => {
             await page.goto("/")
             await page.getByRole("button", { name: "Get started" }).click()
@@ -16,7 +28,7 @@ test.describe("bullet lines", () => {
             await page.getByRole("button", { name: tab, exact: true }).click()
 
             const entry = page.getByTestId(`editor-section-${section}`)
-            await entry.getByRole("button", { name: "Add an item" }).click()
+            await entry.getByRole("button", { name: add }).click()
             await entry.getByRole("textbox", { name: field, exact: true }).fill(value)
             await entry.getByRole("textbox", { name: "Brief summary" }).fill("Kept while bullets are on")
 

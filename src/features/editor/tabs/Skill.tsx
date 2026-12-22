@@ -25,6 +25,8 @@ export default function Skill() {
             <SortableList
                 header="Developer"
                 section="coreSkills"
+                addLabel="Add a core skill"
+                addHint="Pick a language, then its frameworks"
                 renderItem={(item) => <SkillForm item={item} />}
                 getItemSummary={(item) => ({
                     title: item.devLanguage || "Untitled core skill",

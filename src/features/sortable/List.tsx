@@ -8,6 +8,8 @@ import type { EntrySummary } from "@/shared/ui/EntryList"
 type SortableListProps<K extends ItemSectionKey> = {
     header?: string
     section: K
+    addLabel: string
+    addHint: string
     renderItem: (item: SectionItemMap[K]) => ReactNode
     getItemSummary: (item: SectionItemMap[K]) => EntrySummary
 }
@@ -15,6 +17,8 @@ type SortableListProps<K extends ItemSectionKey> = {
 export default function SortableList<K extends ItemSectionKey>({
     header,
     section,
+    addLabel,
+    addHint,
     renderItem,
     getItemSummary,
 }: SortableListProps<K>) {
@@ -25,6 +29,8 @@ export default function SortableList<K extends ItemSectionKey>({
             <EntryList
                 items={items}
                 newId={newId}
+                addLabel={addLabel}
+                addHint={addHint}
                 getSummary={getItemSummary}
                 renderItem={renderItem}
                 onAdd={add}
