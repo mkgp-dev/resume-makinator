@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import localforage from "@/shared/lib/localForage"
+import storage from "@/shared/lib/storage"
 import { createResumeImportData } from "@/entities/resume/lib/importExport"
 import { useResumeStore } from "@/entities/resume/store/useResumeStore"
 import { validateImportData } from "@/entities/resume/validation/import"
@@ -12,7 +12,7 @@ const initialState = useResumeStore.getState()
 const savedRecord = (state: unknown) => JSON.stringify({ state, version: 0 })
 
 const loadFrom = async (record: string | null, savedApiKey: string | null = null) => {
-    vi.mocked(localforage.getItem).mockImplementation(async (name) => (name === "resumeData" ? record : savedApiKey))
+    vi.mocked(storage.getItem).mockImplementation(async (name) => (name === "resumeData" ? record : savedApiKey))
     await useResumeStore.persist.rehydrate()
     await vi.waitFor(() => expect(useResumeStore.getState().hasHydrated).toBe(true))
 }
@@ -34,13 +34,13 @@ const sentAuthorization = async () => {
 }
 
 const lastSaved = () => {
-    const calls = vi.mocked(localforage.setItem).mock.calls
+    const calls = vi.mocked(storage.setItem).mock.calls
     const [name, value] = calls[calls.length - 1]
     return { name, record: JSON.parse(value as string) }
 }
 
 const lastSavedResume = () => {
-    const calls = vi.mocked(localforage.setItem).mock.calls.filter(([name]) => name === "resumeData")
+    const calls = vi.mocked(storage.setItem).mock.calls.filter(([name]) => name === "resumeData")
     return JSON.parse(calls[calls.length - 1][1] as string)
 }
 
@@ -50,7 +50,7 @@ beforeEach(() => {
     useResumeStore.setState({ ...initialState, hasHydrated: false }, true)
     useInterfaceStore.getState().setHydrateNotice(null)
     vi.clearAllMocks()
-    vi.mocked(localforage.getItem).mockImplementation(async () => null)
+    vi.mocked(storage.getItem).mockImplementation(async () => null)
 })
 
 describe("useResumeStore", () => {
@@ -65,7 +65,7 @@ describe("useResumeStore", () => {
         it("is saved to its own entry, not to resumeData, when typed in Configuration", () => {
             useResumeStore.getState().updateApiKey(KEY)
 
-            expect(localforage.setItem).toHaveBeenCalledWith("pollinationsApiKey", KEY)
+            expect(storage.setItem).toHaveBeenCalledWith("pollinationsApiKey", KEY)
             expect(JSON.stringify(lastSavedResume())).not.toContain(KEY)
             expect(JSON.stringify(resumeData())).not.toContain(KEY)
         })
@@ -85,7 +85,7 @@ describe("useResumeStore", () => {
         it("moves from resumeData to its own entry on load", async () => {
             await loadFrom(savedRecord(withApiKey(KEY)))
 
-            expect(localforage.setItem).toHaveBeenCalledWith("pollinationsApiKey", KEY)
+            expect(storage.setItem).toHaveBeenCalledWith("pollinationsApiKey", KEY)
             const { name, record } = lastSaved()
             expect(name).toBe("resumeData")
             expect(record.state.configuration).not.toHaveProperty("pollinationsApiKey")
@@ -93,18 +93,18 @@ describe("useResumeStore", () => {
         })
 
         it("stays in resumeData when the move fails", async () => {
-            vi.mocked(localforage.setItem).mockRejectedValueOnce(new Error("QuotaExceededError"))
+            vi.mocked(storage.setItem).mockRejectedValueOnce(new Error("QuotaExceededError"))
 
             await loadFrom(savedRecord(withApiKey(KEY)))
             useResumeStore.getState().updateDetails("fullName", "Ada Lovelace")
 
-            expect(localforage.setItem).toHaveBeenNthCalledWith(1, "pollinationsApiKey", KEY)
+            expect(storage.setItem).toHaveBeenNthCalledWith(1, "pollinationsApiKey", KEY)
             expect(lastSavedResume().state.configuration.pollinationsApiKey).toBe(KEY)
             expect(await sentAuthorization()).toBe(`Bearer ${KEY}`)
         })
 
         it("does not block loading when its entry cannot be read", async () => {
-            vi.mocked(localforage.getItem).mockImplementation(async (name) => {
+            vi.mocked(storage.getItem).mockImplementation(async (name) => {
                 if (name === "pollinationsApiKey") throw new Error("read failed")
                 return savedRecord(withApiKey(KEY))
             })
@@ -120,7 +120,7 @@ describe("useResumeStore", () => {
 
             useResumeStore.getState().resetData()
 
-            expect(localforage.removeItem).toHaveBeenCalledWith("pollinationsApiKey")
+            expect(storage.removeItem).toHaveBeenCalledWith("pollinationsApiKey")
             expect(JSON.stringify(lastSaved().record)).not.toContain(KEY)
             expect(await sentAuthorization()).toBeNull()
         })

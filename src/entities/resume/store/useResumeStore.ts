@@ -1,6 +1,6 @@
 import { create } from "zustand"
 import { persist, createJSONStorage, type StateStorage } from "zustand/middleware"
-import localforage from "@/shared/lib/localForage"
+import storage from "@/shared/lib/storage"
 import { nanoid } from "nanoid"
 import type {
     ResumeData,
@@ -98,6 +98,8 @@ const BACKUP_KEPT_NOTICE =
     "Saved data could not be loaded, so it was reset to defaults. A copy was kept in this browser: download it here."
 const BACKUP_FAILED_NOTICE =
     "Saved data could not be loaded and no copy could be kept, so changes will not be saved until you reset. Download the saved data here."
+const STORAGE_UNAVAILABLE_NOTICE =
+    "This browser did not let the app open your saved data, so changes will not be saved. Download your data before you leave."
 
 const asObject = (value: unknown): UnknownRecord => (isPlainObject(value) ? value : {})
 
@@ -108,12 +110,17 @@ let lastLoadedRecord: string | null = null
 let saveGate: SaveGate = { kind: "open" }
 
 const resumeStorage: StateStorage = {
-    getItem: async (name) => (lastLoadedRecord = await localforage.getItem<string>(name)),
+    getItem: async (name) => (lastLoadedRecord = await storage.getItem(name)),
     setItem: (name, value) => {
-        if (saveGate.kind === "open") return localforage.setItem(name, value)
-        if (saveGate.kind === "held") saveGate.latest = () => localforage.setItem(name, value)
+        if (saveGate.kind === "open") return storage.setItem(name, value)
+        if (saveGate.kind === "held") saveGate.latest = () => storage.setItem(name, value)
     },
-    removeItem: (name) => localforage.removeItem(name),
+    removeItem: (name) => storage.removeItem(name),
+}
+
+const blockSaves = () => {
+    saveGate = { kind: "blocked" }
+    useInterfaceStore.getState().setHydrateNotice(STORAGE_UNAVAILABLE_NOTICE)
 }
 
 const keepUnreadableRecord = () => {
@@ -122,7 +129,7 @@ const keepUnreadableRecord = () => {
     saveGate = held
     const showNotice = (notice: string) => useInterfaceStore.getState().setHydrateNotice(notice, record)
 
-    void localforage.setItem(BACKUP_NAME, record).then(
+    void storage.setItem(BACKUP_NAME, record).then(
         () => {
             if (saveGate === held) {
                 saveGate = { kind: "open" }
@@ -144,7 +151,7 @@ const loadApiKey = async (savedKeyRead: Promise<unknown>) => {
     if (typeof savedKey === "string") {
         useResumeStore.setState({ pollinationsApiKey: savedKey, hasUnmovedApiKey: false })
     } else if (hasUnmovedApiKey) {
-        const moved = await localforage.setItem(API_KEY_ENTRY, pollinationsApiKey).then(
+        const moved = await storage.setItem(API_KEY_ENTRY, pollinationsApiKey).then(
             () => true,
             () => false,
         )
@@ -164,7 +171,7 @@ export const useResumeStore = create<ResumeStore>()(
             updateConfig: (key, value) => set((state) => ({ configuration: { ...state.configuration, [key]: value } })),
             updateApiKey: (value) => {
                 set({ pollinationsApiKey: value })
-                void localforage.setItem(API_KEY_ENTRY, value)
+                if (saveGate.kind !== "blocked") void storage.setItem(API_KEY_ENTRY, value)
             },
             updateTemplate: (section, key, value) =>
                 set((state) => ({
@@ -210,10 +217,10 @@ export const useResumeStore = create<ResumeStore>()(
             setData: (data) => set(() => data as Partial<ResumeStore>),
             resetData: () => {
                 saveGate = { kind: "open" }
-                void localforage.removeItem(BACKUP_NAME)
+                void storage.removeItem(BACKUP_NAME).catch(blockSaves)
                 useInterfaceStore.getState().setHydrateNotice(null)
                 set(() => ({ ...INITIAL_STATE, hasHydrated: true, hasAcknowledgedPrivacy: true }))
-                void localforage.removeItem(API_KEY_ENTRY)
+                void storage.removeItem(API_KEY_ENTRY)
             },
         }),
         {
@@ -317,9 +324,12 @@ export const useResumeStore = create<ResumeStore>()(
                 }
             },
             onRehydrateStorage: () => {
-                const savedKeyRead = localforage.getItem<unknown>(API_KEY_ENTRY).catch(() => null)
-                return (state) => {
-                    if (state) void loadApiKey(savedKeyRead).then(state.setHasHydrated)
+                const savedKeyRead = storage.getItem(API_KEY_ENTRY).catch(() => null)
+                return (state, error) => {
+                    if (error) {
+                        blockSaves()
+                        useResumeStore.getState().setHasHydrated()
+                    } else if (state) void loadApiKey(savedKeyRead).then(state.setHasHydrated)
                 }
             },
         },

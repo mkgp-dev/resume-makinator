@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import localforage from "@/shared/lib/localForage"
+import storage from "@/shared/lib/storage"
 import { createResumeImportData } from "@/entities/resume/lib/importExport"
 import { useResumeStore } from "@/entities/resume/store/useResumeStore"
 import { validateImportData } from "@/entities/resume/validation/import"
@@ -13,7 +13,7 @@ const initialState = useResumeStore.getState()
 const savedRecord = (state: unknown) => JSON.stringify({ state, version: 0 })
 
 const loadFrom = async (record: string | null, savedApiKey: string | null = null) => {
-    vi.mocked(localforage.getItem).mockImplementation(async (name) => (name === "resumeData" ? record : savedApiKey))
+    vi.mocked(storage.getItem).mockImplementation(async (name) => (name === "resumeData" ? record : savedApiKey))
     await useResumeStore.persist.rehydrate()
     await vi.waitFor(() => expect(useResumeStore.getState().hasHydrated).toBe(true))
 }
@@ -21,13 +21,13 @@ const loadFrom = async (record: string | null, savedApiKey: string | null = null
 const KEY = "sk_" + "A".repeat(32)
 
 const lastSaved = () => {
-    const calls = vi.mocked(localforage.setItem).mock.calls
+    const calls = vi.mocked(storage.setItem).mock.calls
     const [name, value] = calls[calls.length - 1]
     return { name, record: JSON.parse(value as string) }
 }
 
 const lastSavedResume = () => {
-    const calls = vi.mocked(localforage.setItem).mock.calls.filter(([name]) => name === "resumeData")
+    const calls = vi.mocked(storage.setItem).mock.calls.filter(([name]) => name === "resumeData")
     return JSON.parse(calls[calls.length - 1][1] as string)
 }
 
@@ -45,7 +45,7 @@ beforeEach(() => {
     useResumeStore.setState({ ...initialState, hasHydrated: false }, true)
     useInterfaceStore.getState().setHydrateNotice(null)
     vi.clearAllMocks()
-    vi.mocked(localforage.getItem).mockImplementation(async () => null)
+    vi.mocked(storage.getItem).mockImplementation(async () => null)
 })
 
 describe("useResumeStore", () => {
@@ -53,7 +53,7 @@ describe("useResumeStore", () => {
         it("reads the resumeData entry", async () => {
             await loadFrom(null)
 
-            expect(localforage.getItem).toHaveBeenCalledWith("resumeData")
+            expect(storage.getItem).toHaveBeenCalledWith("resumeData")
         })
 
         it("keeps the defaults when nothing is saved", async () => {
@@ -101,21 +101,21 @@ describe("useResumeStore", () => {
         it("keeps a saved API key", async () => {
             await loadFrom(savedRecord(fixture), KEY)
 
-            expect(localforage.getItem).toHaveBeenCalledWith("pollinationsApiKey")
+            expect(storage.getItem).toHaveBeenCalledWith("pollinationsApiKey")
             expect(useResumeStore.getState().pollinationsApiKey).toBe(KEY)
         })
     })
 
     describe("unreadable saved record", () => {
         const unreadable = savedRecord({ ...fixture, personalDetails: "not an object" })
-        const savedKeys = () => vi.mocked(localforage.setItem).mock.calls.map(([name]) => name)
+        const savedKeys = () => vi.mocked(storage.setItem).mock.calls.map(([name]) => name)
         const settle = () => new Promise((resolve) => setTimeout(resolve))
 
         it("copies the record as it was saved to resumeDataBackup and says so", async () => {
             await loadFrom(unreadable)
             await settle()
 
-            expect(localforage.setItem).toHaveBeenCalledWith("resumeDataBackup", unreadable)
+            expect(storage.setItem).toHaveBeenCalledWith("resumeDataBackup", unreadable)
             expect(useInterfaceStore.getState().hydrateNotice).toMatch(/a copy was kept/i)
             expect(useInterfaceStore.getState().unreadableRecord).toBe(unreadable)
         })
@@ -125,14 +125,14 @@ describe("useResumeStore", () => {
             await loadFrom(future)
             await settle()
 
-            expect(localforage.setItem).toHaveBeenCalledWith("resumeDataBackup", future)
+            expect(storage.setItem).toHaveBeenCalledWith("resumeDataBackup", future)
             expect(resumeData()).toEqual(createResumeImportData(initialState))
             expect(useInterfaceStore.getState().unreadableRecord).toBe(future)
         })
 
         it("holds a save issued during the backup write until the copy is stored", async () => {
             let finishBackup = () => {}
-            vi.mocked(localforage.setItem).mockImplementationOnce(
+            vi.mocked(storage.setItem).mockImplementationOnce(
                 () =>
                     new Promise((resolve) => {
                         finishBackup = () => resolve(undefined)
@@ -152,7 +152,7 @@ describe("useResumeStore", () => {
         })
 
         it("leaves resumeData as it was when the backup write fails, until reset", async () => {
-            vi.mocked(localforage.setItem).mockRejectedValueOnce(new Error("QuotaExceededError"))
+            vi.mocked(storage.setItem).mockRejectedValueOnce(new Error("QuotaExceededError"))
             await loadFrom(unreadable)
 
             useResumeStore.getState().updateDetails("fullName", "Ada Lovelace")
@@ -176,10 +176,40 @@ describe("useResumeStore", () => {
             useResumeStore.getState().resetData()
             await settle()
 
-            expect(localforage.removeItem).toHaveBeenCalledWith("resumeDataBackup")
+            expect(storage.removeItem).toHaveBeenCalledWith("resumeDataBackup")
             expect(useInterfaceStore.getState().hydrateNotice).toBeNull()
             expect(useInterfaceStore.getState().unreadableRecord).toBeNull()
         })
+    })
+
+    it("opens with a notice and saves nothing when the browser refuses to read the saved data, until reset", async () => {
+        vi.mocked(storage.getItem).mockRejectedValue(new Error("SecurityError"))
+        await useResumeStore.persist.rehydrate()
+
+        useResumeStore.getState().updateDetails("fullName", "Ada Lovelace")
+        useResumeStore.getState().updateApiKey(KEY)
+
+        expect(useResumeStore.getState().hasHydrated).toBe(true)
+        expect(useInterfaceStore.getState().hydrateNotice).toMatch(/changes will not be saved/i)
+        expect(storage.setItem).not.toHaveBeenCalled()
+
+        useResumeStore.getState().resetData()
+        expect(lastSaved().name).toBe("resumeData")
+    })
+
+    it("shows the notice again when the browser still refuses after a reset", async () => {
+        vi.mocked(storage.getItem).mockRejectedValue(new Error("SecurityError"))
+        await useResumeStore.persist.rehydrate()
+
+        vi.mocked(storage.removeItem).mockRejectedValueOnce(new Error("SecurityError"))
+        useResumeStore.getState().resetData()
+
+        await vi.waitFor(() => expect(useInterfaceStore.getState().hydrateNotice).toMatch(/changes will not be saved/i))
+
+        useResumeStore.getState().resetData()
+        await Promise.resolve()
+        expect(useInterfaceStore.getState().hydrateNotice).toBeNull()
+        expect(lastSaved().name).toBe("resumeData")
     })
 
     describe("save", () => {
