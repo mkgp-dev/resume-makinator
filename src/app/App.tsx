@@ -5,7 +5,20 @@ import { useActivePage } from "@/shared/lib/navigation"
 import { useResumeStore } from "@/entities/resume/store/useResumeStore"
 import classes from "@/app/App.module.css"
 
-const Editor = lazy(() => import("@/app/Editor"))
+const savedResumeRead = () =>
+    new Promise<void>((resolve) => {
+        if (useResumeStore.getState().hasHydrated) return resolve()
+        const stop = useResumeStore.subscribe((state) => {
+            if (!state.hasHydrated) return
+            stop()
+            resolve()
+        })
+    })
+
+const Editor = lazy(async () => {
+    const [editor] = await Promise.all([import("@/app/Editor"), savedResumeRead()])
+    return editor
+})
 
 const spinner = (
     <div className={classes.loading}>
@@ -15,14 +28,10 @@ const spinner = (
 
 export default function App() {
     const page = useActivePage()
-    const hasHydrated = useResumeStore((state) => state.hasHydrated)
 
     useEffect(() => {
-        if (!hasHydrated) return
         document.title = getDocumentTitle(page)
-    }, [hasHydrated, page])
-
-    if (!hasHydrated) return spinner
+    }, [page])
 
     if (!page) return <Default />
 

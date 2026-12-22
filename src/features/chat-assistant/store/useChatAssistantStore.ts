@@ -1,7 +1,7 @@
 import { nanoid } from "nanoid"
 import { create } from "zustand"
 import { createJSONStorage, persist } from "zustand/middleware"
-import localforage from "@/shared/lib/localForage"
+import storage from "@/shared/lib/storage"
 import type {
   AiAssistantMode,
   AiDraft,
@@ -135,7 +135,7 @@ export const useChatAssistantStore = create<ChatAssistantStore>()(
     {
       name: "chatAssistantData",
       version: 2,
-      storage: createJSONStorage(() => localforage),
+      storage: createJSONStorage(() => storage),
       partialize: (state): ChatAssistantPersistedState => ({
         messages: state.messages,
         activeDraft: state.activeDraft,

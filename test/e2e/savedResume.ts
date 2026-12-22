@@ -42,7 +42,7 @@ export const loadUnreadableRecord = async (page: Page) => {
         version: 0,
     })
     await page.goto("/")
-    await expect(page.getByRole("button", { name: "Get started" })).toBeVisible()
+    await expect.poll(() => readSavedResume(page)).not.toBeNull()
     await page.evaluate(
         (value) =>
             new Promise<void>((resolve, reject) => {

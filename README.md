@@ -77,7 +77,7 @@ The **Chat assistant** tab is disabled for now.
 - **React** and **Vite** for the app and its build.
 - **Mantine** for the UI components, with CSS modules for layout and styles.
 - **Zustand** for the resume data and settings while you edit.
-- **localForage** for saving them in the browser with IndexedDB.
+- **Dexie.js** for saving them in the browser with IndexedDB.
 - **react-pdf** for generating the PDF.
 - **PDF.js** (`pdfjs-dist`) for drawing the preview.
 - **dnd kit** for reordering entries and sections.
