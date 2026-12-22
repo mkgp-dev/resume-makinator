@@ -71,6 +71,7 @@ export const theme = createTheme({
         Checkbox: {
             classNames: { input: classes.checkboxInput, icon: classes.checkboxIcon, label: classes.checkboxLabel },
         },
+        CheckboxIndicator: { defaultProps: { radius: 0 } },
         Alert: {
             classNames: { root: classes.alert, title: classes.alertTitle, message: classes.alertMessage },
         },

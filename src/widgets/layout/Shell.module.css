@@ -410,6 +410,10 @@
     width: min(420px, calc(100vw - 32px));
 }
 
+.noticeBadge {
+    border-radius: 0;
+}
+
 .noticeIcon {
     width: 18px;
     height: 18px;
