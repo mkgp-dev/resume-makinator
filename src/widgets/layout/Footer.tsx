@@ -7,11 +7,10 @@ export default function Footer({ onOpenPrivacy }: { onOpenPrivacy: () => void })
             <span>RESUME MAKINATOR · v{version}</span>
             <span className={classes.footerEnd}>
                 <span className={classes.copy}>
-                    © 2025 Resume Makinator — Developed by Mark Kenneth Pelayo (
+                    © 2025 - {new Date().getFullYear()} Developed by{" "}
                     <a href="https://github.com/mkgp-dev" target="_blank" rel="noopener noreferrer">
-                        mkgp-dev
+                        mkgpdev
                     </a>
-                    )
                 </span>
                 <button type="button" className={classes.footerLink} onClick={onOpenPrivacy}>
                     Privacy
