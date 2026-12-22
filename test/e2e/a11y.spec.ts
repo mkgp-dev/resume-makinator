@@ -173,6 +173,7 @@ test.describe("accessibility", () => {
             await page.getByRole("button", { name: "Template Settings" }).click()
             await page.getByLabel("Select your theme").selectOption({ label: theme })
             await expect(page.getByRole("group", { name: group })).toBeVisible()
+            if (theme !== "Classic") await page.getByRole("button", { name: "Mix your own" }).click()
             await expectNoNewViolations(page)
         })
     }
