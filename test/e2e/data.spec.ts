@@ -201,6 +201,22 @@ test.describe("resume editor", () => {
         await expect(page.getByRole("textbox", { name: "Name" })).toHaveValue("Grace Hopper")
     })
 
+    test("the import field spaces its text from Browse like the text in other fields", async ({ page }) => {
+        await page.goto("/")
+        await page.getByRole("button", { name: "Get started" }).click()
+        await page.getByRole("button", { name: "I understand" }).click()
+        const fieldPadding = await page
+            .getByRole("textbox", { name: "Name" })
+            .evaluate((input) => parseFloat(getComputedStyle(input).paddingLeft))
+
+        await page.getByRole("button", { name: "Transfer Data" }).click()
+        const browse = await page.getByText("Browse", { exact: true }).boundingBox()
+        const text = await page.getByText("No file selected").boundingBox()
+
+        expect(fieldPadding).toBeGreaterThan(0)
+        expect(text!.x - (browse!.x + browse!.width)).toBeCloseTo(fieldPadding, 0)
+    })
+
     test("the Reset button is the design's danger red with text at 4.5:1 or more", async ({ page }) => {
         await page.goto("/")
         await page.getByRole("button", { name: "Get started" }).click()

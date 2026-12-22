@@ -75,7 +75,7 @@ export default function DataPanel() {
                 leftSection="Browse"
                 leftSectionWidth={88}
                 leftSectionPointerEvents="none"
-                classNames={{ section: classes.browse }}
+                classNames={{ input: classes.file, section: classes.browse }}
             />
 
             {dataStatus === true && (
